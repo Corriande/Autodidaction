@@ -1,0 +1,73 @@
+{
+  "1": [
+    "A Tiny Guide to Vectors and Linear Independence",
+    "AutoDidaction Test Fixture",
+    "This synthetic document exists for deterministic software testing."
+  ],
+  "2": [
+    "Table of Contents",
+    "Vectors",
+    "Linear Combinations",
+    "Span",
+    "Linear Independence",
+    "Geometric Interpretation",
+    "Short Practice",
+    "Index"
+  ],
+  "3": [
+    "A vector is an ordered collection of numbers.",
+    "In two dimensions",
+    "A vector can also be visualized as an arrow"
+  ],
+  "4": [
+    "A linear combination of vectors",
+    "multiplying each vector by a scalar",
+    "adding the results",
+    "2v",
+    "[2, 3]"
+  ],
+  "5": [
+    "The span of a set of vectors",
+    "linear combinations",
+    "two nonparallel vectors",
+    "every point in that plane"
+  ],
+  "6": [
+    "Vectors",
+    "linearly independent",
+    "a = 0 and b = 0",
+    "neither vector can be recreated from the other",
+    "scalar multiple",
+    "linearly dependent"
+  ],
+  "7": [
+    "A Dependent Pair",
+    "Because",
+    "the second vector does not add a new direction",
+    "2v",
+    "v"
+  ],
+  "8": [
+    "Geometric Interpretation",
+    "Independent vectors",
+    "Dependent vectors",
+    "two independent directions",
+    "only one direction"
+  ],
+  "9": [
+    "Short Practice",
+    "Are [1, 0] and [0, 1] linearly independent?",
+    "Are [1, 2] and [3, 6] linearly independent?",
+    "Explain in one sentence why a dependent vector does not add a new direction."
+  ],
+  "10": [
+    "Index",
+    "dependent vectors",
+    "geometric interpretation",
+    "linear combinations",
+    "linear independence",
+    "scalar multiple",
+    "span",
+    "vectors"
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "schemaVersion": "0.1.0",
+  "bookId": "basic-book",
+  "provenance": "prepared-fixture",
+  "metadata": {
+    "title": "A Tiny Guide to Vectors and Linear Independence",
+    "author": "AutoDidaction Test Fixture"
+  },
+  "pageCount": 10,
+  "toc": [
+    {
+      "id": "sec-vectors",
+      "title": "Vectors",
+      "pageStart": 3,
+      "pageEnd": 3,
+      "children": []
+    },
+    {
+      "id": "sec-linear-combinations",
+      "title": "Linear Combinations",
+      "pageStart": 4,
+      "pageEnd": 4,
+      "children": []
+    },
+    {
+      "id": "sec-span",
+      "title": "Span",
+      "pageStart": 5,
+      "pageEnd": 5,
+      "children": []
+    },
+    {
+      "id": "sec-linear-independence",
+      "title": "Linear Independence",
+      "pageStart": 6,
+      "pageEnd": 7,
+      "children": [
+        {
+          "id": "sec-dependent-pair",
+          "title": "A Dependent Pair",
+          "pageStart": 7,
+          "pageEnd": 7,
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "sec-geometric-interpretation",
+      "title": "Geometric Interpretation",
+      "pageStart": 8,
+      "pageEnd": 8,
+      "children": []
+    },
+    {
+      "id": "sec-short-practice",
+      "title": "Short Practice",
+      "pageStart": 9,
+      "pageEnd": 9,
+      "children": []
+    },
+    {
+      "id": "sec-index",
+      "title": "Index",
+      "pageStart": 10,
+      "pageEnd": 10,
+      "children": []
+    }
+  ],
+  "index": [
+    {
+      "id": "idx-dependent-vectors",
+      "term": "dependent vectors",
+      "pages": [
+        6,
+        7,
+        8
+      ],
+      "subentries": []
+    },
+    {
+      "id": "idx-geometric-interpretation",
+      "term": "geometric interpretation",
+      "pages": [
+        3,
+        5,
+        8
+      ],
+      "subentries": []
+    },
+    {
+      "id": "idx-linear-combinations",
+      "term": "linear combinations",
+      "pages": [
+        4,
+        5
+      ],
+      "subentries": []
+    },
+    {
+      "id": "idx-linear-independence",
+      "term": "linear independence",
+      "pages": [
+        6,
+        7,
+        9
+      ],
+      "subentries": []
+    },
+    {
+      "id": "idx-scalar-multiple",
+      "term": "scalar multiple",
+      "pages": [
+        6,
+        7
+      ],
+      "subentries": []
+    },
+    {
+      "id": "idx-span",
+      "term": "span",
+      "pages": [
+        5
+      ],
+      "subentries": []
+    },
+    {
+      "id": "idx-vectors",
+      "term": "vectors",
+      "pages": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "subentries": []
+    }
+  ]
+}

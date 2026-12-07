@@ -1,0 +1,96 @@
+{
+  "coordinateSystem": {
+    "origin": "top-left",
+    "units": "normalized-page-coordinates",
+    "xRange": [
+      0.0,
+      1.0
+    ],
+    "yRange": [
+      0.0,
+      1.0
+    ],
+    "widthRange": [
+      0.0,
+      1.0
+    ],
+    "heightRange": [
+      0.0,
+      1.0
+    ]
+  },
+  "textHighlight": {
+    "id": "fixture-text-highlight",
+    "pageNumber": 4,
+    "label": "Linear combination definition",
+    "region": {
+      "x": 0.094771,
+      "y": 0.113636,
+      "width": 0.816993,
+      "height": 0.055556
+    },
+    "expectedTextFragments": [
+      "A linear combination of vectors",
+      "multiplying each vector by a scalar",
+      "adding the results"
+    ],
+    "expectedBehavior": {
+      "requiresVisualCrop": true,
+      "textExtractionMaySucceed": true,
+      "canonicalForTextExtractionTest": true,
+      "canonicalForE2E": false
+    }
+  },
+  "visualHighlight": {
+    "id": "fixture-visual-highlight",
+    "pageNumber": 6,
+    "label": "Linear independence zero-coefficient condition",
+    "region": {
+      "x": 0.24183,
+      "y": 0.165404,
+      "width": 0.51634,
+      "height": 0.161616
+    },
+    "expectedVisualContent": [
+      "a v1 + b v2 = 0",
+      "implies",
+      "a = 0 and b = 0"
+    ],
+    "expectedBehavior": {
+      "requiresVisualCrop": true,
+      "textExtractionMaySucceed": true,
+      "mustRemainValidWithoutExtractedText": true,
+      "canonicalForVisualCropTest": true,
+      "canonicalForE2E": true
+    },
+    "canonicalUserNote": "This is the part I kept confusing with the definition above."
+  },
+  "optionalGeometricHighlight": {
+    "id": "fixture-geometric-highlight",
+    "pageNumber": 8,
+    "label": "Independent versus dependent vectors diagram",
+    "region": {
+      "x": 0.091503,
+      "y": 0.27399,
+      "width": 0.816993,
+      "height": 0.517677
+    },
+    "expectedTextFragments": [
+      "Independent vectors",
+      "Dependent vectors"
+    ],
+    "expectedBehavior": {
+      "requiresVisualCrop": true,
+      "textExtractionMaySucceed": true,
+      "canonicalForVisualCropTest": false,
+      "canonicalForE2E": false,
+      "optional": true
+    }
+  },
+  "measurementStatus": {
+    "fixturePdfGenerated": true,
+    "coordinatesMeasured": true,
+    "measurementMethod": "PDF.js text-item bounds and viewport conversion at scales 1 and 2; full-page Poppler and PDF.js crop visual inspection. Page 4 covers baselines 686 and 667; Page 6 includes the actual 150,535,312,124 PDF box with 2pt padding.",
+    "measuredAgainstPdfSha256": "6be03727424acc012dbdba65f977d7845dfa55123bf8b9bd51fd4967a7099cfa"
+  }
+}

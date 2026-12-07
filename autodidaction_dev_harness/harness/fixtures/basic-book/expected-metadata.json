@@ -1,0 +1,58 @@
+{
+  "fixtureId": "basic-book",
+  "fileName": "fixture.pdf",
+  "title": "A Tiny Guide to Vectors and Linear Independence",
+  "author": "AutoDidaction Test Fixture",
+  "provenance": "Synthetic test document created for AutoDidaction.",
+  "pageCount": 10,
+  "sha256": "6be03727424acc012dbdba65f977d7845dfa55123bf8b9bd51fd4967a7099cfa",
+  "byteSize": 12273,
+  "pageNumbering": {
+    "applicationConvention": "1-based",
+    "printedPageNumbersMatchPdfPages": true
+  },
+  "canonicalE2E": {
+    "pageNumber": 6,
+    "sectionTitle": "Linear Independence",
+    "sectionPageStart": 6,
+    "sectionPageEnd": 7
+  },
+  "knownPages": {
+    "cover": 1,
+    "tableOfContents": 2,
+    "vectors": 3,
+    "linearCombinations": 4,
+    "span": 5,
+    "linearIndependence": 6,
+    "dependentPair": 7,
+    "geometricInterpretation": 8,
+    "shortPractice": 9,
+    "index": 10
+  },
+  "canonicalIndexTerms": {
+    "linear independence": [
+      6,
+      7,
+      9
+    ],
+    "span": [
+      5
+    ]
+  },
+  "canonicalHighlights": {
+    "textHighlightPage": 4,
+    "visualHighlightPage": 6
+  },
+  "fixedReviewTestTime": "2026-01-15T12:00:00.000Z",
+  "expectedInitialReview": {
+    "priority": 0.82,
+    "intervalDays": 1,
+    "nextReviewAt": "2026-01-16T12:00:00.000Z"
+  },
+  "expectedReviewReassessment": {
+    "reviewedAt": "2026-01-16T12:00:00.000Z",
+    "priority": 0.45,
+    "intervalDays": 7,
+    "nextReviewAt": "2026-01-23T12:00:00.000Z"
+  }
+}

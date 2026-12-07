@@ -1,0 +1,130 @@
+{
+  "fixtureId": "basic-book",
+  "scenarios": {
+    "pageExplanation": {
+      "id": "page-explanation",
+      "description": "Deterministic response for the first tutor interaction on the canonical E2E page.",
+      "expectedUserMessage": "Help me understand this page.",
+      "response": {
+        "message": "This page defines linear independence. The key idea is that the equation a v₁ + b v₂ = 0 should have only the trivial solution a = 0 and b = 0. If a nonzero choice of coefficients can also produce the zero vector, then the vectors contain redundancy and are linearly dependent.",
+        "proposals": []
+      }
+    },
+    "followUpQuestion": {
+      "id": "follow-up-question",
+      "description": "Deterministic response to the learner asking why the zero-coefficient condition matters.",
+      "expectedUserMessage": "Why does that condition matter?",
+      "response": {
+        "message": "Because a nonzero solution would mean the vectors can cancel one another through a nontrivial combination. That shows at least one vector does not contribute a genuinely independent direction.",
+        "proposals": []
+      }
+    },
+    "preferenceAwareExplanation": {
+      "id": "preference-aware-explanation",
+      "description": "Response used to verify that the geometric-explanation preference entered tutor context.",
+      "expectedPreference": "Use geometric explanations before symbolic ones.",
+      "response": {
+        "message": "Geometrically, independent vectors point in genuinely different directions. If one vector lies along the direction already provided by another, it adds no new direction. The symbolic equation a v₁ + b v₂ = 0 captures the same idea algebraically.",
+        "proposals": []
+      }
+    },
+    "highlightQuestion": {
+      "id": "highlight-question",
+      "description": "Deterministic response when the canonical Page 6 visual highlight is explicitly included.",
+      "expectedUserMessage": "Why is this step necessary?",
+      "expectedHighlightId": "fixture-visual-highlight",
+      "response": {
+        "message": "This condition checks whether the vectors contain redundancy. If the zero vector can be produced with coefficients other than zero, then one vector can be expressed through the others, so the set is dependent.",
+        "proposals": []
+      }
+    },
+    "learningNoteProposal": {
+      "id": "learning-note-proposal",
+      "description": "AI-assisted draft returned after the learner asks to save the durable insight.",
+      "expectedUserMessage": "Save what we just figured out.",
+      "response": {
+        "message": "Here is a draft learning note.",
+        "proposals": [
+          {
+            "type": "learning-note",
+            "title": "Why zero coefficients matter",
+            "body": "Linear independence means that the zero vector can be produced only by choosing zero for every coefficient. A nonzero solution would show that one vector is redundant with the others.",
+            "suggestedSourcePages": [
+              6
+            ],
+            "suggestedHighlightIds": [
+              "fixture-visual-highlight"
+            ]
+          }
+        ]
+      }
+    },
+    "reviewProposal": {
+      "id": "review-proposal",
+      "description": "Deterministic review item proposed after the canonical learning interaction.",
+      "response": {
+        "message": "This looks worth reviewing soon.",
+        "proposals": [
+          {
+            "type": "review",
+            "topic": "Linear independence",
+            "priority": 0.82,
+            "reason": "The distinction between zero coefficients and vector redundancy required additional explanation.",
+            "sourcePages": [
+              6
+            ],
+            "relatedHighlightIds": [
+              "fixture-visual-highlight"
+            ]
+          }
+        ]
+      }
+    },
+    "reviewSession": {
+      "id": "review-session",
+      "description": "Deterministic tutor prompt for a due review.",
+      "response": {
+        "message": "Without looking at the definition first, explain why a pair of vectors is dependent if a nonzero choice of coefficients can make their linear combination equal the zero vector.",
+        "proposals": []
+      }
+    },
+    "reviewReassessment": {
+      "id": "review-reassessment",
+      "description": "Deterministic reassessment after the canonical review interaction.",
+      "response": {
+        "message": "The geometric interpretation now appears clear, while the formal definition should still return once more.",
+        "proposals": [
+          {
+            "type": "review-reassessment",
+            "priority": 0.45,
+            "reason": "The geometric interpretation is now clear, but the formal definition should be revisited once more."
+          }
+        ]
+      }
+    },
+    "continuationAfterImport": {
+      "id": "continuation-after-import",
+      "description": "Response used by M11 to prove restored state is actually supplied to the tutor after bundle import.",
+      "expectedUserMessage": "Continue where we left off.",
+      "requiredRestoredContext": {
+        "pageNumber": 6,
+        "preferenceText": "Use geometric explanations before symbolic ones.",
+        "requiresRecentChat": true,
+        "requiresLearningNote": true,
+        "requiresReviewItem": true
+      },
+      "response": {
+        "message": "We were working on linear independence, especially why the zero vector must require only zero coefficients. Geometrically, the issue is whether each vector contributes a genuinely new direction. We also marked this for later review because the symbolic condition was less immediate than the geometric interpretation.",
+        "proposals": []
+      }
+    },
+    "providerFailure": {
+      "id": "provider-failure",
+      "description": "Explicit failure scenario for retry and persistence tests.",
+      "error": {
+        "code": "MOCK_PROVIDER_FAILURE",
+        "message": "Intentional mock provider failure."
+      }
+    }
+  }
+}
