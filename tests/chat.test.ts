@@ -94,6 +94,52 @@ describe('append-oriented durable chat', () => {
     expect((await env.repository.load())!.state.chat).toHaveLength(26);
   });
 
+  it('uses extracted text for equations and waits for a vision model to inspect an image', async () => {
+    const { env } = await setup();
+    const image = vi
+      .spyOn(env.getSnapshot().reader!, 'image')
+      .mockResolvedValue('data:image/png;base64,YQ==');
+    let vision = false;
+    const requests: TutorRequest[] = [];
+    const service = new ChatService(env, {
+      getCapabilities: () => ({ text: true, vision, structuredOutput: false }),
+      async respond(request) {
+        requests.push(request);
+        return { message: 'Answer.' };
+      },
+    });
+    await service.send('Explain this equation.');
+    expect(requests[0].pageContext.text).toBeTruthy();
+    expect(requests[0].pageContext.image).toBeUndefined();
+    await expect(service.send('Describe this image.')).rejects.toThrow('cannot inspect');
+    expect(requests).toHaveLength(1);
+    expect(image).not.toHaveBeenCalled();
+    vision = true;
+    await service.retry(service.repository.list().at(-1)!.id);
+    expect(requests[1].pageContext.image).toBe('data:image/png;base64,YQ==');
+    expect(image).toHaveBeenCalledOnce();
+  });
+
+  it('does not reroute a pending question during a switch, and retries with the new provider explicitly', async () => {
+    const { env } = await setup();
+    const provider = {
+      selectionVersion: 1,
+      respond: vi.fn(async () => ({ message: 'New answer.' })),
+    };
+    const service = new ChatService(env, provider);
+    const pending = service.send('Keep my question local.');
+    provider.selectionVersion++;
+    await expect(pending).rejects.toThrow('tutor changed');
+    expect(provider.respond).not.toHaveBeenCalled();
+    const [user] = service.repository.list();
+    await service.retry(user.id);
+    expect(provider.respond).toHaveBeenCalledTimes(1);
+    expect(service.repository.list().map((m) => m.content)).toEqual([
+      'Keep my question local.',
+      'New answer.',
+    ]);
+  });
+
   it('retains failed users and retries from a fresh environment without duplicating users or answers', async () => {
     const { env } = await setup(true),
       before = new ChatRepository(env).list();

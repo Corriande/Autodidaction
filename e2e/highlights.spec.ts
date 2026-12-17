@@ -304,7 +304,11 @@ test('M8 mobile touch drawing creates a real crop and keeps its overlay stable a
   expect((await lastRequest(page))?.selectedHighlights?.[0].highlight.id).toBe(highlight.id);
   await page.getByRole('button', { name: 'Close tutor', exact: true }).click();
   await card.screenshot({ path: 'artifacts/m8-highlight-mobile.png' });
+  const pdf = page.getByTestId('pdf-page');
+  const originalWidth = await pdf.evaluate((node) => node.clientWidth);
   await page.setViewportSize({ width: 430, height: 900 });
+  // Wait for ResizeObserver to start the new render before checking its ready flag.
+  await expect.poll(() => pdf.evaluate((node) => node.clientWidth)).toBeGreaterThan(originalWidth);
   await assertOverlay(page, highlight.id, highlight.region);
   expect((await snapshot(page)).assets[highlight.assetId]).toEqual(original);
   await page.reload();

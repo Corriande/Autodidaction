@@ -6,8 +6,14 @@ import {
   type TutorProvider,
   type TutorResponse,
 } from '../domain';
+import { noVisionMessage } from '../tutor/providers';
 import type { Environment } from '../app/Environment';
-import { buildTutorRequest, validateTutorResponse, type BuildTutorOptions } from '../tutor/context';
+import {
+  buildTutorRequest,
+  requiresVisualInspection,
+  validateTutorResponse,
+  type BuildTutorOptions,
+} from '../tutor/context';
 import { ChatRepository, findChatAnswer } from './ChatRepository';
 
 export type ChatOptions = Omit<BuildTutorOptions, 'data' | 'reader' | 'userMessage'>;
@@ -34,6 +40,7 @@ export class ChatService {
   }
 
   send(content: string, options: ChatOptions = {}): Promise<TutorResponse> {
+    const selection = this.provider.selectionVersion;
     const initiatingBookId = this.environment.getSnapshot().data?.state.book.id;
     return this.serialize(async () => {
       const snapshot = this.environment.getSnapshot();
@@ -70,22 +77,26 @@ export class ChatService {
       });
       await this.repository.append(user);
       this.optionsByMessage.set(user.id, structuredClone(options));
-      return this.respondTo(user);
+      return this.respondTo(user, selection);
     });
   }
 
   retry(userMessageId: string): Promise<TutorResponse> {
+    const selection = this.provider.selectionVersion;
     return this.serialize(async () => {
       const user = this.repository.get(userMessageId);
       if (!user || user.role !== 'user')
         throw new Error('The original user message is not available in this textbook.');
       const existing = findChatAnswer(this.repository.list(), userMessageId);
       if (existing) return { message: existing.content, proposals: [] };
-      return this.respondTo(user);
+      return this.respondTo(user, selection);
     });
   }
 
-  private async respondTo(user: ChatMessage): Promise<TutorResponse> {
+  private async respondTo(
+    user: ChatMessage,
+    selection: number | undefined,
+  ): Promise<TutorResponse> {
     const snapshot = this.environment.getSnapshot();
     if (!snapshot.data || !snapshot.reader || snapshot.data.state.book.id !== user.bookId) {
       throw new Error(
@@ -117,6 +128,11 @@ export class ChatService {
     const highlightId = currentUser.highlightIds?.find((id) =>
       data.state.highlights.some((highlight) => highlight.id === id),
     );
+    if (this.provider.getCapabilities?.().vision === false) {
+      if (remembered.visual || requiresVisualInspection(currentUser.content))
+        throw new Error(noVisionMessage);
+      remembered.visual = false;
+    }
     const request = await buildTutorRequest({
       ...remembered,
       data,
@@ -124,6 +140,11 @@ export class ChatService {
       userMessage: currentUser.content,
       ...(highlightId ? { highlightId } : {}),
     });
+    if (selection !== this.provider.selectionVersion) {
+      throw new Error(
+        'The tutor changed before sending. Retry to send this question to the selected provider.',
+      );
+    }
     const response = validateTutorResponse(await this.provider.respond(request));
     const current = this.environment.getSnapshot().data;
     if (

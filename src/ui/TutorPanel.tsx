@@ -1,17 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { BundleData, TutorResponse } from '../domain';
 import { chatService } from '../learning/chat';
 import { findChatAnswer } from '../learning/ChatRepository';
 import { tutorRuntime } from '../tutor/runtime';
-import {
-  connectProvider,
-  disconnectProvider,
-  getProviderModels,
-  getProviderStatus,
-  type ProviderStatus,
-  type ProviderModel,
-} from '../tutor/OpenAITutorProvider';
-import { environment } from '../app/Environment';
+import { ProviderSettings } from './ProviderSettings';
+import { providerLabels } from '../tutor/providers';
 export function TutorPanel({
   data,
   selectedText,
@@ -32,19 +25,11 @@ export function TutorPanel({
     [busy, setBusy] = useState(false),
     [response, setResponse] = useState<TutorResponse>(),
     [failure, setFailure] = useState('');
-  const [status, setStatus] = useState<ProviderStatus>(),
-    [models, setModels] = useState<ProviderModel[]>([]),
-    [model, setModel] = useState(''),
-    [mode, setMode] = useState<'mock' | 'live'>('mock'),
-    [account, setAccount] = useState<string | undefined>();
+  const session = useSyncExternalStore(tutorRuntime.subscribe, tutorRuntime.getSession);
+  const vision = session?.capabilities.vision ?? true;
   const [mobile, setMobile] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const transcript = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    void getProviderStatus()
-      .then(setStatus)
-      .catch(() => {});
-  }, []);
   useEffect(() => {
     if (mobile) dialog.current?.showModal();
     else dialog.current?.close();
@@ -64,9 +49,9 @@ export function TutorPanel({
     else document.querySelector('.desktop-tutor')?.scrollIntoView({ behavior: 'smooth' });
   }, [openSignal]);
   useEffect(() => {
-    if (mode === 'live' && model) tutorRuntime.useLive(model);
-    else tutorRuntime.useMock();
-  }, [mode, model]);
+    setFailure('');
+    setVisual(false);
+  }, [session]);
   useEffect(() => {
     if (!focusMessageId) return;
     const id = requestAnimationFrame(() => {
@@ -76,44 +61,11 @@ export function TutorPanel({
     });
     return () => cancelAnimationFrame(id);
   }, [focusMessageId, openSignal, mobile]);
-  async function connect(kind: 'chatgpt' | 'api-key') {
-    setFailure('');
-    try {
-      setStatus((s) => (s ? { ...s, state: 'connecting' } : s));
-      const result = await connectProvider(
-        kind,
-        kind === 'chatgpt' ? (account ?? status?.activeClientId) || undefined : undefined,
-      );
-      if (result.authorizationUrl) {
-        location.assign(result.authorizationUrl);
-        return;
-      }
-      await refreshConnection();
-    } catch (e) {
-      setFailure(e instanceof Error ? e.message : String(e));
-      setStatus((s) => (s ? { ...s, state: 'error' } : s));
-    }
-  }
-  async function refreshConnection() {
-    const current = await getProviderStatus();
-    setStatus(current);
-    if (current.state === 'connected') {
-      const available = await getProviderModels();
-      setModels(available);
-      setModel(available[0]?.id ?? '');
-    }
-  }
-  useEffect(() => {
-    if (status?.state === 'connected' && !models.length)
-      void refreshConnection().catch((e) => setFailure(String(e)));
-  }, [status?.state, models.length]);
   async function send() {
     if (!question.trim() || busy) return;
     setBusy(true);
     setFailure('');
     try {
-      if (mode === 'live') tutorRuntime.useLive(model);
-      else tutorRuntime.useMock();
       const result = await chatService.send(question.trim(), {
         selectedText,
         highlightId,
@@ -133,8 +85,6 @@ export function TutorPanel({
     setBusy(true);
     setFailure('');
     try {
-      if (mode === 'live') tutorRuntime.useLive(model);
-      else tutorRuntime.useMock();
       setResponse(await chatService.retry(id));
       setQuestion('');
     } catch (e) {
@@ -150,7 +100,7 @@ export function TutorPanel({
           <span className="eyebrow">THINK IT THROUGH</span>
           <h3>Tutor</h3>
         </div>
-        <span className="pill">{mode === 'mock' ? 'Offline mock' : 'OpenAI'}</span>
+        <span className="pill">{providerLabels[session?.id ?? 'mock']}</span>
       </div>
       <p className="fine">
         Grounded in page {data.state.reader.pageNumber}. Only relevant source and learning context
@@ -164,84 +114,13 @@ export function TutorPanel({
           </button>
         </div>
       )}
-      <details className="connection">
-        <summary>Choose tutor connection</summary>
-        <label className="stack">
-          Tutor provider
-          <select
-            aria-label="Tutor provider"
-            value={mode}
-            onChange={(e) => {
-              const next = e.target.value as 'mock' | 'live';
-              setMode(next);
-              if (next === 'mock') tutorRuntime.useMock();
-            }}
-          >
-            <option value="mock">Deterministic offline mock</option>
-            <option value="live" disabled={status?.state !== 'connected'}>
-              Connected OpenAI
-            </option>
-          </select>
-        </label>
-        <p className="fine" role="status">
-          {status?.state ?? 'not-connected'}
-        </p>
-        {status?.error && <p className="inline-error">{status.error}</p>}
-        <label className="stack">
-          ChatGPT registration
-          <select
-            aria-label="ChatGPT registration"
-            value={account ?? status?.activeClientId ?? ''}
-            onChange={(e) => setAccount(e.target.value)}
-          >
-            <option value="">New account registration</option>
-            {status?.accounts.map((a) => (
-              <option key={a.clientId} value={a.clientId}>
-                {a.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className="button-row">
-          <button onClick={() => void connect('chatgpt')}>Sign in with ChatGPT</button>
-          {status?.apiKeyAvailable && (
-            <button onClick={() => void connect('api-key')}>Use local API key</button>
-          )}
-          {status?.state === 'connected' && (
-            <button
-              onClick={() =>
-                void disconnectProvider()
-                  .then(() => {
-                    setMode('mock');
-                    tutorRuntime.useMock();
-                    setModels([]);
-                    return getProviderStatus();
-                  })
-                  .then(setStatus)
-                  .catch(environment.error)
-              }
-            >
-              Disconnect
-            </button>
-          )}
-        </div>
-        {mode === 'live' && (
-          <label className="stack">
-            Model
-            <select aria-label="Model" value={model} onChange={(e) => setModel(e.target.value)}>
-              {models.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
+      <ProviderSettings active={session} sending={busy} />
+      {!vision && (
         <p className="fine">
-          The mock works offline. Sign-in credentials stay in the local runtime and never enter your
-          learning file.
+          Text only. This model uses extracted textbook text and cannot inspect page or highlight
+          images.
         </p>
-      </details>
+      )}
       <div
         ref={transcript}
         className="chat-transcript"
@@ -295,14 +174,17 @@ export function TutorPanel({
           />
         </label>
         <label className="checkbox">
-          <input type="checkbox" checked={visual} onChange={(e) => setVisual(e.target.checked)} />
-          Include page image (also used for visual questions)
+          <input
+            type="checkbox"
+            disabled={!vision}
+            checked={visual && vision}
+            onChange={(e) => setVisual(e.target.checked)}
+          />
+          {vision
+            ? 'Include page image (also used for visual questions)'
+            : 'Page images unavailable'}
         </label>
-        <button
-          className="primary"
-          type="submit"
-          disabled={busy || !question.trim() || (mode === 'live' && !model)}
-        >
+        <button className="primary" type="submit" disabled={busy || !question.trim()}>
           {busy ? 'Thinking…' : 'Send question'}
         </button>
       </form>

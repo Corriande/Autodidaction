@@ -281,6 +281,8 @@ export const TutorResponseSchema = z
   .strict();
 export type TutorResponse = z.infer<typeof TutorResponseSchema>;
 export interface TutorProvider {
+  readonly selectionVersion?: number;
+  getCapabilities?(): import('./tutor/providers').ProviderCapabilities;
   respond(request: TutorRequest): Promise<TutorResponse>;
 }
 export type ConnectionState = 'not-connected' | 'connecting' | 'connected' | 'error';

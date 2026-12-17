@@ -40,15 +40,17 @@ export function HighlightsPanel({
   async function describe() {
     const reader = environment.getSnapshot().reader;
     if (!reader || !chosen) return;
-    const response = await tutorRuntime.respond(
-      await buildTutorRequest({
-        data,
-        reader,
-        userMessage: 'Describe this source highlight.',
-        highlightId: chosen.id,
-        purpose: 'highlight-description',
-      }),
-    );
+    const selection = tutorRuntime.selectionVersion;
+    const request = await buildTutorRequest({
+      data,
+      reader,
+      userMessage: 'Describe this source highlight.',
+      highlightId: chosen.id,
+      purpose: 'highlight-description',
+    });
+    if (selection !== tutorRuntime.selectionVersion)
+      throw new Error('The tutor changed. Request the description again.');
+    const response = await tutorRuntime.respond(request);
     await highlightRepository.update(chosen.id, {
       aiDescription: response.message,
     });

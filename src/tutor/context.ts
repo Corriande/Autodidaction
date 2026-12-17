@@ -120,6 +120,12 @@ export async function buildReviewContext(
   return { reviewId, pages, highlights, notes, chat };
 }
 
+export function requiresVisualInspection(message: string) {
+  return /\b(?:this|the|that|in|attached|inspect|describe|explain|read|interpret|see)\s+(?:highlighted |selected )?(?:diagram|figure|graph|visual layout|image|picture|illustration|chart|plot)\b/i.test(
+    message,
+  );
+}
+
 /** Source-first request assembly. Providers receive no PDF bytes or mutable repositories. */
 export async function buildTutorRequest(options: BuildTutorOptions): Promise<TutorRequest> {
   const { data, reader, selectedText, highlightId, noteIds = [], reviewId } = options;
@@ -144,7 +150,8 @@ export async function buildTutorRequest(options: BuildTutorOptions): Promise<Tut
   const needsPageImage =
     !highlight &&
     (options.visual ??
-      /\b(equation|diagram|figure|table|graph|visual layout)\b/i.test(userMessage));
+      (requiresVisualInspection(userMessage) ||
+        /\b(equation|diagram|figure|table|graph|visual layout)\b/i.test(userMessage)));
   const context = await reader.pageContext(pageNumber, {
     image: needsPageImage,
     selectedText: selectedText?.slice(0, CONTEXT_LIMITS.selectedText),

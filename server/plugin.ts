@@ -1,8 +1,15 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { z } from 'zod';
-import { ProviderError, ProviderService, type ProviderServiceOptions } from './provider';
+import { createAdapter, testConnection, type ConfiguredTutor } from './adapters';
+import {
+  ProviderError,
+  ProviderService,
+  TransportRequestSchema,
+  type ProviderServiceOptions,
+} from './provider';
 
 const BASE = '/api/provider/';
 const MAX_BODY = 20_000_000;
@@ -33,7 +40,17 @@ async function readBody(request: IncomingMessage): Promise<unknown> {
 }
 
 /** Same-origin, loopback API; no external web page may drive the credential owner. */
-export function createProviderMiddleware(service: ProviderService) {
+export function createProviderMiddleware(service: ProviderService, environmentKey?: string) {
+  // Browser tabs receive a random handle, never a saved API key. Handles cannot
+  // be retargeted to a different endpoint by a later request.
+  const sessions = new Map<string, { tutor: ConfiguredTutor; timer: NodeJS.Timeout }>();
+  function resolveSession(handle: string) {
+    const session = sessions.get(handle);
+    if (!session)
+      throw new ProviderError('Provider session expired. Choose the provider again.', 401);
+    session.timer.refresh();
+    return session.tutor;
+  }
   return (request: IncomingMessage, response: ServerResponse, next: () => void) => {
     let path: string;
     try {
@@ -98,12 +115,52 @@ export function createProviderMiddleware(service: ProviderService) {
         json(response, 200, { models: await service.models() });
         return;
       }
-      if (route === 'respond' && request.method === 'POST') {
-        const body = z
-          .object({ request: z.unknown(), model: z.string().min(1).max(200) })
-          .strict()
-          .parse(await readBody(request));
-        json(response, 200, await service.respond(body.request, body.model));
+      if (request.method === 'POST' && ['test', 'use', 'release', 'respond'].includes(route)) {
+        const data = await readBody(request);
+        const byHandle = z.strictObject({ handle: z.string().uuid() });
+        if (route === 'release') {
+          const { handle } = byHandle.parse(data);
+          clearTimeout(sessions.get(handle)?.timer);
+          sessions.delete(handle);
+          json(response, 200, { ok: true });
+          return;
+        }
+        if (route === 'respond') {
+          const body = z
+            .union([
+              byHandle.extend({ request: TransportRequestSchema }),
+              z.strictObject({
+                request: TransportRequestSchema,
+                model: z.string().min(1).max(200),
+              }),
+            ])
+            .parse(data);
+          const result =
+            'handle' in body
+              ? await resolveSession(body.handle).respond(body.request)
+              : await service.respond(body.request, body.model);
+          json(response, 200, result);
+          return;
+        }
+        const existing = byHandle.safeParse(data);
+        if (route === 'test' && existing.success) {
+          json(response, 200, await testConnection(resolveSession(existing.data.handle)));
+          return;
+        }
+        const tutor = createAdapter(data, { subscription: service, environmentKey });
+        if (route === 'test') {
+          json(response, 200, await testConnection(tutor));
+          return;
+        }
+        const handle = randomUUID();
+        const timer = setTimeout(() => sessions.delete(handle), 12 * 60 * 60 * 1000).unref();
+        sessions.set(handle, { tutor, timer });
+        json(response, 200, {
+          id: tutor.id,
+          model: tutor.model,
+          capabilities: tutor.capabilities,
+          handle,
+        });
         return;
       }
       throw new ProviderError('Provider route or method not found.', 404);
@@ -135,6 +192,7 @@ export function providerPlugin(options: Partial<ProviderServiceOptions> = {}): P
         apiModel: process.env.OPENAI_MODEL,
         ...options,
       }),
+      options.apiKey ?? process.env.OPENAI_API_KEY,
     );
   return {
     name: 'autodidaction-local-provider',

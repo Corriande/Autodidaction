@@ -466,6 +466,23 @@ blockquote {
   padding: 10px;
   font-size: 12px;
 }
+.connection fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.connection select,
+.connection input:not([type='checkbox']) {
+  width: 100%;
+  min-width: 0;
+}
+.connection p {
+  overflow-wrap: anywhere;
+}
+.connection .button-row {
+  margin-top: 12px;
+}
 .connection summary {
   cursor: pointer;
 }

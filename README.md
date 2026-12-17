@@ -55,11 +55,27 @@ AutoDidaction uses a PDF's embedded outline when available. **Load Source Map** 
 
 ## Tutor providers
 
-The default **Deterministic offline mock** is a real provider implementation used for acceptance testing. It does not perform live inference. Use **Choose tutor connection** to sign in with ChatGPT on the local runtime, then explicitly choose a connected OpenAI model. The reader works without authentication. Provider failures preserve learning state.
+Open a textbook and expand **Choose tutor connection**. The offline mock is selected on launch. Choose an AI provider, enter its model and connection details, then choose **Test Connection** or **Use Provider**. Testing makes one small text request with synthetic context and may consume provider usage. It does not send your book, change the active tutor, or add a chat message. It does not verify vision. Use Provider applies the settings without making an extra inference request.
 
-For the optional API billing path, set `OPENAI_API_KEY` in the local server's process environment, restart `npm run dev` or `npm run preview`, and explicitly choose **Use local API key**. Never prefix secrets with `VITE_`; client bundles must not contain them. There is no automatic fallback between ChatGPT-plan and API billing.
+| Provider | Setup and behavior |
+| --- | --- |
+| Sign in with ChatGPT | Open the app on 127.0.0.1, sign in or select a saved registration, and choose an available model. Uses the existing ChatGPT plan authorization and streaming Responses API. |
+| OpenAI API | Enter an API key and model ID. You may instead explicitly select an existing server-side `OPENAI_API_KEY`. Uses streaming Responses with JSON output. |
+| Claude API | Enter an Anthropic API key and model ID. Uses the Messages API with top-level instructions and base64 image blocks. |
+| Gemini API | Enter a Gemini Developer API key from Google AI Studio and a model ID. Uses the official `@google/genai` SDK's Interactions API with JSON output and storage disabled. |
+| Custom / Local OpenAI-compatible API | Enter a base URL such as `http://127.0.0.1:1234/v1` and the server's model ID. No Authorization header is sent when the key is blank. |
 
-The local provider service is available in Vite development and preview mode. A static-only deployment supports the mock but needs a compatible local runtime for live inference. Private OAuth registrations and credentials are excluded from source control, denied by the local file server, and never saved in IndexedDB or `.autodidaction` files. Sign-in and real inference require an eligible account and consent; automated acceptance uses injected transport tests rather than representing those as a live smoke test.
+Custom servers receive a nonstreaming POST to `<base URL>/chat/completions` with system and user messages. Include the API prefix in the URL, e.g. `/v1`. This works with servers that implement the common Chat Completions format, including compatible configurations of LM Studio, llama.cpp, vLLM and Ollama. Use HTTP on loopback or HTTPS for remote connections. Embedded credentials, query strings, fragments and redirects are rejected. Requests go through the same-origin local runtime so the browser does not need CORS access to the model server. Use `npm run dev` or `npm run preview` locally. A static HTTPS deployment alone cannot provide this local service. Custom requests allow five minutes for slow inference and cold starts. Cloud inference has a two-minute timeout.
+
+Set **Model supports page and highlight images** according to the model. It starts off for custom servers. Text-only models receive extracted text and relevant context without image bytes. Image inspection requires a vision model. Claude and compatible servers use prompted JSON and can return ordinary prose. Every provider uses the same validator for proposals. Invalid proposals are discarded, and saving a note or changing review state still requires explicit acceptance.
+
+The selected provider receives relevant recent conversation (including earlier providers' replies), textbook context and selected learning records on subsequent requests. Switching preserves the same book and learning state. No provider receives another provider's keys. There is no automated billing fallback. A request already sent can finish on its original provider. A queued question interrupted by a switch requires an explicit retry.
+
+### Local credentials
+
+New keys are entered through a masked field and sent in a same-origin POST to the loopback server for testing or selection. The field clears on activation or provider change. These keys are kept only in process memory and sent to the selected endpoint for authentication. The browser holds a temporary session handle. Switching releases the previous session. Abandoned sessions expire after 12 hours of inactivity or when the server stops. A page reload returns to offline mode and requires re-entering a manually supplied key. Keys can be seen by someone inspecting the local process or the settings request in browser developer tools. This is not an OS keychain. Do not put secrets in model names, URLs, chat, or variables prefixed with `VITE_`.
+
+Existing ChatGPT sign-in credentials continue to use the local runtime's owner-only file in `.autodidaction-private/` (directory 0700, file 0600, unencrypted on disk, ignored by Git and denied by the server). Provider settings, session handles and authentication data are excluded from IndexedDB and learning bundles. Automated tests simulate cloud services and run a real loopback HTTP server for local inference. They require no paid API keys.
 
 ## Conversation and memory
 
