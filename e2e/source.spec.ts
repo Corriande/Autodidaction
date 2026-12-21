@@ -3,9 +3,9 @@ import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { unzipSync, strFromU8 } from 'fflate';
 
-const fixture = path.resolve('autodidaction_dev_harness/harness/fixtures/basic-book/fixture.pdf');
+const fixture = path.resolve('phase2_harness/harness/fixtures/basic-book/fixture.pdf');
 const sourceMapPath = path.resolve(
-  'autodidaction_dev_harness/harness/fixtures/basic-book/expected-source-map.json',
+  'phase2_harness/harness/fixtures/basic-book/expected-source-map.json',
 );
 async function stored(page: Page) {
   return page.evaluate(async () => {

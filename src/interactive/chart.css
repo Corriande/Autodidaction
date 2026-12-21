@@ -1,0 +1,83 @@
+.study-chart {
+  margin: 0;
+  max-width: 100%;
+  min-width: 0;
+  position: relative;
+  color: #243a2e;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.study-chart figcaption strong,
+.study-chart figcaption span {
+  display: block;
+}
+.study-chart figcaption span {
+  font-size: 0.8rem;
+  color: #526558;
+}
+.study-chart-plot {
+  max-width: 100%;
+  overflow-x: auto;
+  min-height: 250px;
+  margin: 0.6rem 0 0;
+}
+.study-chart-plot svg {
+  display: block;
+  margin: auto;
+}
+.study-chart .role-mark {
+  cursor: pointer;
+}
+.study-chart-tip {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 8rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: auto;
+  padding: 0.35rem 0.6rem;
+  background: #253c31;
+  color: #fffefa;
+  border-radius: 6px;
+  pointer-events: none;
+  font-size: 0.8rem;
+}
+.study-chart summary {
+  cursor: pointer;
+  color: #2c5944;
+  font-weight: 550;
+  padding: 0.35rem 0;
+}
+.study-chart-table {
+  overflow: auto;
+  max-height: 14rem;
+}
+.study-chart table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+  text-align: left;
+}
+.study-chart th,
+.study-chart td {
+  padding: 0.25rem 0.4rem;
+  border-bottom: 1px solid #dce3d9;
+}
+.study-chart [data-selected='true'] {
+  background: #e2ecdf;
+}
+.study-chart label {
+  display: block;
+  margin: 0.65rem 0;
+  color: #354e40;
+}
+.study-chart select {
+  display: block;
+  width: 100%;
+  padding: 0.45rem;
+  border: 1px solid #c2d0c4;
+  border-radius: 6px;
+  color: inherit;
+  background: #fffefb;
+  margin-top: 0.25rem;
+}

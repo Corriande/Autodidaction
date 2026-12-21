@@ -1,0 +1,80 @@
+.learning-component {
+  background: #fffef9;
+  border: 1px solid #d4dfcf;
+  border-radius: 10px;
+  padding: 12px;
+  margin: 12px 0 6px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: #243a2e;
+}
+.activity-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: #52654d;
+  margin-bottom: 7px;
+}
+.activity-meta .quiet {
+  font-size: 12px;
+  min-height: 30px;
+  padding: 3px 5px;
+  margin: 0;
+}
+.activity-quiz fieldset {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+.activity-quiz legend {
+  font-weight: 600;
+  margin-bottom: 8px;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.activity-quiz label {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  min-height: 36px;
+  padding: 8px;
+  border-radius: 7px;
+  border: 1px solid #dce3d8;
+  margin-top: 5px;
+  cursor: pointer;
+  font-weight: 400;
+}
+.activity-quiz label:has(:checked) {
+  background: #eaf0de;
+  border-color: #638354;
+}
+.activity-quiz input {
+  width: 16px;
+  flex: none;
+  accent-color: #38653a;
+}
+.activity-quiz label span {
+  min-width: 0;
+}
+.visual-mount {
+  min-height: 225px;
+}
+.chat-message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.learning-component small {
+  display: block;
+  color: #4d6154;
+  margin-top: 6px;
+}
+@media (max-width: 520px) {
+  .learning-component {
+    margin-inline: -6px;
+    padding: 9px;
+  }
+}

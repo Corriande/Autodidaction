@@ -6,7 +6,7 @@ import path from 'node:path';
 import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate';
 import type { Manifest, Region } from '../src/domain';
 
-const fixtureRoot = 'autodidaction_dev_harness/harness/fixtures/basic-book';
+const fixtureRoot = 'phase2_harness/harness/fixtures/basic-book';
 const fixture = path.resolve(fixtureRoot, 'fixture.pdf');
 const mapPath = path.resolve(fixtureRoot, 'expected-source-map.json');
 const expected = JSON.parse(
@@ -58,7 +58,7 @@ async function ask(page: Page, text: string, response: string) {
   await page.getByLabel('Ask about the textbook').fill(text);
   await page.getByRole('button', { name: 'Send question', exact: true }).click();
   await expect.poll(async () => (await snapshot(page)).state!.chat.length).toBe(count + 2);
-  await expect(page.locator('.tutor-response > p').last()).toHaveText(response);
+  await expect(page.locator('.tutor-response > .study-prose').last()).toHaveText(response);
 }
 async function overlay(page: Page, id: string, region: Region) {
   await expect(page.getByTestId('pdf-page')).toHaveAttribute('data-ready', 'true');
@@ -143,8 +143,8 @@ test('M11 canonical clean-state study → export → destroy → restore → con
     expected.followUpQuestion.response.message,
   );
   expect((await snapshot(page)).state!.chat).toHaveLength(4);
-  await page.getByLabel('Tutoring preference', { exact: true }).fill(preference);
-  await page.getByRole('button', { name: 'Add preference', exact: true }).click();
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await ask(page, 'Save a preference: ' + preference, 'Your requested preference is below.');
   await expect(page.locator('.preference-text')).toHaveText(preference);
   await ask(
     page,
@@ -168,6 +168,10 @@ test('M11 canonical clean-state study → export → destroy → restore → con
     { steps: 8 },
   );
   await page.mouse.up();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Save highlight', exact: true })
+    .click();
   await expect.poll(async () => (await snapshot(page)).state!.highlights.length).toBe(1);
   const highlight = (await snapshot(page)).state!.highlights[0];
   for (const key of ['x', 'y', 'width', 'height'] as const)
@@ -191,7 +195,7 @@ test('M11 canonical clean-state study → export → destroy → restore → con
   await expect(page.getByLabel('Zoom', { exact: true })).toHaveText('125%');
   await overlay(page, highlight.id, highlight.region);
   await page.getByRole('button', { name: 'Ask tutor about highlight', exact: true }).click();
-  await expect.poll(async () => (await snapshot(page)).state!.chat.length).toBe(8);
+  await expect.poll(async () => (await snapshot(page)).state!.chat.length).toBe(10);
   const selected = (await request(page))!.selectedHighlights![0];
   expect(selected.highlight).toMatchObject({
     id: highlight.id,
@@ -199,10 +203,11 @@ test('M11 canonical clean-state study → export → destroy → restore → con
     userNote: visual.canonicalUserNote,
   });
   expect(Buffer.from(selected.image.split(',')[1], 'base64')).toEqual(crop);
-  await expect(page.locator('.tutor-response > p').last()).toHaveText(
+  await expect(page.locator('.tutor-response > .study-prose').last()).toHaveText(
     expected.highlightQuestion.response.message,
   );
 
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
   await page.getByRole('button', { name: 'Draft learning note', exact: true }).click();
   await expect(page.getByLabel('Learning note', { exact: true })).toHaveValue(
     expected.learningNoteProposal.response.proposals[0].body,
@@ -214,6 +219,7 @@ test('M11 canonical clean-state study → export → destroy → restore → con
   const note = (await snapshot(page)).state!.notes[0];
   expect(note).toMatchObject({ body: editedNote, sourcePages: [6], highlightIds: [highlight.id] });
   expect(note.chatMessageIds!.length).toBeGreaterThanOrEqual(4);
+  await page.getByRole('button', { name: 'Review', exact: true }).click();
   await page.getByRole('button', { name: 'Suggest review', exact: true }).click();
   await expect(page.getByLabel('Review priority', { exact: true })).toHaveValue('0.82');
   expect((await snapshot(page)).state!.reviews).toEqual([]);
@@ -231,7 +237,7 @@ test('M11 canonical clean-state study → export → destroy → restore → con
     reviewCount: 0,
   });
   expect(review.relatedChatMessageIds!.length).toBeGreaterThanOrEqual(4);
-  expect(before.state!.chat).toHaveLength(12);
+  expect(before.state!.chat).toHaveLength(14);
   expect(Object.values(before.counts).every((count) => count > 0)).toBe(true);
   await page.reload();
   await expect(page.getByLabel('Page number')).toHaveValue('6');
@@ -288,12 +294,16 @@ test('M11 canonical clean-state study → export → destroy → restore → con
   await expect(page.locator('.textLayer')).toContainText('linearly independent');
   expect(await snapshot(page)).toEqual(before);
   await overlay(page, highlight.id, highlight.region);
+  await page.getByRole('button', { name: 'Highlights', exact: true }).click();
   await expect(page.getByLabel('Highlight note')).toHaveValue(visual.canonicalUserNote);
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
   await expect(page.locator('.note-body')).toHaveText(editedNote);
+  await page.getByRole('button', { name: 'Review', exact: true }).click();
   await expect(page.locator('.review-card').getByTestId('next-review')).toHaveAttribute(
     'datetime',
     dueAt,
   );
+  await page.getByRole('button', { name: 'Contents', exact: true }).click();
   await page.getByLabel('Find an index term').fill('linear independence');
   await expect(
     page.getByRole('button', { name: 'linear independence, page 6', exact: true }),
@@ -312,9 +322,10 @@ test('M11 canonical clean-state study → export → destroy → restore → con
   expect(continued.learnerContext.reviews).toEqual(before.state!.reviews);
   expect(continued.recentChat.length).toBeGreaterThan(0);
   expect(continued.recentChat.length).toBeLessThanOrEqual(8);
-  expect((await snapshot(page)).state!.chat.slice(0, 12)).toEqual(before.state!.chat);
-  expect((await snapshot(page)).state!.chat).toHaveLength(14);
+  expect((await snapshot(page)).state!.chat.slice(0, 14)).toEqual(before.state!.chat);
+  expect((await snapshot(page)).state!.chat).toHaveLength(16);
 
+  await page.getByRole('button', { name: 'Review', exact: true }).click();
   await setTime(page, dueAt);
   const card = page.locator(`.review-card[data-review-id="${review.id}"]`);
   await expect(page.getByTestId('due-count')).toHaveText('1 due');
@@ -357,11 +368,12 @@ test('M11 canonical clean-state study → export → destroy → restore → con
   await card.screenshot({ path: 'artifacts/m11-reviewed-desktop.png' });
   const second = await exportTo(page, path.resolve('artifacts/m11-evolved.autodidaction'));
   expect(JSON.parse(strFromU8(second['learning/reviews.json']))).toEqual([completed]);
-  expect(strFromU8(second['learning/chat.jsonl']).trim().split('\n')).toHaveLength(18);
+  expect(strFromU8(second['learning/chat.jsonl']).trim().split('\n')).toHaveLength(20);
 
   // Reduced mobile smoke uses the same restored, evolved environment.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload();
+  await page.getByRole('button', { name: 'Review', exact: true }).click();
   await expect(card.getByTestId('next-review')).toHaveAttribute('datetime', nextAt);
   await overlay(page, highlight.id, highlight.region);
   await page.getByRole('button', { name: 'Open tutor', exact: true }).click();
@@ -373,6 +385,7 @@ test('M11 canonical clean-state study → export → destroy → restore → con
   await expect(page.getByRole('button', { name: 'Close tutor', exact: true })).toBeInViewport();
   await page.screenshot({ path: 'artifacts/m11-continuation-mobile.png' });
   await page.getByRole('button', { name: 'Close tutor', exact: true }).click();
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
   await page.getByRole('button', { name: 'Note source page 6', exact: true }).click();
   await expect(page.locator('.reader-toolbar')).toBeInViewport();
   await expect(page.getByLabel('Page number')).toHaveValue('6');
@@ -385,13 +398,11 @@ test('M11 canonical clean-state study → export → destroy → restore → con
     ...entries,
     'manifest.json': strToU8(JSON.stringify({ ...manifest, schemaVersion: '99.0.0' })),
   });
-  await page
-    .getByTestId('bundle-input')
-    .setInputFiles({
-      name: 'invalid.autodidaction',
-      mimeType: 'application/zip',
-      buffer: Buffer.from(invalid),
-    });
+  await page.getByTestId('bundle-input').setInputFiles({
+    name: 'invalid.autodidaction',
+    mimeType: 'application/zip',
+    buffer: Buffer.from(invalid),
+  });
   await expect(page.getByRole('alert')).toBeVisible();
   expect(await snapshot(page)).toEqual(valid);
   await page.getByRole('button', { name: 'Dismiss', exact: true }).click();
@@ -436,7 +447,7 @@ test('M11 canonical clean-state study → export → destroy → restore → con
         sourceSha256: hash(await readFile(fixture)),
         cropSha256: hash(crop),
         originalChatCount: before.state!.chat.length,
-        continuedChatCount: 14,
+        continuedChatCount: 16,
         finalChatCount: (await snapshot(page)).state!.chat.length,
         completeStateRestoredExactly: true,
         clearedStores: Object.keys(empty.counts),

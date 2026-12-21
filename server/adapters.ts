@@ -1,8 +1,20 @@
+import { nativeCapability } from '../src/search/native';
+import type { SearchResult } from '../src/search/contracts';
+import { retrieve } from './search';
 import { GoogleGenAI } from '@google/genai';
 import { z } from 'zod';
+import { type ToolStep } from '../src/tutor/tools';
+import {
+  claudeStep,
+  compatibleStep,
+  geminiStep,
+  responsesStep,
+  readBoundedText,
+} from './toolTransport';
 import type { TutorProvider, TutorRequest } from '../src/domain';
 import { noVisionMessage, type ProviderCapabilities } from '../src/tutor/providers';
 import {
+  runTutorLoop,
   buildOpenAIInput,
   INSTRUCTIONS,
   parseTutorOutput,
@@ -12,7 +24,11 @@ import {
   type ProviderService,
 } from './provider';
 
-const options = { model: z.string().trim().min(1).max(200), vision: z.boolean() };
+const options = {
+  model: z.string().trim().min(1).max(200),
+  vision: z.boolean(),
+  tools: z.boolean().optional(),
+};
 const key = z
   .string()
   .trim()
@@ -38,20 +54,21 @@ const configSchema = z.discriminatedUnion('id', [
 ]);
 type Config = z.infer<typeof configSchema>;
 
-function compatibleUrl(base: string) {
+export function compatibleUrl(base: string) {
   const url = URL.parse(base);
+  const localHost =
+    url &&
+    (['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) ||
+      /^(?:10\.\d+|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d+\.\d+$/.test(url.hostname));
   if (
     !url ||
     url.username ||
     url.password ||
     /[?#\\]/.test(base) ||
-    !(
-      url.protocol === 'https:' ||
-      (url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname))
-    )
+    !(url.protocol === 'https:' || (url.protocol === 'http:' && localHost))
   ) {
     throw new ProviderError(
-      'Enter an HTTPS base URL or an HTTP localhost URL, without credentials, query or fragment.',
+      'Enter an HTTPS base URL or an HTTP localhost/private LAN IP URL, without credentials, query or fragment.',
     );
   }
   url.pathname = url.pathname.replace(/\/+$/, '') + '/chat/completions';
@@ -103,18 +120,6 @@ function imageParts(url: string) {
   const [mime, data] = url.slice(5).split(';base64,');
   return { mime, data };
 }
-const chatResult = z.object({
-  choices: z
-    .array(
-      z.object({ message: z.object({ content: z.string() }), finish_reason: z.string().nullish() }),
-    )
-    .min(1),
-});
-const claudeResult = z.object({
-  content: z.array(z.object({ type: z.string(), text: z.string().optional() })),
-  stop_reason: z.string().nullish(),
-});
-
 interface Dependencies {
   subscription: Pick<ProviderService, 'respond'>;
   environmentKey?: string;
@@ -122,6 +127,8 @@ interface Dependencies {
   timeoutMs?: number;
 }
 export interface ConfiguredTutor extends TutorProvider {
+  nativeSearch?: (query: string, maxResults: number, signal: AbortSignal) => Promise<SearchResult>;
+  respond(request: TutorRequest, signal?: AbortSignal): ReturnType<TutorProvider['respond']>;
   id: Config['id'];
   model: string;
   capabilities: ProviderCapabilities;
@@ -133,7 +140,12 @@ export function createAdapter(input: unknown, deps: Dependencies): ConfiguredTut
     throw new ProviderError('Check the model, provider, API key and endpoint settings.');
   const config = parsed.data;
   const { id, model, vision } = config;
-  const capabilities = { text: true, vision, structuredOutput: id === 'gemini' || id === 'openai' };
+  const capabilities = {
+    text: true,
+    vision,
+    structuredOutput: id === 'gemini' || id === 'openai',
+    tools: config.tools === true,
+  };
   const endpoint = id === 'compatible' ? compatibleUrl(config.baseUrl) : '';
   const apiKey =
     id === 'chatgpt'
@@ -145,13 +157,23 @@ export function createAdapter(input: unknown, deps: Dependencies): ConfiguredTut
     throw new ProviderError('Enter an API key for this provider.');
   const timeout = deps.timeoutMs ?? (id === 'compatible' ? 300_000 : 120_000);
 
-  async function respond(request: TutorRequest) {
+  async function respond(request: TutorRequest, outerSignal?: AbortSignal) {
     if (!vision && (request.purpose === 'highlight-description' || request.pageContext.image))
       throw new ProviderError(noVisionMessage);
-    if (id === 'chatgpt') return deps.subscription.respond(request, model, config.clientId, vision);
+    if (id === 'chatgpt') {
+      const args = [request, model, config.clientId, vision] as const;
+      return capabilities.tools || outerSignal
+        ? deps.subscription.respond(...args, capabilities.tools, outerSignal)
+        : deps.subscription.respond(...args);
+    }
     const { text, images } = tutorContent(request, vision);
-    const signal = AbortSignal.timeout(timeout);
-    const post = async (url: string, headers: Record<string, string>, body: unknown) => {
+
+    const post = async (
+      url: string,
+      headers: Record<string, string>,
+      body: unknown,
+      signal: AbortSignal,
+    ) => {
       const res = await (deps.http ?? fetch)(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...headers },
@@ -161,56 +183,50 @@ export function createAdapter(input: unknown, deps: Dependencies): ConfiguredTut
       });
       if (res.status >= 300 && res.status < 400)
         throw new ProviderError('Redirect refused. Enter the final API base URL.');
-      if (!res.ok) throw providerFailure(res.status, await res.text(), !!images.length);
+      if (!res.ok)
+        throw providerFailure(
+          res.status,
+          await readBoundedText(res, 64_000).catch(() => ''),
+          !!images.length,
+        );
       return res;
     };
     try {
-      let answer: string;
+      let step: ToolStep;
       switch (id) {
         case 'openai': {
-          const res = await post(
-            'https://api.openai.com/v1/responses',
-            { Authorization: 'Bearer ' + apiKey },
-            {
-              ...buildOpenAIInput(request, model, vision),
-              text: { format: { type: 'json_object' } },
-            },
+          step = responsesStep(
+            buildOpenAIInput(request, model, vision),
+            false,
+            async (body, signal, observe) =>
+              readResponseStream(
+                await post(
+                  'https://api.openai.com/v1/responses',
+                  { Authorization: 'Bearer ' + apiKey },
+                  { ...body, text: { format: { type: 'json_object' } } },
+                  signal,
+                ),
+                observe,
+              ),
           );
-          answer = await readResponseStream(res);
           break;
         }
         case 'claude': {
-          const res = await post(
-            'https://api.anthropic.com/v1/messages',
-            {
-              'x-api-key': apiKey!,
-              'anthropic-version': '2026-10-21',
-            },
-            {
-              model,
-              max_tokens: 4096,
-              system: INSTRUCTIONS,
-              messages: [
-                {
-                  role: 'user',
-                  content: [
-                    { type: 'text', text },
-                    ...images.map((url) => {
-                      const { mime, data } = imageParts(url);
-                      return { type: 'image', source: { type: 'base64', media_type: mime, data } };
-                    }),
-                  ],
-                },
-              ],
-            },
+          const content = [
+            { type: 'text', text },
+            ...images.map((url) => {
+              const { mime, data } = imageParts(url);
+              return { type: 'image', source: { type: 'base64', media_type: mime, data } };
+            }),
+          ];
+          step = claudeStep([{ role: 'user', content }], (body, signal) =>
+            post(
+              'https://api.anthropic.com/v1/messages',
+              { 'x-api-key': apiKey!, 'anthropic-version': '2026-10-21' },
+              { model, max_tokens: 4096, system: INSTRUCTIONS, ...body },
+              signal,
+            ),
           );
-          const result = claudeResult.parse(await res.json());
-          if (result.stop_reason && !['end_turn', 'stop_sequence'].includes(result.stop_reason))
-            throw invalid();
-          answer = result.content
-            .filter((block) => block.type === 'text')
-            .map((block) => block.text)
-            .join('');
           break;
         }
         case 'gemini': {
@@ -219,24 +235,19 @@ export function createAdapter(input: unknown, deps: Dependencies): ConfiguredTut
             enterprise: false,
             httpOptions: { baseUrl: 'https://generativelanguage.googleapis.com', timeout },
           });
-          const result = await client.interactions.create(
-            {
-              model,
-              store: false,
-              system_instruction: INSTRUCTIONS,
-              input: [
-                { type: 'text', text },
-                ...images.map((url) => {
-                  const { mime, data } = imageParts(url);
-                  return { type: 'image' as const, mime_type: mime, data };
-                }),
-              ],
-              response_format: { type: 'text', mime_type: 'application/json' },
-            },
-            { signal, redirect: 'error', timeout_ms: timeout },
+          step = geminiStep(
+            client,
+            model,
+            INSTRUCTIONS,
+            [
+              { type: 'text', text },
+              ...images.map((url) => {
+                const { mime, data } = imageParts(url);
+                return { type: 'image' as const, mime_type: mime, data };
+              }),
+            ],
+            timeout,
           );
-          if (result.status !== 'completed' || !result.output_text) throw invalid();
-          answer = result.output_text;
           break;
         }
         case 'compatible': {
@@ -246,28 +257,43 @@ export function createAdapter(input: unknown, deps: Dependencies): ConfiguredTut
                 ...images.map((url) => ({ type: 'image_url', image_url: { url } })),
               ]
             : text;
-          const res = await post(endpoint, apiKey ? { Authorization: 'Bearer ' + apiKey } : {}, {
-            model,
-            stream: false,
-            messages: [
+          step = compatibleStep(
+            [
               { role: 'system', content: INSTRUCTIONS },
               { role: 'user', content },
             ],
-          });
-          const choice = chatResult.parse(await res.json()).choices[0];
-          if (choice.finish_reason && choice.finish_reason !== 'stop') throw invalid();
-          answer = choice.message.content;
+            (body, signal) =>
+              post(
+                endpoint,
+                apiKey ? { Authorization: 'Bearer ' + apiKey } : {},
+                { model, ...body },
+                signal,
+              ),
+          );
           break;
         }
       }
+      const {
+        text: answer,
+        previews,
+        mapping,
+        parts,
+      } = await runTutorLoop(request, step, {
+        enabled: capabilities.tools,
+        signal: outerSignal,
+        timeoutMs: timeout,
+      });
       return parseTutorOutput(answer, {
         secret: apiKey,
+        previews,
+        mapping,
+        parts,
         allowProse: !capabilities.structuredOutput,
       });
     } catch (error) {
       if (error instanceof ProviderError) throw error;
-      if (signal.aborted || (error instanceof Error && /Timeout|Abort/.test(error.name)))
-        throw timeoutError();
+      if (outerSignal?.aborted) throw new ProviderError('Tutor request cancelled.', 409);
+      if (error instanceof Error && /Timeout|Abort/.test(error.name)) throw timeoutError();
       if (error instanceof SyntaxError || error instanceof z.ZodError) throw invalid();
       if (error instanceof Error && 'status' in error && typeof error.status === 'number')
         throw providerFailure(error.status, error.message, !!images.length);
@@ -277,7 +303,15 @@ export function createAdapter(input: unknown, deps: Dependencies): ConfiguredTut
       );
     }
   }
-  return { id, model, capabilities, respond };
+  const nativeSearch =
+    apiKey &&
+    capabilities.tools &&
+    (id === 'openai' || id === 'claude') &&
+    nativeCapability(id, model) === 'documented'
+      ? (query: string, maxResults: number, signal: AbortSignal) =>
+          retrieve({ route: id, apiKey, model, query, maxResults }, signal, deps.http)
+      : undefined;
+  return { id, model, capabilities, respond, nativeSearch };
 }
 
 export async function testConnection(provider: TutorProvider) {

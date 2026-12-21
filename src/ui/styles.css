@@ -862,3 +862,471 @@ blockquote {
 .reassessment > button {
   margin-top: 14px;
 }
+
+.studying {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.studying header {
+  height: auto;
+  min-height: 58px;
+  padding: 10px 20px;
+}
+.study {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+}
+.study > *,
+.reader-heading > div {
+  min-width: 0;
+  min-height: 0;
+}
+.library,
+.conversation,
+.study .reading-pane,
+.conversation .desktop-tutor,
+.conversation dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.library,
+.conversation {
+  background: #fffef9;
+  overflow-wrap: anywhere;
+}
+.library nav {
+  padding: 12px 9px;
+  border-bottom: 1px solid #e2e5da;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.library nav button {
+  border: 0;
+  font-size: 13px;
+  padding: 9px;
+  justify-content: start;
+  flex: 1 0 42%;
+}
+.library nav button[aria-pressed='true'] {
+  background: #e4eddf;
+  font-weight: 600;
+}
+.library nav .fold {
+  flex: 0 0 auto;
+}
+.library-body {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 0 16px 22px;
+}
+.library-foot {
+  padding: 10px 16px;
+  border-top: 1px solid #e1e6d9;
+}
+.library .source-panel,
+.library-body > .memory-section:first-child {
+  padding: 0;
+  border: none;
+  margin: 16px 0;
+}
+.library .button-row {
+  gap: 6px;
+}
+.library .section-label {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.library-body button {
+  max-width: 100%;
+  font-size: 12px;
+}
+.study .reader-heading {
+  padding: 12px 16px 6px;
+  gap: 8px;
+}
+.reader-heading > .fine {
+  white-space: nowrap;
+}
+.study .reader-heading h2 {
+  font-size: 17px;
+  margin: 4px 0;
+}
+.study .reader-toolbar {
+  padding: 6px;
+  gap: 5px;
+}
+.study .pdf-scroll {
+  min-height: 0;
+  max-height: none;
+  flex: 1;
+}
+.study .highlight-toolbar {
+  padding: 6px 12px;
+  gap: 8px;
+}
+.highlight-toolbar button {
+  white-space: nowrap;
+}
+.study .highlight-toolbar .fine {
+  font-size: 11px;
+}
+.splitter {
+  cursor: col-resize;
+  touch-action: none;
+  background: #e8ebe1;
+  display: grid;
+  place-items: center;
+}
+.splitter::before {
+  content: '';
+  width: 3px;
+  height: 44px;
+  background: #adb9a7;
+  border-radius: 5px;
+}
+.splitter:hover,
+.splitter:focus-visible {
+  background: #abc2ae;
+}
+.folded :is(.library-body, .library-foot, nav span) {
+  display: none;
+}
+.folded .library nav {
+  padding: 8px 4px;
+}
+.folded nav button {
+  justify-content: center;
+}
+.conversation .desktop-tutor {
+  height: 100%;
+  margin: 0;
+  padding: 18px;
+  border: 0;
+  min-height: 0;
+}
+.conversation h3 {
+  margin: 4px 0;
+  font-size: 18px;
+}
+.conversation .fine,
+.study .fine,
+.study .quiet {
+  color: #576951;
+}
+.conversation .fine {
+  margin: 6px 0;
+  max-height: 10vh;
+  overflow: auto;
+}
+.conversation .chat-transcript {
+  flex: 1;
+  min-height: 58px;
+  max-height: none;
+  margin: 8px -4px;
+  padding: 8px 4px;
+}
+.chat-message {
+  flex-shrink: 0;
+}
+.user-message {
+  align-self: flex-end;
+  max-width: 94%;
+}
+.start-chat {
+  margin: auto;
+  text-align: center;
+  max-width: 285px;
+  padding: 16px;
+  font-size: 14px;
+}
+.start-chat h2 {
+  font: 24px Georgia;
+  display: block;
+}
+.conversation form {
+  border-top: 1px solid #dae0d5;
+  padding-top: 10px;
+}
+.conversation .stack {
+  margin-top: 0;
+}
+.conversation .checkbox {
+  margin: 8px 0;
+}
+.conversation textarea {
+  min-height: 60px;
+  max-height: 20vh;
+}
+.conversation form > .primary {
+  width: 100%;
+  font-size: 14px;
+}
+.conversation :is(.tip, blockquote, .inline-error) {
+  margin: 3px 0;
+  max-height: 14vh;
+  overflow: auto;
+  padding: 8px;
+  font-size: 12px;
+}
+.conversation blockquote button {
+  display: block;
+}
+.highlight-confirm {
+  width: min(480px, 93vw);
+  color: inherit;
+  background: #fffef9;
+  border: 1px solid #d9dfd4;
+  border-radius: 14px;
+  padding: 24px;
+}
+.highlight-confirm::backdrop {
+  background: #172e2566;
+}
+.highlight-confirm .highlight-crop {
+  object-fit: contain;
+  max-height: 36vh;
+}
+.highlight-confirm .button-row {
+  margin-top: 12px;
+}
+@media (max-width: 959px) {
+  .study {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    grid-template-rows: minmax(540px, 75vh) auto;
+    overflow: auto;
+  }
+  .library {
+    grid-column: 1/-1;
+    grid-row: 2;
+    min-height: 360px;
+    max-height: 70vh;
+    border-top: 1px solid #dce1d6;
+  }
+  .library nav {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 0;
+    padding: 6px;
+  }
+  .library nav button {
+    flex: 1;
+    justify-content: center;
+    flex-direction: column;
+    font-size: 11px;
+    padding: 6px;
+    gap: 4px;
+  }
+  .library nav .fold,
+  .splitter {
+    display: none;
+  }
+  .folded nav span,
+  .folded .library-foot,
+  .folded .library-body:not([hidden]) {
+    display: block;
+  }
+}
+@media (max-width: 720px) {
+  .studying {
+    height: auto;
+    min-height: 100dvh;
+  }
+  .studying header {
+    padding: 10px;
+    gap: 8px;
+  }
+  .study {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+  .study .reading-pane {
+    height: calc(100dvh - 218px);
+    min-height: 470px;
+  }
+  .conversation .desktop-tutor {
+    display: none;
+  }
+  .conversation {
+    position: sticky;
+    bottom: 0;
+    z-index: 6;
+    padding: 8px 16px;
+    border-top: 1px solid #dde3d5;
+  }
+  .library {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    padding-bottom: 8px;
+  }
+  .library nav {
+    position: sticky;
+    top: 0;
+    background: #fffef9;
+    z-index: 5;
+  }
+  .library-body {
+    overflow: visible;
+  }
+  .conversation .dialog-close {
+    margin-bottom: 6px;
+  }
+  .conversation dialog {
+    padding: 14px;
+  }
+}
+@media (max-height: 600px) {
+  .conversation .desktop-tutor,
+  .conversation dialog[open] {
+    overflow: auto;
+  }
+  .conversation .chat-transcript {
+    min-height: 145px;
+  }
+}
+@media (max-width: 720px) {
+  .study .reading-pane {
+    order: -1;
+  }
+  .library nav {
+    position: static;
+  }
+}
+.library nav button {
+  white-space: nowrap;
+  min-width: max-content;
+}
+
+.connection + .connection,
+.features {
+  margin-top: 12px;
+}
+
+.proposal-card {
+  border-top: 1px solid #cbd7c6;
+  margin-top: 12px;
+  padding-top: 12px;
+  overflow-wrap: anywhere;
+}
+.proposal-card input {
+  min-width: 0;
+  width: 100%;
+}
+.proposal-card p {
+  margin: 6px 0;
+}
+.proposal-card button {
+  margin-top: 4px;
+}
+.proposal-card img {
+  max-width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+}
+.reading-bar {
+  border-block: 1px solid #dce2d4;
+  padding-block: 7px;
+  max-height: 24vh;
+  overflow: auto;
+  flex: none;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.reading-bar button {
+  padding: 5px 9px;
+  font-size: 13px;
+}
+.reading-bar small {
+  display: block;
+  color: #50644c;
+  margin-top: 4px;
+  font-size: 12px;
+}
+.reading-bar summary {
+  color: #2f573a;
+  cursor: pointer;
+  padding: 4px 0;
+  font-weight: 600;
+}
+.reading-bar details[open] {
+  padding-bottom: 8px;
+}
+.reading-bar p {
+  margin: 6px 0;
+}
+.reading-bar .button-row {
+  margin: 0 0 4px;
+  flex-wrap: wrap;
+}
+.web-evidence {
+  border-top: 1px solid #cad6c4;
+  margin-top: 10px;
+  padding-top: 10px;
+  font-size: 13px;
+}
+.web-evidence small {
+  display: block;
+  margin: 4px 0;
+  color: #475944;
+}
+.web-explanation {
+  margin-top: 8px;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+.web-explanation a,
+.web-source a,
+.web-evidence a {
+  color: #145b47;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.web-source {
+  margin-top: 8px;
+  padding: 8px;
+  background: #fffefa;
+  border: 1px solid #dce2d3;
+  border-radius: 8px;
+}
+.web-evidence summary {
+  cursor: pointer;
+}
+.web-confirm {
+  border: 1px solid #a5b69f;
+  padding: 10px;
+  border-radius: 10px;
+  flex: none;
+  max-height: 38vh;
+  overflow: auto;
+}
+.web-confirm input {
+  width: 100%;
+  min-width: 0;
+}
+.web-confirm button {
+  margin-right: 6px;
+}
+
+.due-reminder {
+  display: flex;
+  gap: 4px 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.due-reminder span {
+  overflow-wrap: anywhere;
+  flex: 1 0 8rem;
+}
+.due-reminder button.quiet {
+  padding: 4px 0;
+  color: #21573f;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

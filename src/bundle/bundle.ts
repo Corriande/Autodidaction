@@ -1,3 +1,6 @@
+import { boundaryIdentity } from '../reading/boundary';
+import { ReadingSchema } from '../reading/schema';
+import { PracticeSchema } from '../learning/practiceSchema';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { z } from 'zod';
 import {
@@ -110,6 +113,8 @@ export async function exportBundle(data: BundleData): Promise<Uint8Array> {
     [BUNDLE_FILES.history]: json({
       reader: state.reader,
       history: state.history,
+      ...(state.reading ? { reading: state.reading } : {}),
+      ...(state.practice ? { practice: state.practice } : {}),
     }),
   };
   const assets: Manifest['assets'] = [];
@@ -243,13 +248,20 @@ export async function importBundle(bytes: Uint8Array): Promise<BundleData> {
     }
   });
   const metadata = z
-    .object({ reader: ReaderStateSchema, history: z.array(HistoryEntrySchema) })
+    .object({
+      reader: ReaderStateSchema,
+      history: z.array(HistoryEntrySchema),
+      practice: PracticeSchema.optional(),
+      reading: ReadingSchema.optional(),
+    })
     .parse(readJson('history'));
   const state = BundleStateSchema.parse({
     schemaVersion: VERSION,
     book: manifest.book,
     reader: metadata.reader,
     history: metadata.history,
+    ...(metadata.reading ? { reading: metadata.reading } : {}),
+    ...(metadata.practice ? { practice: metadata.practice } : {}),
     sourceMap: SourceMapSchema.parse(readJson('sourceMap')),
     chat,
     preferences: z.array(LearnerPreferenceSchema).parse(readJson('preferences')),
@@ -261,6 +273,17 @@ export async function importBundle(bytes: Uint8Array): Promise<BundleData> {
   if (strFromU8(pdf.slice(0, 5)) !== '%PDF-') throw new Error('Embedded source is not a PDF.');
   const reader = await PdfReader.open(pdf, state.book.fileName);
   try {
+    if (state.reading) {
+      const { active, lastFinished, lastLeft } = state.reading;
+      for (const b of [active.boundary, lastFinished, lastLeft]) {
+        if (b && b.id !== (await boundaryIdentity(reader.book.sha256, b)))
+          throw Error('Invalid section identity.');
+      }
+      for (const p of active.pages) {
+        if (p.method === 'embedded' && (await reader.getText(p.page)).slice(0, 18000) !== p.text)
+          throw Error('Prepared text does not match the referenced source page.');
+      }
+    }
     if (reader.book.pageCount !== state.book.pageCount)
       throw new Error('Embedded PDF page count does not match.');
     if (pdf.byteLength !== state.book.byteSize || reader.book.sha256 !== state.book.sha256) {

@@ -12,7 +12,7 @@ test('built application renders a PDF, tutors offline, and restores its own bund
   await page
     .getByTestId('pdf-input')
     .setInputFiles(
-      path.resolve('autodidaction_dev_harness/harness/fixtures/basic-book/fixture.pdf'),
+      path.resolve('phase2_harness/harness/fixtures/basic-book/fixture.pdf'),
     );
   await page.getByLabel('Page number').fill('6');
   await expect(page.getByTestId('pdf-page')).toHaveAttribute('data-ready', 'true');

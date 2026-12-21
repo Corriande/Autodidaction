@@ -13,7 +13,7 @@ import {
   TutorStateProposalSchema,
   VERSION,
 } from '../src/domain';
-import fixtureSourceMap from '../autodidaction_dev_harness/harness/fixtures/basic-book/expected-source-map.json';
+import fixtureSourceMap from '../phase2_harness/harness/fixtures/basic-book/expected-source-map.json';
 
 const id = 'e6a7e381-f369-47bc-895c-cfa5c6f37660';
 const otherId = 'd38a0c2b-8b25-4fd1-918c-ecba74b63234';

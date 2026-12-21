@@ -6,13 +6,13 @@ import path from 'node:path';
 import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate';
 import type { Manifest, Region } from '../src/domain';
 
-const fixture = path.resolve('autodidaction_dev_harness/harness/fixtures/basic-book/fixture.pdf');
+const fixture = path.resolve('phase2_harness/harness/fixtures/basic-book/fixture.pdf');
 const sourceMap = path.resolve(
-  'autodidaction_dev_harness/harness/fixtures/basic-book/expected-source-map.json',
+  'phase2_harness/harness/fixtures/basic-book/expected-source-map.json',
 );
 const regions = JSON.parse(
   readFileSync(
-    'autodidaction_dev_harness/harness/fixtures/basic-book/highlight-regions.json',
+    'phase2_harness/harness/fixtures/basic-book/highlight-regions.json',
     'utf8',
   ),
 ) as {
@@ -100,6 +100,8 @@ async function draw(page: Page, region: Region, touch = false) {
     await page.mouse.move(to.x, to.y, { steps: 8 });
     await page.mouse.up();
   }
+  await page.getByLabel('Highlight note (optional)').fill('From my selection');
+  await page.getByRole('dialog').getByRole('button', { name: 'Save highlight', exact: true }).click();
   await expect.poll(async () => (await snapshot(page)).state!.highlights.length).toBe(count + 1);
   return (await snapshot(page)).state!.highlights.at(-1)!;
 }
@@ -123,6 +125,7 @@ test('M8 original crops, geometry, notes and selected context survive zoom, refr
   await openBook(page);
   const highlight = await draw(page, regions.visualHighlight.region);
   expect(highlight.pageNumber).toBe(6);
+  expect(highlight.userNote).toBe('From my selection');
   for (const key of ['x', 'y', 'width', 'height'] as const)
     expect(highlight.region[key]).toBeCloseTo(regions.visualHighlight.region[key], 2);
   const card = page.locator(`.highlight-card[data-highlight-id="${highlight.id}"]`);
@@ -149,6 +152,7 @@ test('M8 original crops, geometry, notes and selected context survive zoom, refr
   await page.reload();
   await expect(page.getByLabel('Zoom', { exact: true })).toHaveText('125%');
   await assertOverlay(page, highlight.id, highlight.region);
+  await page.getByRole('button', { name: 'Highlights', exact: true }).click();
   await expect(card.getByLabel('Highlight note')).toHaveValue(
     regions.visualHighlight.canonicalUserNote,
   );
@@ -239,6 +243,7 @@ test('M8 original crops, geometry, notes and selected context survive zoom, refr
   const restored = await snapshot(page);
   expect(restored.state).toEqual(beforeExport.state);
   expect(restored.assets).toEqual(beforeExport.assets);
+  await page.getByRole('button', { name: 'Highlights', exact: true }).click();
   await expect(card.getByAltText('Original highlight crop')).toBeVisible();
   await expect(card.getByLabel('Highlight note')).toHaveValue(
     regions.visualHighlight.canonicalUserNote,

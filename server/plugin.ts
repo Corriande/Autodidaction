@@ -1,3 +1,5 @@
+import { createSearchSessions } from './searchSessions';
+import { createExtractionService } from './extraction';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
@@ -43,6 +45,7 @@ async function readBody(request: IncomingMessage): Promise<unknown> {
 export function createProviderMiddleware(service: ProviderService, environmentKey?: string) {
   // Browser tabs receive a random handle, never a saved API key. Handles cannot
   // be retargeted to a different endpoint by a later request.
+  const extract = createExtractionService();
   const sessions = new Map<string, { tutor: ConfiguredTutor; timer: NodeJS.Timeout }>();
   function resolveSession(handle: string) {
     const session = sessions.get(handle);
@@ -51,6 +54,7 @@ export function createProviderMiddleware(service: ProviderService, environmentKe
     session.timer.refresh();
     return session.tutor;
   }
+  const search = createSearchSessions(resolveSession);
   return (request: IncomingMessage, response: ServerResponse, next: () => void) => {
     let path: string;
     try {
@@ -80,6 +84,30 @@ export function createProviderMiddleware(service: ProviderService, environmentKe
       if (request.method === 'POST' && request.headers.origin !== origin)
         throw new ProviderError('A same-origin browser request is required.', 403);
       const route = path.slice(BASE.length);
+      const controller = new AbortController();
+      response.once('close', () => {
+        if (!response.writableEnded) controller.abort();
+      });
+      if (route.startsWith('search/') && request.method === 'POST') {
+        json(
+          response,
+          200,
+          await search(route.slice('search/'.length), await readBody(request), controller.signal),
+        );
+        return;
+      }
+      if (route.startsWith('extraction/') && request.method === 'POST') {
+        json(
+          response,
+          200,
+          await extract(
+            route.slice('extraction/'.length),
+            await readBody(request),
+            controller.signal,
+          ),
+        );
+        return;
+      }
       if (route === 'status' && request.method === 'GET') {
         json(response, 200, await service.status());
         return;
@@ -137,7 +165,7 @@ export function createProviderMiddleware(service: ProviderService, environmentKe
             .parse(data);
           const result =
             'handle' in body
-              ? await resolveSession(body.handle).respond(body.request)
+              ? await resolveSession(body.handle).respond(body.request, controller.signal)
               : await service.respond(body.request, body.model);
           json(response, 200, result);
           return;

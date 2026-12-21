@@ -1,5 +1,9 @@
+import { addReadingContext, protectAnswers } from '../reading/context';
+import { appClock } from '../learning/clock';
+import { getDueReviews } from '../learning/scheduler';
 import {
   TutorResponseSchema,
+  newId,
   type BundleData,
   type ChatMessage,
   type IndexEntry,
@@ -128,6 +132,10 @@ export function requiresVisualInspection(message: string) {
 
 /** Source-first request assembly. Providers receive no PDF bytes or mutable repositories. */
 export async function buildTutorRequest(options: BuildTutorOptions): Promise<TutorRequest> {
+  return (await assembleTutorRequest(options)).request;
+}
+
+export async function assembleTutorRequest(options: BuildTutorOptions) {
   const { data, reader, selectedText, highlightId, noteIds = [], reviewId } = options;
   const state = data.state,
     userMessage = options.userMessage.trim();
@@ -195,7 +203,24 @@ export async function buildTutorRequest(options: BuildTutorOptions): Promise<Tut
         a.id.localeCompare(b.id),
     )
     .slice(0, CONTEXT_LIMITS.reviews);
+  const dueReviewIds = getDueReviews(reviews, appClock.now()).map((r) => r.id);
+  const practiceContext = state.practice
+    ?.filter((e) => e.page === pageNumber)
+    .slice(-4)
+    .map((e) => ({
+      id: e.id,
+      page: e.page,
+      number: e.number,
+      question: e.question.slice(0, 2000),
+      attempts: e.attempts.length,
+      completed: !!e.completedAt,
+    }));
   const request: TutorRequest = {
+    ...(dueReviewIds.length ? { dueReviewIds } : {}),
+    ...(practiceContext?.length ? { practiceContext } : {}),
+    bookId: state.book.id,
+    pageCount: state.book.pageCount,
+    requestId: newId(),
     userMessage,
     pageContext: { ...context, text: context.text?.slice(0, CONTEXT_LIMITS.pageText) },
     sourceContext: {
@@ -220,7 +245,15 @@ export async function buildTutorRequest(options: BuildTutorOptions): Promise<Tut
     ];
   }
   if (review) request.reviewContext = await buildReviewContext(data, reader, review.id);
-  return request;
+  for (const m of [...request.recentChat, ...(request.reviewContext?.chat ?? [])]) {
+    delete m.proposals;
+    delete m.parts;
+    delete m.interaction;
+    delete m.web;
+  }
+  addReadingContext(request, state);
+  const answerWithheld = protectAnswers(request, state);
+  return { request, answerWithheld };
 }
 
 export const validateTutorResponse = (value: unknown): TutorResponse =>

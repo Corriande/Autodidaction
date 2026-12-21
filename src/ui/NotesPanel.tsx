@@ -38,7 +38,7 @@ export function NotesPanel({
     });
     const proposal = response.proposals?.find((p) => p.type === 'learning-note');
     if (!proposal)
-      throw new Error('The tutor did not return a valid note draft. You can write a manual note.');
+      throw new Error('The tutor did not return a valid note draft. Try “Save a note” in chat.');
     setDraft(notes.draftFromProposal(proposal));
     setEditing(undefined);
   }
@@ -70,21 +70,7 @@ export function NotesPanel({
         Deliberate insights, in your words. AI drafts are saved only after you accept them.
       </p>
       <div className="button-row">
-        <button
-          disabled={busy}
-          onClick={() => {
-            setError('');
-            setEditing(undefined);
-            setDraft({
-              title: '',
-              body: '',
-              sourcePages: [data.state.reader.pageNumber],
-              highlightIds: highlightId ? [highlightId] : [],
-            });
-          }}
-        >
-          Manual note
-        </button>
+        <p className="fine">In chat, try “Save a note: A basis spans the space.”</p>
         <button disabled={busy} onClick={() => void action(propose)}>
           Draft learning note
         </button>
@@ -147,8 +133,9 @@ export function NotesPanel({
           {error}
         </p>
       )}
-      {data.state.notes.map((note) => (
+      {data.state.notes.map((note, i) => (
         <article key={note.id} className="learning-note-card" data-note-id={note.id}>
+          <small>Note {i + 1}</small>
           <h4>{note.title?.trim() || 'Learning note'}</h4>
           <p className="note-body">{note.body}</p>
           <div className="provenance">

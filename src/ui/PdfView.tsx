@@ -6,7 +6,7 @@ import type { Highlight, Region, ReaderState } from '../domain';
 interface Props {
   reader: PdfReader;
   state: ReaderState;
-  onSelectedText: (text: string) => void;
+  onSelectedText: (text: string, region?: Region) => void;
   highlights: Highlight[];
   drawing: boolean;
   onHighlight: (region: Region) => void;
@@ -78,13 +78,27 @@ export function PdfView({
       layer?.cancel();
     };
   }, [reader, state.pageNumber, state.zoom, width]);
+  function capture() {
+    const selection = window.getSelection();
+    if (
+      !selection?.rangeCount ||
+      !textHost.current?.contains(selection.anchorNode) ||
+      !textHost.current.contains(selection.focusNode)
+    )
+      return onSelectedText('');
+    const page = canvas.current!.getBoundingClientRect(),
+      box = selection.getRangeAt(0).getBoundingClientRect();
+    const x = Math.max(0, (box.left - page.left) / page.width),
+      y = Math.max(0, (box.top - page.top) / page.height);
+    const width = Math.min(1, (box.right - page.left) / page.width) - x,
+      height = Math.min(1, (box.bottom - page.top) / page.height) - y;
+    onSelectedText(
+      selection.toString(),
+      width >= 0.002 && height >= 0.002 ? { x, y, width, height } : undefined,
+    );
+  }
   return (
-    <div
-      ref={host}
-      className="pdf-scroll"
-      onMouseUp={() => onSelectedText(window.getSelection()?.toString() || '')}
-      onTouchEnd={() => onSelectedText(window.getSelection()?.toString() || '')}
-    >
+    <div ref={host} className="pdf-scroll" onMouseUp={capture} onTouchEnd={capture}>
       <div className="pdf-page" data-testid="pdf-page" data-ready={ready}>
         <canvas ref={canvas} aria-label={`Textbook page ${state.pageNumber}`} />
         <div className="textLayer" ref={textHost} />

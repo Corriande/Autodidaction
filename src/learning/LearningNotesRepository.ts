@@ -1,3 +1,4 @@
+import { unlinkReceipt, type CommitReceipt } from './proposalSchema';
 import {
   LearningNoteProposalSchema,
   LearningNoteSchema,
@@ -67,13 +68,14 @@ export class LearningNotesRepository {
     );
   }
 
-  async create(value: NoteInput): Promise<LearningNote> {
+  async create(value: NoteInput, receipt?: CommitReceipt): Promise<LearningNote> {
     const bookId = this.activeState().book.id;
     const id = newId(),
       at = this.clock();
     const result = await this.environment.update((state) => {
       if (state.book.id !== bookId) throw new Error('The active textbook changed.');
       const input = validateInput(value, state);
+      receipt?.(state, id);
       state.notes.push(
         LearningNoteSchema.parse({ ...input, id, bookId, createdAt: at, updatedAt: at }),
       );
@@ -81,13 +83,14 @@ export class LearningNotesRepository {
     return structuredClone(result.state.notes.find((note) => note.id === id)!);
   }
 
-  async update(id: string, value: NoteInput): Promise<LearningNote> {
+  async update(id: string, value: NoteInput, receipt?: CommitReceipt): Promise<LearningNote> {
     const bookId = this.activeState().book.id;
     const result = await this.environment.update((state) => {
       if (state.book.id !== bookId) throw new Error('The active textbook changed.');
       const index = state.notes.findIndex((note) => note.id === id);
       if (index < 0) throw new Error('This learning note no longer exists.');
       const input = validateInput({ ...state.notes[index], ...value }, state);
+      receipt?.(state, id);
       state.notes[index] = LearningNoteSchema.parse({
         ...state.notes[index],
         ...input,
@@ -97,12 +100,14 @@ export class LearningNotesRepository {
     return structuredClone(result.state.notes.find((note) => note.id === id)!);
   }
 
-  async delete(id: string): Promise<void> {
+  async delete(id: string, receipt?: CommitReceipt): Promise<void> {
     const bookId = this.activeState().book.id;
     await this.environment.update((state) => {
       if (state.book.id !== bookId) throw new Error('The active textbook changed.');
       if (!state.notes.some((note) => note.id === id))
         throw new Error('This learning note no longer exists.');
+      receipt?.(state, id);
+      unlinkReceipt(state, id);
       state.notes = state.notes.filter((note) => note.id !== id);
       for (const review of state.reviews)
         if (review.relatedNoteIds?.includes(id)) {

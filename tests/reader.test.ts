@@ -12,13 +12,13 @@ import {
   setReaderZoom,
 } from '../src/reader/coordinates';
 import { IdSchema, type ReaderState } from '../src/domain';
-import expectedText from '../autodidaction_dev_harness/harness/fixtures/basic-book/expected-page-text.json';
-import expectedMetadata from '../autodidaction_dev_harness/harness/fixtures/basic-book/expected-metadata.json';
+import expectedText from '../phase2_harness/harness/fixtures/basic-book/expected-page-text.json';
+import expectedMetadata from '../phase2_harness/harness/fixtures/basic-book/expected-metadata.json';
 
 const readers: PdfReader[] = [];
 const open = async () => {
   const bytes = new Uint8Array(
-    await readFile('autodidaction_dev_harness/harness/fixtures/basic-book/fixture.pdf'),
+    await readFile('phase2_harness/harness/fixtures/basic-book/fixture.pdf'),
   );
   const reader = await PdfReader.open(bytes, 'fixture.pdf');
   readers.push(reader);

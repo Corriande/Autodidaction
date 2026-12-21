@@ -6,7 +6,7 @@ import { unzipSync } from 'fflate';
 import type { TutorRequest } from '../src/domain';
 import { createAdapter } from '../server/adapters';
 
-const fixture = 'autodidaction_dev_harness/harness/fixtures/basic-book/';
+const fixture = 'phase2_harness/harness/fixtures/basic-book/';
 const preference = 'Use geometric explanations before symbolic ones.';
 async function snapshot(page: Page) {
   return page.evaluate(async () => {
@@ -24,6 +24,13 @@ async function snapshot(page: Page) {
     };
   });
 }
+function expectedHistory(chat: TutorRequest['recentChat']) {
+  return chat.slice(-8).map((message) => {
+    const copy = { ...message };
+    delete copy.proposals;
+    return copy;
+  });
+}
 async function study(page: Page) {
   await page.goto('/');
   await page.getByTestId('pdf-input').setInputFiles(fixture + 'fixture.pdf');
@@ -32,8 +39,8 @@ async function study(page: Page) {
   await page.getByRole('button', { name: 'Linear Independence 6', exact: true }).click();
   await expect(page.locator('.textLayer')).toContainText('linearly independent');
   await ask(page, 'Help me understand this page.', 'only the trivial solution');
-  await page.getByLabel('Tutoring preference', { exact: true }).fill(preference);
-  await page.getByRole('button', { name: 'Add preference', exact: true }).click();
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await ask(page, 'Save a preference: ' + preference, 'Your requested preference is below.');
   await expect(page.locator('.preference-text')).toHaveText(preference);
   await page.getByRole('button', { name: 'Draw highlight', exact: true }).click();
   const box = (await page.locator('.highlight-interaction').boundingBox())!;
@@ -41,10 +48,16 @@ async function study(page: Page) {
   await page.mouse.down();
   await page.mouse.move(box.x + box.width * 0.76, box.y + box.height * 0.322, { steps: 5 });
   await page.mouse.up();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Save highlight', exact: true })
+    .click();
   await expect(page.getByAltText('Original highlight crop')).toBeVisible();
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
   await page.getByRole('button', { name: 'Draft learning note', exact: true }).click();
   await page.getByRole('button', { name: 'Save learning note', exact: true }).click();
   await expect(page.locator('.learning-note-card')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Review', exact: true }).click();
   await page.getByRole('button', { name: 'Suggest review', exact: true }).click();
   await page.getByRole('button', { name: 'Save review', exact: true }).click();
   await expect(page.locator('.review-card')).toHaveCount(1);
@@ -54,7 +67,7 @@ async function ask(page: Page, question: string, answer: string) {
   await page.getByLabel('Ask about the textbook').fill(question);
   await page.getByRole('button', { name: 'Send question', exact: true }).click();
   await expect(page.locator('.chat-message')).toHaveCount(count + 2);
-  await expect(page.locator('.tutor-response > p').last()).toContainText(answer);
+  await expect(page.locator('.tutor-response > .study-prose').last()).toContainText(answer);
 }
 test('one book continues across offline, real keyless localhost and simulated Claude without exporting credentials', async ({
   page,
@@ -99,6 +112,7 @@ test('one book continues across offline, real keyless localhost and simulated Cl
     expect(Object.keys(original.assets)).toHaveLength(1);
     await ask(page, 'Explain this using my preference.', 'This condition checks');
     const a = await snapshot(page);
+    await page.getByRole('button', { name: 'Models', exact: true }).click();
     await page.getByText('Choose tutor connection').click();
     const picker = page.getByLabel('AI provider');
     const apply = page.getByRole('button', { name: 'Use Provider', exact: true });
@@ -118,6 +132,7 @@ test('one book continues across offline, real keyless localhost and simulated Cl
     await apply.click();
     await expect(page.locator('.connection [role=status]')).toContainText('Now using Custom');
     await expect(page.getByText(/Text only. This model/)).toBeVisible();
+    await page.getByRole('button', { name: 'Highlights', exact: true }).click();
     await page.getByRole('button', { name: 'Describe highlight' }).click();
     await expect(page.getByRole('alert')).toContainText('cannot inspect');
     expect(await snapshot(page)).toEqual(a);
@@ -130,7 +145,9 @@ test('one book continues across offline, real keyless localhost and simulated Cl
       ),
     ).toBe(true);
     const b = localCalls[1].request;
-    expect(b.recentChat).toEqual(a.state.chat.slice(-8));
+    expect(a.state.chat.some((m) => m.proposals?.some((p) => p.authorizationId))).toBe(true);
+    expect(b.recentChat).toEqual(expectedHistory(a.state.chat));
+    expect(JSON.stringify(b)).not.toContain('authorizationId');
     expect(b.learnerContext).toEqual({
       preferences: a.state.preferences,
       notes: a.state.notes,
@@ -140,11 +157,13 @@ test('one book continues across offline, real keyless localhost and simulated Cl
     expect(b.pageContext.text).toContain('linearly independent');
     expect(b.selectedHighlights?.[0].highlight).toEqual(a.state.highlights[0]);
     expect(JSON.stringify(b)).not.toContain('base64');
+    await page.getByRole('button', { name: 'Models', exact: true }).click();
     const beforeC = await snapshot(page);
     const secret = 'synthetic-claude-' + crypto.randomUUID();
     await picker.selectOption('claude');
     await page.getByLabel('API key', { exact: true }).fill(secret);
     await page.getByLabel('Model', { exact: true }).fill('claude-test');
+    await page.getByLabel('Model supports page and highlight images').check();
     const configuring = page.waitForResponse('**/api/provider/use');
     await apply.click();
     const session = await (await configuring).json();
@@ -189,7 +208,8 @@ test('one book continues across offline, real keyless localhost and simulated Cl
       await route.fulfill({ json: await claude.respond(body.request) });
     });
     await ask(page, 'Continue again.', 'Claude continued');
-    expect(claudeContext?.recentChat).toEqual(beforeC.state.chat.slice(-8));
+    expect(claudeContext?.recentChat).toEqual(expectedHistory(beforeC.state.chat));
+    expect(JSON.stringify(claudeContext)).not.toContain('authorizationId');
     expect(claudeContext?.learnerContext).toEqual(b.learnerContext);
     const final = await snapshot(page);
     expect(final.state.chat.slice(0, a.state.chat.length)).toEqual(a.state.chat);
@@ -254,6 +274,7 @@ test('provider settings isolate keys, report local errors safely and keep the ac
     const origin = 'http://127.0.0.1:' + address.port;
     await page.goto('/');
     await page.getByTestId('pdf-input').setInputFiles(fixture + 'fixture.pdf');
+    await page.getByRole('button', { name: 'Models', exact: true }).click();
     await page.getByText('Choose tutor connection').click();
     const picker = page.getByLabel('AI provider');
     const testButton = page.getByRole('button', { name: 'Test Connection' });
@@ -286,6 +307,18 @@ test('provider settings isolate keys, report local errors safely and keep the ac
     expect(headers).toEqual(['Bearer ' + key, undefined]);
     expect(logs.join(' ')).not.toContain(key);
     expect(await snapshot(page)).toEqual(before);
+    await expect(
+      page.getByLabel('Model supports function calls and tool results'),
+    ).not.toBeChecked();
+    await page.getByRole('button', { name: 'Use Provider', exact: true }).click();
+    await expect(page.locator('.connection [role=status]')).toContainText('Now using Custom');
+    await ask(page, 'Could you explain this page?', 'Ready');
+    const providerCalls = headers.length;
+    await ask(page, 'Save a note: Check the definition again.', 'Your requested note is below.');
+    await page.getByRole('button', { name: 'View saved note', exact: true }).click();
+    await expect(page.locator('.note-body')).toHaveText('Check the definition again.');
+    expect(headers).toHaveLength(providerCalls);
+    expect((await snapshot(page)).state.notes).toHaveLength(1);
   } finally {
     server.closeAllConnections();
     server.close();

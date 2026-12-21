@@ -5,15 +5,12 @@ import path from 'node:path';
 import { unzipSync, strFromU8 } from 'fflate';
 import type { Region } from '../src/domain';
 
-const fixture = path.resolve('autodidaction_dev_harness/harness/fixtures/basic-book/fixture.pdf');
+const fixture = path.resolve('phase2_harness/harness/fixtures/basic-book/fixture.pdf');
 const sourceMap = path.resolve(
-  'autodidaction_dev_harness/harness/fixtures/basic-book/expected-source-map.json',
+  'phase2_harness/harness/fixtures/basic-book/expected-source-map.json',
 );
 const region = JSON.parse(
-  readFileSync(
-    'autodidaction_dev_harness/harness/fixtures/basic-book/highlight-regions.json',
-    'utf8',
-  ),
+  readFileSync('phase2_harness/harness/fixtures/basic-book/highlight-regions.json', 'utf8'),
 ).visualHighlight.region as Region;
 const editedBody =
   'Linear independence means that the zero vector can be produced only by choosing zero for every coefficient. A nonzero solution reveals a redundant direction, so I should check whether each arrow adds something new.';
@@ -53,6 +50,10 @@ async function drawCanonical(page: Page) {
     { steps: 8 },
   );
   await page.mouse.up();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Save highlight', exact: true })
+    .click();
   await expect.poll(async () => (await stored(page)).state!.highlights.length).toBe(1);
   return (await stored(page)).state!.highlights[0];
 }
@@ -73,6 +74,7 @@ test('M9 editable AI drafts, provenance, manual fallback and clean restoration p
   await ask(page, 'Help me understand this page.');
   await ask(page, 'Why does that condition matter?');
   expect((await stored(page)).state!.notes).toEqual([]);
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
   await page.getByRole('button', { name: 'Draft learning note', exact: true }).click();
   await expect(page.getByLabel('Learning note', { exact: true })).toHaveValue(
     /Linear independence means/,
@@ -99,6 +101,7 @@ test('M9 editable AI drafts, provenance, manual fallback and clean restoration p
   await expect(page.getByLabel('Page number')).toHaveValue('6');
   await card.getByRole('button', { name: 'View note highlight', exact: true }).first().click();
   await expect(page.locator(`.highlight-card[data-highlight-id="${highlight.id}"]`)).toBeVisible();
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
   await card.getByRole('button', { name: 'View note conversation', exact: true }).first().click();
   await expect(
     page.locator(`.chat-message[data-message-id="${saved.chatMessageIds![0]}"]`),
@@ -121,12 +124,12 @@ test('M9 editable AI drafts, provenance, manual fallback and clean restoration p
   await page.getByRole('button', { name: 'Draft learning note', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('Intentional mock provider failure');
   expect((await stored(page)).state!.notes).toEqual([saved]);
-  await page.getByRole('button', { name: 'Manual note', exact: true }).click();
-  await page.getByLabel('Note title', { exact: true }).fill('My own reminder');
-  await page
-    .getByLabel('Learning note', { exact: true })
-    .fill('Sketch the directions before manipulating symbols.');
-  await page.getByRole('button', { name: 'Save learning note', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Manual note', exact: true })).toHaveCount(0);
+  await ask(
+    page,
+    'Save a note [My own reminder]: Sketch the directions before manipulating symbols.',
+  );
+  await expect(page.locator('.learning-note-card').getByText('My own reminder')).toBeVisible();
   await expect(page.locator('.learning-note-card')).toHaveCount(2);
   const manual = (await stored(page)).state!.notes.find((note) => note.id !== saved.id)!;
   const manualCard = page.locator(`.learning-note-card[data-note-id="${manual.id}"]`);
@@ -143,13 +146,14 @@ test('M9 editable AI drafts, provenance, manual fallback and clean restoration p
   expect(manualEdited.id).toBe(manual.id);
   await manualCard.getByRole('button', { name: 'Delete note', exact: true }).click();
   await expect(page.locator('.learning-note-card')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Manual note', exact: true }).click();
+  await page.getByRole('button', { name: 'Draft learning note', exact: true }).click();
   await page
     .getByLabel('Learning note', { exact: true })
     .fill('An abandoned draft must not become memory.');
   await page.getByRole('button', { name: 'Cancel draft', exact: true }).click();
   expect((await stored(page)).state!.notes).toEqual([saved]);
   await page.reload();
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
   await expect(card.locator('.note-body')).toHaveText(editedBody);
   expect((await stored(page)).state!.notes).toEqual([saved]);
   await card.scrollIntoViewIfNeeded();
@@ -173,6 +177,7 @@ test('M9 editable AI drafts, provenance, manual fallback and clean restoration p
   expect(empty.state).toBeUndefined();
   expect(Object.values(empty.counts).every((count) => count === 0)).toBe(true);
   await page.getByTestId('bundle-input').setInputFiles(bundlePath);
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
   await expect(card.locator('.note-body')).toHaveText(editedBody);
   expect((await stored(page)).state!.notes).toEqual([saved]);
   await card.getByRole('button', { name: 'Discuss note', exact: true }).click();
@@ -187,6 +192,7 @@ test('M9 editable AI drafts, provenance, manual fallback and clean restoration p
   await page.getByRole('button', { name: 'Save learning note', exact: true }).click();
   await expect(card.locator('.note-body')).toHaveText(continuedBody);
   await page.reload();
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
   await expect(card.locator('.note-body')).toHaveText(continuedBody);
   const continued = (await stored(page)).state!.notes[0];
   expect(continued.id).toBe(saved.id);
@@ -201,10 +207,11 @@ test('M9 mobile manual notes are editable, source-linked, and deletable without 
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openBook(page);
-  await page.getByRole('button', { name: 'Manual note', exact: true }).click();
-  await page.getByLabel('Note title', { exact: true }).fill('A mobile insight');
-  await page.getByLabel('Learning note', { exact: true }).fill('Independent directions matter.');
-  await page.getByRole('button', { name: 'Save learning note', exact: true }).click();
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await page.getByRole('button', { name: 'Open tutor', exact: true }).click();
+  await ask(page, 'Save a note [A mobile insight]: Independent directions matter.');
+  await page.getByRole('button', { name: 'View saved note' }).click();
+  await expect(page.locator('.learning-note-card').getByText('A mobile insight')).toBeVisible();
   await expect(page.locator('.learning-note-card')).toHaveCount(1);
   const note = (await stored(page)).state!.notes[0];
   const card = page.locator(`.learning-note-card[data-note-id="${note.id}"]`);

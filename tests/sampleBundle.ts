@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { createEmptyState, newId, SourceMapSchema, type BundleData } from '../src/domain';
 import { bookIdFromHash, sha256 } from '../src/reader/hash';
-import preparedMap from '../autodidaction_dev_harness/harness/fixtures/basic-book/expected-source-map.json';
+import preparedMap from '../phase2_harness/harness/fixtures/basic-book/expected-source-map.json';
 
 export const FIXED_TIME = '2026-01-15T12:00:00.000Z';
 export const SAMPLE_PNG = new Uint8Array(
@@ -12,7 +12,7 @@ export const SAMPLE_PNG = new Uint8Array(
 );
 export async function sampleBundle(populated = true): Promise<BundleData> {
   const pdf = new Uint8Array(
-    await readFile('autodidaction_dev_harness/harness/fixtures/basic-book/fixture.pdf'),
+    await readFile('phase2_harness/harness/fixtures/basic-book/fixture.pdf'),
   );
   const hash = await sha256(pdf),
     id = bookIdFromHash(hash),

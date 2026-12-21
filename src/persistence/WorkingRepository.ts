@@ -9,7 +9,7 @@ import { DATABASE_NAME, openDatabase, STORES, type StoreName } from './database'
 
 const ACTIVE_BOOK_KEY = 'activeBookId';
 type StoredBook = { metadata: BookMetadata; pdf: Blob };
-type StoredMetadata = { schemaVersion: string; history: BundleState['history'] };
+type StoredMetadata = Pick<BundleState, 'schemaVersion' | 'history' | 'practice' | 'reading'>;
 
 function binaryAssets(data: BundleData): Record<string, Blob> {
   const required = new Set(data.state.highlights.map((highlight) => highlight.assetId));
@@ -42,7 +42,12 @@ export class WorkingRepository {
       metadata: state.book,
       pdf: new Blob([new Uint8Array(data.pdf)], { type: 'application/pdf' }),
     };
-    const metadata: StoredMetadata = { schemaVersion: state.schemaVersion, history: state.history };
+    const metadata: StoredMetadata = {
+      schemaVersion: state.schemaVersion,
+      history: state.history,
+      ...(state.reading ? { reading: state.reading } : {}),
+      ...(state.practice ? { practice: state.practice } : {}),
+    };
     const db = await openDatabase(this.name);
     try {
       const tx = db.transaction([...STORES], 'readwrite');
@@ -128,6 +133,8 @@ export class WorkingRepository {
         reviews,
         highlights,
         history: metadata.history,
+        ...(metadata.reading ? { reading: metadata.reading } : {}),
+        ...(metadata.practice !== undefined ? { practice: metadata.practice } : {}),
       });
       const decodedAssets = Object.fromEntries(
         await Promise.all(

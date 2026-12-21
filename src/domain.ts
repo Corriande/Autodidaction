@@ -1,3 +1,14 @@
+import { WebEvidenceSchema, validateWeb, type RetrievalSchema } from './search/contracts';
+import {
+  PartsSchema,
+  InteractionSchema,
+  validateInteractions,
+  type FeedbackSchema,
+} from './interactive/contracts';
+import { ReadingSchema, validateReading } from './reading/schema';
+import { MapToolSchema, type SectionContext } from './reading/contracts';
+import { ProposalSchema, validateProposals } from './learning/proposalSchema';
+import { PracticeSchema, validatePractice } from './learning/practiceSchema';
 import { z } from 'zod';
 
 export const VERSION = '0.1.0' as const;
@@ -134,6 +145,10 @@ export const ChatMessageSchema = z.object({
   pageNumber: PageNumberSchema.optional(),
   highlightIds: ids.optional(),
   replyToMessageId: IdSchema.optional(),
+  proposals: z.array(ProposalSchema).max(5).optional(),
+  web: WebEvidenceSchema.optional(),
+  parts: PartsSchema.optional(),
+  interaction: InteractionSchema.optional(),
 });
 export type ChatMessage = z.infer<typeof ChatMessageSchema>;
 
@@ -233,6 +248,13 @@ export const ReviewReassessmentProposalSchema = z
 export type ReviewReassessmentProposal = z.infer<typeof ReviewReassessmentProposalSchema>;
 export const TutorStateProposalSchema = z.discriminatedUnion('type', [
   LearningNoteProposalSchema,
+  z.strictObject({ type: z.literal('preference'), text: text(2000) }),
+  z.strictObject({
+    type: z.literal('highlight'),
+    pageNumber: PageNumberSchema,
+    region: RegionSchema,
+    note: text(20000).optional(),
+  }),
   ReviewProposalSchema,
   ReviewReassessmentProposalSchema,
 ]);
@@ -243,6 +265,22 @@ export interface SelectedHighlight {
   image: string;
 }
 export interface TutorRequest {
+  bookId?: string;
+  pageCount?: number;
+  requestId?: string;
+  retrieval?: z.infer<typeof RetrievalSchema>;
+  interaction?: z.infer<typeof FeedbackSchema>;
+  practiceContext?: {
+    id: string;
+    page: number;
+    number: string;
+    question: string;
+    attempts: number;
+    completed: boolean;
+  }[];
+  dueReviewIds?: string[];
+  allowSuggestions?: boolean;
+  sectionContext?: SectionContext;
   userMessage: string;
   pageContext: PageContext;
   sourceContext: {
@@ -264,6 +302,7 @@ export interface TutorRequest {
     | 'review-proposal'
     | 'review-practice'
     | 'review-reassessment'
+    | 'section-map'
     | 'highlight-description';
   reviewContext?: {
     reviewId: string;
@@ -277,13 +316,15 @@ export const TutorResponseSchema = z
   .object({
     message: text(100000),
     proposals: z.array(TutorStateProposalSchema).optional(),
+    mapping: MapToolSchema.optional(),
+    parts: PartsSchema.optional(),
   })
   .strict();
 export type TutorResponse = z.infer<typeof TutorResponseSchema>;
 export interface TutorProvider {
   readonly selectionVersion?: number;
   getCapabilities?(): import('./tutor/providers').ProviderCapabilities;
-  respond(request: TutorRequest): Promise<TutorResponse>;
+  respond(request: TutorRequest, signal?: AbortSignal): Promise<TutorResponse>;
 }
 export type ConnectionState = 'not-connected' | 'connecting' | 'connected' | 'error';
 
@@ -306,9 +347,20 @@ export const BundleStateSchema = z
     reviews: z.array(ReviewItemSchema),
     highlights: z.array(HighlightSchema),
     history: z.array(HistoryEntrySchema),
+    practice: PracticeSchema.optional(),
+    reading: ReadingSchema.optional(),
   })
   .superRefine((state, ctx) => {
     const issue = (message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+    validateProposals(state, issue);
+    validateReading(state, issue);
+    validateInteractions(state, issue);
+    validateWeb(state, issue);
+    try {
+      validatePractice(state);
+    } catch {
+      issue('Invalid practice references.');
+    }
     const allIds = new Set<string>();
     for (const record of [
       ...state.chat,

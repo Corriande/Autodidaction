@@ -19,8 +19,11 @@ class TutorRuntime implements TutorProvider {
       this.listeners.delete(listener);
     };
   };
+  private connection = new AbortController();
   select(session?: ProviderSession) {
     this.selectionVersion++;
+    this.connection.abort();
+    this.connection = new AbortController();
     const previous = this.session;
     this.session = session;
     this.provider = session ? new LocalTutorProvider(session) : this.mock;
@@ -31,16 +34,33 @@ class TutorRuntime implements TutorProvider {
     for (const listener of this.listeners) listener();
   }
   getCapabilities() {
-    return this.session?.capabilities ?? { text: true, vision: true, structuredOutput: true };
+    return (
+      this.session?.capabilities ?? {
+        text: true,
+        vision: true,
+        structuredOutput: true,
+        tools: true,
+      }
+    );
   }
-  async respond(request: TutorRequest): Promise<TutorResponse> {
+  private queue: Promise<unknown> = Promise.resolve();
+  async respond(request: TutorRequest, signal?: AbortSignal): Promise<TutorResponse> {
     if (
       !this.getCapabilities().vision &&
       (request.purpose === 'highlight-description' || request.pageContext.image)
     )
       throw new Error(noVisionMessage);
     this.lastRequest = structuredClone(request);
-    return validateTutorResponse(await this.provider.respond(request));
+    const active = AbortSignal.any([this.connection.signal, ...(signal ? [signal] : [])]);
+    const perform = async () => {
+      active.throwIfAborted();
+      return this.provider.respond(request, active);
+    };
+    const response = this.queue.then(perform, perform);
+    this.queue = response.catch(() => {});
+    const result = await response;
+    if (active.aborted) throw new Error('Tutor request cancelled. Retry when ready.');
+    return validateTutorResponse(result);
   }
 }
 export const tutorRuntime = new TutorRuntime();

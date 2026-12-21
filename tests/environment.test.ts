@@ -13,7 +13,7 @@ test('central hydration restores file bytes, serialized updates do not lose stat
   await first.hydrate();
   expect(first.getSnapshot().data).toBeUndefined();
   const pdf = new Uint8Array(
-    await readFile('autodidaction_dev_harness/harness/fixtures/basic-book/fixture.pdf'),
+    await readFile('phase2_harness/harness/fixtures/basic-book/fixture.pdf'),
   );
   await first.open(pdf, 'fixture.pdf');
   await Promise.all([

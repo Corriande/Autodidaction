@@ -22,14 +22,15 @@ export interface ProviderModel {
   label: string;
 }
 
-async function api<T>(path: string, body?: unknown): Promise<T> {
+async function api<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   const response = await fetch(`/api/provider/${path}`, {
     method: body === undefined ? 'GET' : 'POST',
     headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
-    signal: AbortSignal.timeout(310_000),
+    signal: AbortSignal.any([AbortSignal.timeout(310_000), ...(signal ? [signal] : [])]),
     redirect: 'error',
   }).catch((error: unknown) => {
+    if (signal?.aborted) throw new Error('Request cancelled. Retry when ready.');
     throw new Error(
       error instanceof Error && error.name === 'TimeoutError'
         ? 'The provider timed out. Allow the model to load, then retry.'
@@ -68,11 +69,11 @@ export const releaseProvider = (handle: string) => api('release', { handle });
 /** Credentials never enter this adapter. It talks only to the same-origin local runtime. */
 export class LocalTutorProvider implements TutorProvider {
   constructor(private readonly selection: string | ProviderSession) {}
-  async respond(request: TutorRequest): Promise<TutorResponse> {
+  async respond(request: TutorRequest, signal?: AbortSignal): Promise<TutorResponse> {
     const target =
       typeof this.selection === 'string'
         ? { model: this.selection }
         : { handle: this.selection.handle };
-    return TutorResponseSchema.parse(await api<unknown>('respond', { request, ...target }));
+    return TutorResponseSchema.parse(await api<unknown>('respond', { request, ...target }, signal));
   }
 }

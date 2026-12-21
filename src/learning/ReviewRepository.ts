@@ -1,3 +1,4 @@
+import { unlinkReceipt, type CommitReceipt } from './proposalSchema';
 import {
   ReviewItemSchema,
   ReviewProposalSchema,
@@ -90,13 +91,14 @@ export class ReviewRepository {
     );
   }
 
-  async create(value: ReviewProposal): Promise<ReviewItem> {
+  async create(value: ReviewProposal, receipt?: CommitReceipt): Promise<ReviewItem> {
     const bookId = this.activeState().book.id,
       at = this.clock(),
       id = newId();
     const result = await this.environment.update((state) => {
       if (state.book.id !== bookId) throw new Error('The active textbook changed.');
       const proposal = validateProposal(value, state);
+      receipt?.(state, id);
       state.reviews.push(
         ReviewItemSchema.parse({
           ...proposal,
@@ -176,6 +178,7 @@ export class ReviewRepository {
       if (state.book.id !== bookId) throw new Error('The active textbook changed.');
       if (!state.reviews.some((review) => review.id === id))
         throw new Error('This review no longer exists.');
+      unlinkReceipt(state, id);
       state.reviews = state.reviews.filter((review) => review.id !== id);
     });
   }

@@ -1,0 +1,65 @@
+.study-prose {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.study-prose > :first-child {
+  margin-top: 0;
+}
+.study-prose > :last-child {
+  margin-bottom: 0;
+}
+.study-prose :is(ol, ul) {
+  padding-left: 1.5rem;
+}
+.study-prose li + li {
+  margin-top: 0.2rem;
+}
+.study-prose blockquote {
+  padding-left: 0.8rem;
+  border-left: 3px solid #94b39e;
+  margin-inline: 0;
+}
+.study-prose code {
+  white-space: pre-wrap;
+  font-size: 0.91em;
+}
+.study-prose pre {
+  overflow-x: auto;
+  padding: 0.7rem;
+  background: #ebeee7;
+  border-radius: 6px;
+  max-width: 100%;
+}
+.study-prose pre > code {
+  white-space: pre;
+}
+.study-prose :is(.math-inline, .math-display) {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.study-prose .math-inline {
+  display: inline-block;
+  vertical-align: middle;
+  padding: 0.07em 0;
+}
+.study-prose .math-display {
+  display: block;
+  padding: 0.4em 0;
+}
+.study-prose .katex {
+  font-size: 1.1em;
+}
+.study-prose .katex-display {
+  margin: 0;
+  width: max-content;
+  min-width: 100%;
+}
+.study-prose .math-source {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

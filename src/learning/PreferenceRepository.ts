@@ -1,7 +1,8 @@
+import { unlinkReceipt, type CommitReceipt } from './proposalSchema';
 import { LearnerPreferenceSchema, newId, nowISO, type LearnerPreference } from '../domain';
 import type { Environment } from '../app/Environment';
 
-/** Only explicit learner CRUD creates or changes preferences. Chat has no write path here. */
+/** Only learner actions and approved conversational previews change preferences. */
 export class PreferenceRepository {
   constructor(
     private readonly environment: Environment,
@@ -18,7 +19,7 @@ export class PreferenceRepository {
     return id;
   }
 
-  async create(text: string): Promise<LearnerPreference> {
+  async create(text: string, receipt?: CommitReceipt): Promise<LearnerPreference> {
     const bookId = this.activeBookId(),
       at = this.clock();
     const preference = LearnerPreferenceSchema.parse({
@@ -32,12 +33,13 @@ export class PreferenceRepository {
       if (state.book.id !== bookId) throw new Error('The active textbook changed.');
       if (state.preferences.some((item) => item.text === preference.text))
         throw new Error('This preference already exists.');
+      receipt?.(state, preference.id);
       state.preferences.push(preference);
     });
     return structuredClone(preference);
   }
 
-  async update(id: string, text: string): Promise<LearnerPreference> {
+  async update(id: string, text: string, receipt?: CommitReceipt): Promise<LearnerPreference> {
     const bookId = this.activeBookId();
     const normalized = LearnerPreferenceSchema.shape.text.parse(text);
     const result = await this.environment.update((state) => {
@@ -46,6 +48,7 @@ export class PreferenceRepository {
       if (index < 0) throw new Error('This preference no longer exists.');
       if (state.preferences.some((item) => item.id !== id && item.text === normalized))
         throw new Error('This preference already exists.');
+      receipt?.(state, id);
       state.preferences[index] = LearnerPreferenceSchema.parse({
         ...state.preferences[index],
         text: normalized,
@@ -55,12 +58,14 @@ export class PreferenceRepository {
     return structuredClone(result.state.preferences.find((item) => item.id === id)!);
   }
 
-  async delete(id: string): Promise<void> {
+  async delete(id: string, receipt?: CommitReceipt): Promise<void> {
     const bookId = this.activeBookId();
     await this.environment.update((state) => {
       if (state.book.id !== bookId) throw new Error('The active textbook changed.');
       const index = state.preferences.findIndex((item) => item.id === id);
       if (index < 0) throw new Error('This preference no longer exists.');
+      receipt?.(state, id);
+      unlinkReceipt(state, id);
       state.preferences.splice(index, 1);
     });
   }

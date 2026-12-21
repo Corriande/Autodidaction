@@ -10,7 +10,7 @@ import {
   getTOCNode,
   lookupIndexTerm,
 } from '../src/source/sourceMap';
-import preparedMap from '../autodidaction_dev_harness/harness/fixtures/basic-book/expected-source-map.json';
+import preparedMap from '../phase2_harness/harness/fixtures/basic-book/expected-source-map.json';
 import { newId, SourceMapSchema } from '../src/domain';
 import { sampleBundle } from './sampleBundle';
 import { PdfReader } from '../src/reader/PdfReader';

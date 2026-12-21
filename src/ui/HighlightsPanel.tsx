@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import type { BundleData } from '../domain';
 import { environment } from '../app/Environment';
 import { HighlightRepository } from '../learning/HighlightRepository';
-import { bytesToImageDataUrl, buildTutorRequest } from '../tutor/context';
+import { prepareTurn } from '../tutor/prepareTurn';
+import { bytesToImageDataUrl } from '../tutor/context';
 import { tutorRuntime } from '../tutor/runtime';
 import { chatService } from '../learning/chat';
 import { userError } from './errors';
@@ -41,16 +42,20 @@ export function HighlightsPanel({
     const reader = environment.getSnapshot().reader;
     if (!reader || !chosen) return;
     const selection = tutorRuntime.selectionVersion;
-    const request = await buildTutorRequest({
-      data,
-      reader,
-      userMessage: 'Describe this source highlight.',
-      highlightId: chosen.id,
-      purpose: 'highlight-description',
-    });
+    const { request } = await prepareTurn(
+      {
+        data,
+        reader,
+        userMessage: 'Describe this source highlight.',
+        highlightId: chosen.id,
+        purpose: 'highlight-description',
+      },
+      tutorRuntime.getCapabilities().vision,
+    );
     if (selection !== tutorRuntime.selectionVersion)
       throw new Error('The tutor changed. Request the description again.');
     const response = await tutorRuntime.respond(request);
+    if (environment.getSnapshot().reader !== reader) throw new Error('The textbook changed.');
     await highlightRepository.update(chosen.id, {
       aiDescription: response.message,
     });

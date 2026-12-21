@@ -10,6 +10,7 @@ import {
   type ProviderStatus,
 } from '../tutor/ProviderClient';
 import {
+  capabilityProfile,
   providerLabels,
   type ProviderConfig,
   type ProviderId,
@@ -30,7 +31,9 @@ export function ProviderSettings({
   const [account, setAccount] = useState<string>();
   const [models, setModels] = useState<ProviderModel[]>([]);
   const [model, setModel] = useState(active?.model ?? '');
-  const [vision, setVision] = useState(active?.capabilities.vision ?? true);
+  const [vision, setVision] = useState(active?.capabilities.vision ?? false);
+  const [tools, setTools] = useState(active?.capabilities.tools ?? false);
+  const [tested, setTested] = useState(false);
   const [baseUrl, setBaseUrl] = useState(active?.baseUrl ?? 'http://127.0.0.1:1234/v1');
   const [useEnv, setUseEnv] = useState(false);
   const [editing, setEditing] = useState(!active);
@@ -77,6 +80,7 @@ export function ProviderSettings({
 
   function resetFeedback() {
     setNotice('');
+    setTested(false);
     setError('');
   }
   function choose(next: ProviderId) {
@@ -88,12 +92,13 @@ export function ProviderSettings({
     setAccount(undefined);
     if (next === 'compatible' && active?.baseUrl) setBaseUrl(active.baseUrl);
     setModel(active?.id === next ? active.model : '');
-    setVision(active?.id === next ? active.capabilities.vision : next !== 'compatible');
+    setVision(active?.id === next ? active.capabilities.vision : false);
+    setTools(active?.id === next ? !!active.capabilities.tools : false);
   }
   function config(): ProviderConfig {
     if (id === 'mock') throw new Error('Select a live provider.');
     if (!model.trim()) throw new Error('Enter or select a model.');
-    const common = { id, model: model.trim(), vision };
+    const common = { id, model: model.trim(), vision, tools };
     if (chatgpt) {
       if (!connected || !registration || registration !== status.activeClientId)
         throw new Error('Sign in with the selected ChatGPT account first.');
@@ -121,12 +126,14 @@ export function ProviderSettings({
   }
   async function test() {
     await testProvider(current ? { handle: active.handle } : config());
+    setTested(true);
     setNotice('Connection successful. The model answered a text request. Images were not tested.');
   }
-  async function apply() {
+  async function apply(verified: boolean) {
     const session = id === 'mock' ? undefined : await openProviderSession(config());
     if (key.current) key.current.value = '';
     tutorRuntime.select(session);
+    setTested(verified);
     setEditing(!session);
     setNotice('Now using ' + providerLabels[id] + '.');
   }
@@ -285,10 +292,21 @@ export function ProviderSettings({
                 Model supports page and highlight images
               </label>
             )}
+            {(!chatgpt || connected) && (
+              <label className="checkbox">
+                <input
+                  type="checkbox"
+                  checked={tools}
+                  onChange={(e) => setTools(e.target.checked)}
+                />
+                Model supports function calls and tool results
+              </label>
+            )}
             {local && (
               <p className="fine">
-                Enter the API root including /v1 if required. Use HTTP for localhost or HTTPS for
-                remote servers. Selected textbook content goes to this endpoint when you study.
+                Enter the API root including /v1 if required. Use HTTPS, localhost, or a trusted
+                private LAN IP. HTTP sends data and keys without encryption. Selected textbook
+                content goes to this endpoint when you study.
               </p>
             )}
             {!chatgpt && (
@@ -299,6 +317,20 @@ export function ProviderSettings({
             )}
           </div>
         )}
+        <details className="features">
+          <summary>Connection capabilities</summary>
+          <p className="fine">
+            Declared features use your settings. Adapter support does not confirm account access.
+            Image limits apply to the encoded request (20 MB total).
+          </p>
+          {Object.entries(capabilityProfile(id, vision, tools, tested, model)).map(
+            ([name, info]) => (
+              <p className="fine" key={name}>
+                <strong>{name}</strong> · {info.status} ({info.evidence})
+              </p>
+            ),
+          )}
+        </details>
         {id !== 'mock' && (
           <p className="fine">
             Testing sends a short text prompt without your book. Provider usage may apply.
@@ -317,7 +349,7 @@ export function ProviderSettings({
             <button
               className="primary"
               disabled={chatgpt && !connected}
-              onClick={() => void act('Connecting…', apply)}
+              onClick={() => void act('Connecting…', () => apply(tested))}
             >
               Use Provider
             </button>

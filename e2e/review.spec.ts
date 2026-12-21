@@ -5,13 +5,13 @@ import path from 'node:path';
 import { unzipSync, strFromU8 } from 'fflate';
 import type { Region } from '../src/domain';
 
-const fixture = path.resolve('autodidaction_dev_harness/harness/fixtures/basic-book/fixture.pdf');
+const fixture = path.resolve('phase2_harness/harness/fixtures/basic-book/fixture.pdf');
 const sourceMap = path.resolve(
-  'autodidaction_dev_harness/harness/fixtures/basic-book/expected-source-map.json',
+  'phase2_harness/harness/fixtures/basic-book/expected-source-map.json',
 );
 const region = JSON.parse(
   readFileSync(
-    'autodidaction_dev_harness/harness/fixtures/basic-book/highlight-regions.json',
+    'phase2_harness/harness/fixtures/basic-book/highlight-regions.json',
     'utf8',
   ),
 ).visualHighlight.region as Region;
@@ -71,11 +71,13 @@ async function createEvidence(page: Page) {
     { steps: 8 },
   );
   await page.mouse.up();
+  await page.getByRole('dialog').getByRole('button', { name: 'Save highlight', exact: true }).click();
   await expect.poll(async () => (await stored(page)).state!.highlights.length).toBe(1);
   await page.getByLabel('Highlight note').fill('The definition that needed another look.');
   await page.getByRole('button', { name: 'Save highlight note', exact: true }).click();
   await page.getByRole('button', { name: 'Ask tutor about highlight', exact: true }).click();
   await expect.poll(async () => (await stored(page)).state!.chat.length).toBe(2);
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
   await page.getByRole('button', { name: 'Draft learning note', exact: true }).click();
   await expect(page.getByLabel('Learning note', { exact: true })).toBeVisible();
   await page.getByLabel('Learning note', { exact: true }).fill(noteBody);
@@ -91,6 +93,7 @@ test('M10 restored review retrieves original evidence, accepts reassessment and 
   await openBook(page);
   await createEvidence(page);
   expect((await stored(page)).state!.reviews).toEqual([]);
+  await page.getByRole('button', { name: 'Review', exact: true }).click();
   await page.getByRole('button', { name: 'Suggest review', exact: true }).click();
   await expect(page.getByLabel('Review topic', { exact: true })).toHaveValue('Linear independence');
   await expect(page.getByLabel('Review priority', { exact: true })).toHaveValue('0.82');
@@ -119,6 +122,7 @@ test('M10 restored review retrieves original evidence, accepts reassessment and 
   await expect(card.getByTestId('next-review')).toHaveAttribute('datetime', dueTime);
   await expect(page.getByTestId('due-count')).toHaveText('0 due');
   await page.reload();
+  await page.getByRole('button', { name: 'Review', exact: true }).click();
   await expect(card.getByTestId('next-review')).toHaveAttribute('datetime', dueTime);
   expect((await stored(page)).state!.reviews).toEqual([review]);
 
@@ -140,6 +144,7 @@ test('M10 restored review retrieves original evidence, accepts reassessment and 
   expect(empty.state).toBeUndefined();
   expect(Object.values(empty.counts).every((count) => count === 0)).toBe(true);
   await page.getByTestId('bundle-input').setInputFiles(bundlePath);
+  await page.getByRole('button', { name: 'Review', exact: true }).click();
   await expect(card.getByTestId('next-review')).toHaveAttribute('datetime', dueTime);
   expect((await stored(page)).state).toEqual(beforeExport.state);
   expect((await stored(page)).assets).toEqual(beforeExport.assets);
@@ -206,6 +211,7 @@ test('M10 restored review retrieves original evidence, accepts reassessment and 
   await expect(card).toContainText('0.82 → 0.45');
   await card.screenshot({ path: 'artifacts/m10-review-desktop.png' });
   await page.reload();
+  await page.getByRole('button', { name: 'Review', exact: true }).click();
   expect((await stored(page)).state!.reviews).toEqual([completed]);
 
   await page.getByRole('button', { name: 'Manual review', exact: true }).click();
@@ -244,6 +250,7 @@ test('M10 mobile review can be authored, become due, practiced and reassessed', 
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openBook(page);
+  await page.getByRole('button', { name: 'Review', exact: true }).click();
   await page.getByRole('button', { name: 'Manual review', exact: true }).click();
   await page.getByLabel('Review priority', { exact: true }).fill('0.82');
   await page.getByRole('button', { name: 'Save review', exact: true }).click();

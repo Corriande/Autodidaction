@@ -213,3 +213,17 @@ it('rejects an undecodable crop even when its declared size and hash match, pres
   await expect(importBundle(zipSync(files))).rejects.toThrow('cannot be decoded');
   expect(await repo.load()).toEqual(data);
 });
+it('reads an actual pre-redesign 0.1 archive with no inferred learning or replay', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const bytes = new Uint8Array(
+    await readFile('phase2_harness/harness/fixtures/legacy.autodidaction'),
+  );
+  const data = await importBundle(bytes);
+  expect(data.state.highlights).toHaveLength(1);
+  expect(data.state.reviews.length).toBeGreaterThan(0);
+  expect(data.state.preferences.length).toBeGreaterThan(0);
+  expect(data.state.notes.length).toBeGreaterThan(0);
+  expect(data.state.chat.some((m) => m.proposals)).toBe(false);
+  expect(data.state.practice ?? []).toEqual([]);
+  expect(await importBundle(await exportBundle(data))).toEqual(data);
+});

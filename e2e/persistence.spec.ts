@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import path from 'node:path';
 
-const fixture = path.resolve('autodidaction_dev_harness/harness/fixtures/basic-book/fixture.pdf');
+const fixture = path.resolve('phase2_harness/harness/fixtures/basic-book/fixture.pdf');
 const storeNames = [
   'books',
   'readerState',

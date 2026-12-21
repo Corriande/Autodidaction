@@ -1,10 +1,17 @@
+import { SearchSettings } from './SearchSettings';
+import { Practice } from './Practice';
+import { ExtractionSettings } from './ExtractionSettings';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { BookOpen, ArrowUpRight, ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react';
 import { environment } from '../app/Environment';
 import { PdfView } from './PdfView';
 import { SourcePanel } from './SourcePanel';
 import { TutorPanel } from './TutorPanel';
-import { HighlightsPanel, highlightRepository } from './HighlightsPanel';
+import { Workspace, type Panel } from './Workspace';
+import { ConfirmHighlight } from './ConfirmHighlight';
+import { ProviderSettings } from './ProviderSettings';
+import { tutorRuntime } from '../tutor/runtime';
+import { HighlightsPanel } from './HighlightsPanel';
 import type { Region } from '../domain';
 import { ReviewPanel } from './ReviewPanel';
 import { NotesPanel } from './NotesPanel';
@@ -16,6 +23,22 @@ export function App() {
   const { reader, error, loading: busy } = snapshot;
   const state = snapshot.data?.state;
   const [selectedText, setSelectedText] = useState('');
+  const [region, setRegion] = useState<Region>();
+  function inspect(type: string, id: string) {
+    if (type === 'highlight') selectHighlight(id);
+    else setPanel(type === 'review' ? 'Review' : 'Notes');
+    requestAnimationFrame(() => {
+      const key = type === 'learning-note' ? 'note' : type;
+      const card = document.querySelector<HTMLElement>(
+        '.library [data-' + key + '-id="' + id + '"]',
+      );
+      if (card) {
+        card.tabIndex = -1;
+        card.focus();
+        card.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  }
   const [drawing, setDrawing] = useState(false),
     [selectedHighlight, setSelectedHighlight] = useState<string>(),
     [tutorOpenSignal, setTutorOpenSignal] = useState(0);
@@ -46,19 +69,21 @@ export function App() {
     if (selectedHighlight && !state?.highlights.some((h) => h.id === selectedHighlight))
       setSelectedHighlight(undefined);
   }, [selectedHighlight, state?.highlights]);
-  async function createHighlight(region: Region) {
-    if (!reader || !state) return;
-    setDrawing(false);
-    try {
-      const h = await highlightRepository.create(state.reader.pageNumber, region, reader);
-      setSelectedHighlight(h.id);
-    } catch (e) {
-      environment.error(e);
-    }
-  }
+  const [pending, setPending] = useState<{
+    page: number;
+    region: Region;
+    reader: NonNullable<typeof reader>;
+  }>();
+  const [panel, setPanel] = useState<Panel>('Contents');
+  const session = useSyncExternalStore(tutorRuntime.subscribe, tutorRuntime.getSession);
+  useEffect(() => {
+    setPending(undefined);
+    setPanel('Contents');
+  }, [reader]);
   function selectHighlight(id: string) {
     const h = state?.highlights.find((h) => h.id === id);
     if (h) {
+      setPanel('Highlights');
       navigate(h.pageNumber);
       setSelectedHighlight(id);
     }
@@ -117,8 +142,109 @@ export function App() {
         })
         .catch(environment.error);
   }
+  const reading = (
+    <section className="reading-pane">
+      {reader && state ? (
+        <>
+          <div className="reader-heading">
+            <div>
+              <span className="eyebrow">YOUR TEXTBOOK</span>
+              <h2 title={state.book.title}>{state.book.title}</h2>
+            </div>
+            <span className="fine">{state.book.pageCount} pages</span>
+          </div>
+          <div className="reader-toolbar">
+            <button
+              aria-label="Previous page"
+              onClick={() => navigate(state.reader.pageNumber - 1)}
+              disabled={state.reader.pageNumber === 1}
+            >
+              <ChevronLeft size={17} />
+            </button>
+            <label>
+              Page{' '}
+              <input
+                aria-label="Page number"
+                type="number"
+                value={state.reader.pageNumber}
+                min="1"
+                max={state.book.pageCount}
+                onChange={(e) => navigate(Number(e.target.value) || 1)}
+              />
+              <span> / {state.book.pageCount}</span>
+            </label>
+            <button
+              aria-label="Next page"
+              onClick={() => navigate(state.reader.pageNumber + 1)}
+              disabled={state.reader.pageNumber === state.book.pageCount}
+            >
+              <ChevronRight size={17} />
+            </button>
+            <span className="toolbar-divider" />
+            <button
+              aria-label="Zoom out"
+              onClick={() => zoom(-0.25)}
+              disabled={state.reader.zoom <= 0.25}
+            >
+              <Minus size={16} />
+            </button>
+            <output aria-label="Zoom">{Math.round(state.reader.zoom * 100)}%</output>
+            <button
+              aria-label="Zoom in"
+              onClick={() => zoom(0.25)}
+              disabled={state.reader.zoom >= 4}
+            >
+              <Plus size={16} />
+            </button>
+          </div>
+          <div className="highlight-toolbar">
+            <button aria-pressed={drawing} onClick={() => setDrawing((v) => !v)}>
+              {drawing ? 'Cancel highlight' : 'Draw highlight'}
+            </button>
+            <span className="fine">
+              {drawing
+                ? 'Drag a rectangle on the page. Touch and pen work too.'
+                : 'Select text normally, or mark a visual region.'}
+            </span>
+          </div>
+          <PdfView
+            highlights={state.highlights}
+            drawing={drawing}
+            onHighlight={(region) => {
+              setDrawing(false);
+              setPending({ page: state.reader.pageNumber, region, reader });
+            }}
+            onSelectHighlight={selectHighlight}
+            reader={reader}
+            state={state.reader}
+            onSelectedText={(text, area) => {
+              setSelectedText(text);
+              setRegion(area);
+            }}
+          />
+        </>
+      ) : (
+        <div className="empty">
+          <span className="eyebrow">A READER THAT REMEMBERS</span>
+          <h1>
+            Your textbook.
+            <br />
+            Your train of thought.
+          </h1>
+          <p>
+            Read deeply. Ask questions. Keep what clicks.
+            <br />A learning environment that belongs to you.
+          </p>
+          <button className="primary" disabled={busy} onClick={() => input.current?.click()}>
+            Open a textbook <ArrowUpRight size={18} />
+          </button>
+          <p className="fine">Clean digital PDFs · Stored on this device</p>
+        </div>
+      )}
+    </section>
+  );
   return (
-    <div className="app">
+    <div className={state ? 'app studying' : 'app'}>
       <header>
         <a className="brand" href="/">
           <BookOpen size={23} />
@@ -175,103 +301,12 @@ export function App() {
           <button onClick={() => environment.clearError()}>Dismiss</button>
         </div>
       )}
-      <main className="workspace">
-        <section className="reading-pane">
-          {reader && state ? (
-            <>
-              <div className="reader-heading">
-                <div>
-                  <span className="eyebrow">YOUR TEXTBOOK</span>
-                  <h2 title={state.book.title}>{state.book.title}</h2>
-                </div>
-                <span className="fine">{state.book.pageCount} pages</span>
-              </div>
-              <div className="reader-toolbar">
-                <button
-                  aria-label="Previous page"
-                  onClick={() => navigate(state.reader.pageNumber - 1)}
-                  disabled={state.reader.pageNumber === 1}
-                >
-                  <ChevronLeft size={17} />
-                </button>
-                <label>
-                  Page{' '}
-                  <input
-                    aria-label="Page number"
-                    type="number"
-                    value={state.reader.pageNumber}
-                    min="1"
-                    max={state.book.pageCount}
-                    onChange={(e) => navigate(Number(e.target.value) || 1)}
-                  />
-                  <span> / {state.book.pageCount}</span>
-                </label>
-                <button
-                  aria-label="Next page"
-                  onClick={() => navigate(state.reader.pageNumber + 1)}
-                  disabled={state.reader.pageNumber === state.book.pageCount}
-                >
-                  <ChevronRight size={17} />
-                </button>
-                <span className="toolbar-divider" />
-                <button
-                  aria-label="Zoom out"
-                  onClick={() => zoom(-0.25)}
-                  disabled={state.reader.zoom <= 0.25}
-                >
-                  <Minus size={16} />
-                </button>
-                <output aria-label="Zoom">{Math.round(state.reader.zoom * 100)}%</output>
-                <button
-                  aria-label="Zoom in"
-                  onClick={() => zoom(0.25)}
-                  disabled={state.reader.zoom >= 4}
-                >
-                  <Plus size={16} />
-                </button>
-              </div>
-              <div className="highlight-toolbar">
-                <button aria-pressed={drawing} onClick={() => setDrawing((v) => !v)}>
-                  {drawing ? 'Cancel highlight' : 'Draw highlight'}
-                </button>
-                <span className="fine">
-                  {drawing
-                    ? 'Drag a rectangle on the page. Touch and pen work too.'
-                    : 'Select text normally, or mark a visual region.'}
-                </span>
-              </div>
-              <PdfView
-                highlights={state.highlights}
-                drawing={drawing}
-                onHighlight={(region) => void createHighlight(region)}
-                onSelectHighlight={selectHighlight}
-                reader={reader}
-                state={state.reader}
-                onSelectedText={setSelectedText}
-              />
-            </>
-          ) : (
-            <div className="empty">
-              <span className="eyebrow">A READER THAT REMEMBERS</span>
-              <h1>
-                Your textbook.
-                <br />
-                Your train of thought.
-              </h1>
-              <p>
-                Read deeply. Ask questions. Keep what clicks.
-                <br />A learning environment that belongs to you.
-              </p>
-              <button className="primary" disabled={busy} onClick={() => input.current?.click()}>
-                Open a textbook <ArrowUpRight size={18} />
-              </button>
-              <p className="fine">Clean digital PDFs · Stored on this device</p>
-            </div>
-          )}
-        </section>
-        <aside className="side-panel">
-          <h2>Learning companion</h2>
-          {state && (
+
+      {snapshot.data && reader && state ? (
+        <Workspace
+          panel={panel}
+          setPanel={setPanel}
+          clear={
             <button
               className="quiet"
               onClick={() => {
@@ -285,58 +320,94 @@ export function App() {
             >
               Clear working state
             </button>
-          )}
-          <p>
-            The textbook teaches.
-            <br />
-            The AI facilitates.
-          </p>
-          <div className={state ? 'tip hidden' : 'tip'}>
-            {state
-              ? 'Take your time. Questions and insights will live alongside the source.'
-              : 'Open a textbook to begin. Your conversations, highlights, and insights stay together.'}
-          </div>
-          {reader && snapshot.data && (
-            <TutorPanel
-              data={snapshot.data}
-              selectedText={selectedText}
-              highlightId={selectedHighlight}
-              onClearHighlight={() => setSelectedHighlight(undefined)}
-              openSignal={tutorOpenSignal}
-              focusMessageId={focusedMessage}
-            />
-          )}{' '}
-          {snapshot.data && (
-            <HighlightsPanel
-              data={snapshot.data}
-              selectedId={selectedHighlight}
-              onSelect={selectHighlight}
-              onShowTutor={() => showTutor()}
-            />
-          )}
-          {snapshot.data && (
-            <NotesPanel
-              key={`notes:${state?.book.id}`}
-              data={snapshot.data}
-              highlightId={selectedHighlight}
-              onHighlight={selectHighlight}
-              onShowTutor={showTutor}
-            />
-          )}
-          {snapshot.data && (
-            <ReviewPanel
-              key={`reviews:${state?.book.id}`}
-              data={snapshot.data}
-              highlightId={selectedHighlight}
-              onShowTutor={showTutor}
-            />
-          )}
-          {state && <SourcePanel state={state} />}
-          {state && <PreferencesPanel key={`preferences:${state.book.id}`} state={state} />}{' '}
-          {selectedText && <blockquote data-testid="selected-text">{selectedText}</blockquote>}
-        </aside>
-      </main>
-      <footer>Your learning state is a file, not an account.</footer>
+          }
+          panels={{
+            Models: (
+              <>
+                <h3>Models</h3>
+                <ProviderSettings active={session} sending={false} />
+                <ExtractionSettings />
+                <SearchSettings />
+              </>
+            ),
+            Contents: <SourcePanel state={state} />,
+            Highlights: (
+              <HighlightsPanel
+                data={snapshot.data}
+                selectedId={selectedHighlight}
+                onSelect={selectHighlight}
+                onShowTutor={() => showTutor()}
+              />
+            ),
+            Notes: (
+              <>
+                <NotesPanel
+                  key={'notes:' + state.book.id}
+                  data={snapshot.data}
+                  highlightId={selectedHighlight}
+                  onHighlight={selectHighlight}
+                  onShowTutor={showTutor}
+                />
+                <PreferencesPanel key={state.book.id} state={state} />
+              </>
+            ),
+            Review: (
+              <>
+                <Practice data={snapshot.data} />
+                <ReviewPanel
+                  key={state.book.id}
+                  data={snapshot.data}
+                  highlightId={selectedHighlight}
+                  onShowTutor={showTutor}
+                />
+              </>
+            ),
+          }}
+        >
+          {reading}
+          <TutorPanel
+            onInspect={inspect}
+            selectedRegion={selectedText ? region : undefined}
+            data={snapshot.data}
+            selectedText={selectedText}
+            onClearText={() => setSelectedText('')}
+            highlightId={selectedHighlight}
+            onClearHighlight={() => setSelectedHighlight(undefined)}
+            openSignal={tutorOpenSignal}
+            focusMessageId={focusedMessage}
+          />
+        </Workspace>
+      ) : (
+        <main className="workspace">
+          {reading}
+          <aside className="side-panel">
+            <h2>Learning companion</h2>
+            <p>
+              The textbook teaches.
+              <br />
+              The AI facilitates.
+            </p>
+            <div className="tip">
+              Open a textbook to begin. Your conversations, highlights, and insights stay together.
+            </div>
+          </aside>
+        </main>
+      )}
+      {pending && pending.reader === reader && reader && state && (
+        <ConfirmHighlight
+          reader={reader}
+          region={pending.region}
+          page={pending.page}
+          onCancel={() => setPending(undefined)}
+          onSaved={(id) => {
+            setPending(undefined);
+            if (pending.page !== state.reader.pageNumber) navigate(pending.page);
+            setSelectedHighlight(id);
+            setPanel('Highlights');
+          }}
+        />
+      )}
+      {!state && <footer>Your learning state is a file, not an account.</footer>}
     </div>
   );
 }

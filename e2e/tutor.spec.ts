@@ -3,15 +3,12 @@ import path from 'node:path';
 import { readFileSync } from 'node:fs';
 
 const fixtureResponses = JSON.parse(
-  readFileSync(
-    'autodidaction_dev_harness/harness/fixtures/basic-book/mock-tutor-responses.json',
-    'utf8',
-  ),
+  readFileSync('phase2_harness/harness/fixtures/basic-book/mock-tutor-responses.json', 'utf8'),
 );
 
-const fixture = path.resolve('autodidaction_dev_harness/harness/fixtures/basic-book/fixture.pdf');
+const fixture = path.resolve('phase2_harness/harness/fixtures/basic-book/fixture.pdf');
 const sourceMap = path.resolve(
-  'autodidaction_dev_harness/harness/fixtures/basic-book/expected-source-map.json',
+  'phase2_harness/harness/fixtures/basic-book/expected-source-map.json',
 );
 async function inspectRequest(page: Page) {
   return page.evaluate(async () => {
@@ -66,7 +63,7 @@ test('M5 tutor sends the current source context, image only on request, and safe
   const prompt = page.getByLabel('Ask about the textbook');
   await prompt.fill('Help me understand this page.');
   await page.getByRole('button', { name: 'Send question', exact: true }).click();
-  await expect(page.locator('.tutor-response > p').first()).toHaveText(
+  await expect(page.locator('.tutor-response > .study-prose').first()).toHaveText(
     fixtureResponses.scenarios.pageExplanation.response.message,
   );
   const first = await inspectRequest(page);
@@ -120,10 +117,12 @@ test('M5 tutor sends the current source context, image only on request, and safe
     role: 'user',
     content: 'Why does that condition matter?',
   });
+  await prompt.fill('Keep my next question while retrying');
   await page.getByRole('button', { name: 'Retry answer', exact: true }).click();
-  await expect(page.locator('.tutor-response > p').last()).toHaveText(
+  await expect(page.locator('.tutor-response > .study-prose').last()).toHaveText(
     fixtureResponses.scenarios.followUpQuestion.response.message,
   );
+  await expect(prompt).toHaveValue('Keep my next question while retrying');
   const retried = await persistedState(page);
   expect(retried!.chat).toHaveLength(6);
   expect(retried!.chat.slice(0, 5)).toEqual(failed!.chat);
@@ -153,7 +152,7 @@ test('M5 mobile tutor is a usable secondary dialog and returns to the textbook',
   await expect(dialog).toBeVisible();
   await dialog.getByLabel('Ask about the textbook').fill('Help me understand this page.');
   await dialog.getByRole('button', { name: 'Send question', exact: true }).click();
-  await expect(dialog.locator('.tutor-response > p').first()).toHaveText(
+  await expect(dialog.locator('.tutor-response > .study-prose').first()).toHaveText(
     fixtureResponses.scenarios.pageExplanation.response.message,
   );
   await expect(dialog.getByRole('button', { name: 'Close tutor', exact: true })).toBeInViewport();

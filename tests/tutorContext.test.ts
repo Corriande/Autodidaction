@@ -9,7 +9,7 @@ import { MockTutorProvider } from '../src/tutor/MockTutorProvider';
 import { PdfReader } from '../src/reader/PdfReader';
 import { newId, type ChatMessage, type TutorRequest } from '../src/domain';
 import { sampleBundle, FIXED_TIME } from './sampleBundle';
-import fixture from '../autodidaction_dev_harness/harness/fixtures/basic-book/mock-tutor-responses.json';
+import fixture from '../phase2_harness/harness/fixtures/basic-book/mock-tutor-responses.json';
 
 const readers: PdfReader[] = [];
 const setup = async () => {

@@ -5,8 +5,7 @@ import { environment } from '../app/Environment';
 import { PreferenceRepository } from '../learning/PreferenceRepository';
 const preferences = new PreferenceRepository(environment);
 export function PreferencesPanel({ state }: { state: BundleState }) {
-  const [text, setText] = useState(''),
-    [editing, setEditing] = useState<string>(),
+  const [editing, setEditing] = useState<string>(),
     [draft, setDraft] = useState(''),
     [error, setError] = useState('');
   async function action(run: () => Promise<unknown>) {
@@ -24,8 +23,9 @@ export function PreferencesPanel({ state }: { state: BundleState }) {
       <p className="fine">
         Instructions you choose. Nothing is inferred about your ability or learning style.
       </p>
-      {state.preferences.map((preference) => (
-        <article className="preference-card" key={preference.id}>
+      {state.preferences.map((preference, i) => (
+        <article className="preference-card" data-preference-id={preference.id} key={preference.id}>
+          <small>Preference {i + 1}</small>
           {editing === preference.id ? (
             <form
               onSubmit={(e) => {
@@ -76,29 +76,7 @@ export function PreferencesPanel({ state }: { state: BundleState }) {
           )}
         </article>
       ))}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void action(async () => {
-            await preferences.create(text);
-            setText('');
-          });
-        }}
-      >
-        <label className="stack">
-          Tutoring preference
-          <textarea
-            aria-label="Tutoring preference"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            maxLength={2000}
-            placeholder="Use geometric explanations before symbolic ones."
-          />
-        </label>
-        <button type="submit" disabled={!text.trim()}>
-          Add preference
-        </button>
-      </form>
+      <p className="fine">In chat, try “Save a preference: Start with a diagram.”</p>
       {error && (
         <p className="inline-error" role="alert">
           {error}

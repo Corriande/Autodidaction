@@ -3,9 +3,9 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { unzipSync, strFromU8 } from 'fflate';
 
-const fixture = path.resolve('autodidaction_dev_harness/harness/fixtures/basic-book/fixture.pdf');
+const fixture = path.resolve('phase2_harness/harness/fixtures/basic-book/fixture.pdf');
 const sourceMap = path.resolve(
-  'autodidaction_dev_harness/harness/fixtures/basic-book/expected-source-map.json',
+  'phase2_harness/harness/fixtures/basic-book/expected-source-map.json',
 );
 const canonical = 'Use geometric explanations before symbolic ones.';
 async function stored(page: Page) {
@@ -46,23 +46,29 @@ test('M7 explicit preferences validate, preserve identity, restore and affect su
   await openBook(page);
   await ask(page, 'I would like geometric intuition.');
   expect((await stored(page)).state!.preferences).toEqual([]);
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
   await expect(page.locator('.preference-card')).toHaveCount(0);
-  const input = page.getByLabel('Tutoring preference', { exact: true });
-  await expect(page.getByRole('button', { name: 'Add preference', exact: true })).toBeDisabled();
-  await expect(input).toHaveAttribute('maxlength', '2000');
-  await input.fill(canonical);
-  await page.getByRole('button', { name: 'Add preference', exact: true }).click();
+  await expect(page.getByLabel('Tutoring preference', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Add preference', exact: true })).toHaveCount(0);
+  await ask(page, 'Save a preference:   ');
+  await expect(page.locator('.tutor-response').last()).toContainText(/exact wording/);
+  await ask(page, 'Save a preference: ' + 'a'.repeat(2001));
+  await expect(page.locator('.tutor-response').last()).toContainText(/shorten/);
+  expect((await stored(page)).state!.preferences).toEqual([]);
+  await ask(page, 'Save a preference: ' + canonical);
   await expect(page.locator('.preference-text')).toHaveText(canonical);
   const original = (await stored(page)).state!.preferences[0];
   expect(Object.keys(original).sort()).toEqual(['bookId', 'createdAt', 'id', 'text', 'updatedAt']);
-  await input.fill(canonical);
-  await page.getByRole('button', { name: 'Add preference', exact: true }).click();
+  await ask(page, 'Save a preference: ' + canonical);
   await expect(page.getByRole('alert')).toContainText(/already|duplicate/i);
   expect((await stored(page)).state!.preferences).toEqual([original]);
-  await input.fill('   ');
-  await expect(page.getByRole('button', { name: 'Add preference', exact: true })).toBeDisabled();
+  await page.getByLabel('Ask about the textbook').fill('   ');
+  await expect(page.getByRole('button', { name: 'Send question', exact: true })).toBeDisabled();
+  await ask(page, 'Help me understand this page.');
+  await expect(page.getByRole('alert')).toHaveCount(0);
   await page.getByRole('button', { name: 'Edit preference', exact: true }).click();
   const edit = page.getByLabel('Edit tutoring preference', { exact: true });
+  await expect(edit).toHaveAttribute('maxlength', '2000');
   await edit.fill('');
   await page.getByRole('button', { name: 'Save preference', exact: true }).click();
   await expect(page.getByRole('alert')).toBeVisible();
@@ -83,11 +89,14 @@ test('M7 explicit preferences validate, preserve identity, restore and affect su
   await expect(page.locator('.preference-text')).toHaveText(canonical);
   const saved = (await stored(page)).state!.preferences;
   await page.reload();
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
   await expect(page.locator('.preference-text')).toHaveText(canonical);
   expect((await stored(page)).state!.preferences).toEqual(saved);
   await ask(page, 'Explain the idea using my preference.');
   expect(await requestPreferences(page)).toEqual(saved);
-  await expect(page.locator('.tutor-response > p').last()).toContainText('Geometrically');
+  await expect(page.locator('.tutor-response > .study-prose').last()).toContainText(
+    'Geometrically',
+  );
   await page.locator('.preference-card').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'artifacts/m7-preferences-desktop.png' });
 
@@ -109,6 +118,7 @@ test('M7 explicit preferences validate, preserve identity, restore and affect su
   expect(empty.state).toBeUndefined();
   expect(Object.values(empty.counts).every((count) => count === 0)).toBe(true);
   await page.getByTestId('bundle-input').setInputFiles(bundlePath);
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
   await expect(page.locator('.preference-text')).toHaveText(canonical);
   expect((await stored(page)).state!.preferences).toEqual(saved);
   await ask(page, 'Help me understand this page.');
@@ -119,6 +129,7 @@ test('M7 explicit preferences validate, preserve identity, restore and affect su
   expect(await requestPreferences(page)).toEqual([]);
   expect((await stored(page)).state!.preferences).toEqual([]);
   await page.reload();
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
   await expect(page.locator('.preference-card')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -128,12 +139,17 @@ test('M7 mobile preferences support keyboard editing and explicit request inject
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openBook(page);
-  const input = page.getByLabel('Tutoring preference', { exact: true });
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await page.getByRole('button', { name: 'Open tutor', exact: true }).click();
+  const input = page.getByLabel('Ask about the textbook');
   await input.focus();
-  await page.keyboard.type('Give hints before answers.');
+  await page.keyboard.type('Save a preference: Give hints before answers.');
   await input.press('Tab');
-  await expect(page.getByRole('button', { name: 'Add preference', exact: true })).toBeFocused();
+  await expect(page.getByRole('checkbox', { name: /Include page image/ })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Send question', exact: true })).toBeFocused();
   await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'View saved preference' }).press('Enter');
   await expect(page.locator('.preference-text')).toHaveText('Give hints before answers.');
   const id = (await stored(page)).state!.preferences[0].id;
   await page.getByRole('button', { name: 'Edit preference', exact: true }).focus();

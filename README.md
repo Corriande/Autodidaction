@@ -1,10 +1,10 @@
 # AutoDidaction
 
-A stateful AI textbook reader. The textbook teaches; the AI facilitates. Learning state lives on your device and can travel in a `.autodidaction` file.
+Study an original PDF alongside a conversation. Learning state lives on your device and can travel in a `.autodidaction` file.
 
 ## Local development
 
-Use Node.js 22 LTS or 24 LTS and npm. Application code lives at this repository root; `autodidaction_dev_harness/` is the authoritative specification and verification record.
+Use Node.js 22 LTS or 24 LTS and npm. Application code lives at this repository root; `phase2_harness/` is the authoritative specification and verification record.
 
 ```sh
 npm ci
@@ -12,6 +12,16 @@ npm run dev
 ```
 
 Open the localhost URL printed by Vite. Automated tests use a synthetic ten-page textbook and a deterministic mock tutor; they do not need an OpenAI account or network inference.
+
+## Try a study session
+
+1. Open a textbook or use [the synthetic linear algebra PDF](phase2_harness/harness/fixtures/basic-book/fixture.pdf). The **Contents** panel accepts [its prepared Source Map](phase2_harness/harness/fixtures/basic-book/expected-source-map.json). Drag either divider or focus it and use the arrow keys. Narrow screens provide a separate tutor dialog.
+2. Go to PDF page 6. Choose **Read forward** or send **Read section Linear Independence**. **Section details** shows the source, current reading position and any limitations. PDF navigation lets you look elsewhere without changing your reading cursor. **Start here** deliberately changes it.
+3. Use **Continue** to prepare more of the current section. Try **Next reading page**, **Finish section**, **Skip section**, or **Read pages 6–9**. Each batch prepares at most three study pages plus bounded checks for boundaries, continuations and answers. The latest 24 maps are retained. Preparation pauses before retiring the current reading page. Completion and scheduling require separate actions.
+4. Select a passage, then send **Save selected highlight**. Try **Save a note [Independence]: Check the coefficients of the zero vector** or **Save a preference: Start with a drawing**. Exact, explicit saves take effect immediately. Check suggestions before accepting, revising, deferring or dismissing them. **Stop suggesting memory** and **Resume suggestions** control the current session.
+5. With the offline mock, try **Quiz me**, **Plot a parabola**, **Show vector addition**, **Show a bar chart**, or **Show math examples**. The mock uses fixed examples. Adjusting a slider stays local. Only submission or a request to discuss a result sends the interaction to the tutor.
+6. Try **Save exercise 1 on page 9** and **My answer to exercise 1: …**. Inspect attempts in **Review**. Ask **Show solution for exercise 1** to see a linked answer if available. Automated matching is conservative and may miss scanned or ambiguous exercises. Use the original textbook to check sources.
+7. **Save Learning State** and later **Open Learning State** to restore the PDF, unfinished reading, conversations, submitted activities, citations, practice, reviews and approved records. Unsaved control changes and connection settings stay out of the file. Keep exports private because they contain the book and your learning history.
 
 ## Verification
 
@@ -35,7 +45,7 @@ npm run test:e2e:production
 
 Browser tests use installed Google Chrome. Configure Playwright's `channel` if your environment uses another Chromium installation. The fixture PDF is canonical: generation is intentional, not a step before ordinary tests. Run `fixture:generate`, inspect every page, run `fixture:measure`, update measured expectations, and rerun validation when changing it.
 
-Implementation and browser evidence are recorded in `autodidaction_dev_harness/harness/build-log.md`; test screenshots live under `artifacts/`.
+Implementation and browser evidence are recorded in `phase2_harness/harness/build-log.md`; test screenshots live under `artifacts/`.
 
 The production smoke test uses the current `dist/` output, so run `npm run build` first when invoking it separately. `npm run check` handles this order automatically. To use the built application locally, run `npm run build` followed by `npm run preview`.
 
@@ -47,15 +57,15 @@ IndexedDB database `autodidaction`, schema version 1, is the automatic working s
 
 **Save Learning State** downloads a ZIP document with the `.autodidaction` extension. **Open Learning State** validates a candidate before replacing the active book's working state. The file contains the original PDF, Source Map, full chat JSONL, preferences, learning notes, reviews, original highlight image assets, and reader/history metadata. An import is a replacement, not a merge. Credentials are never part of a learning file.
 
-The canonical structure is defined in `autodidaction_dev_harness/harness/build/03-bundle.md`. Opening the file after clearing browser working state requires no account and no original local PDF.
+The original 0.1.0 structure is defined in `phase2_harness/harness/build/03-bundle.md`. Optional versioned practice and reading records live in `metadata/history.json`. Proposals, activity parts, submissions and search evidence travel with their messages in `learning/chat.jsonl`. This app reads legacy files without those fields. Older builds may reject extended files. Opening the file after clearing browser working state requires no account and no original local PDF.
 
 ## Source Maps
 
-AutoDidaction uses a PDF's embedded outline when available. **Load Source Map** attaches validated prepared JSON containing metadata, page count, nested sections, and lexical index entries. The deterministic example is `autodidaction_dev_harness/harness/fixtures/basic-book/expected-source-map.json`. Index lookup is exact/substring text matching; it does not create embeddings or a generated curriculum. Application page numbers are PDF pages starting at 1.
+AutoDidaction uses a PDF's embedded outline when available. **Load Source Map** attaches validated prepared JSON containing metadata, page count, nested sections, and lexical index entries. The deterministic example is `phase2_harness/harness/fixtures/basic-book/expected-source-map.json`. Index lookup is exact/substring text matching; it does not create embeddings or a generated curriculum. Application page numbers are PDF pages starting at 1.
 
 ## Tutor providers
 
-Open a textbook and expand **Choose tutor connection**. The offline mock is selected on launch. Choose an AI provider, enter its model and connection details, then choose **Test Connection** or **Use Provider**. Testing makes one small text request with synthetic context and may consume provider usage. It does not send your book, change the active tutor, or add a chat message. It does not verify vision. Use Provider applies the settings without making an extra inference request.
+Open a textbook and expand **Models** → **Choose tutor connection**. The offline mock is selected on launch. Choose an AI provider, enter its model and connection details, then choose **Test Connection** or **Use Provider**. Testing makes one small text request with synthetic context and may consume provider usage. It does not send your book, change the active tutor, or add a chat message. It does not verify vision. Use Provider applies the settings without making an extra inference request.
 
 | Provider | Setup and behavior |
 | --- | --- |
@@ -67,9 +77,19 @@ Open a textbook and expand **Choose tutor connection**. The offline mock is sele
 
 Custom servers receive a nonstreaming POST to `<base URL>/chat/completions` with system and user messages. Include the API prefix in the URL, e.g. `/v1`. This works with servers that implement the common Chat Completions format, including compatible configurations of LM Studio, llama.cpp, vLLM and Ollama. Use HTTP on loopback or HTTPS for remote connections. Embedded credentials, query strings, fragments and redirects are rejected. Requests go through the same-origin local runtime so the browser does not need CORS access to the model server. Use `npm run dev` or `npm run preview` locally. A static HTTPS deployment alone cannot provide this local service. Custom requests allow five minutes for slow inference and cold starts. Cloud inference has a two-minute timeout.
 
-Set **Model supports page and highlight images** according to the model. It starts off for custom servers. Text-only models receive extracted text and relevant context without image bytes. Image inspection requires a vision model. Claude and compatible servers use prompted JSON and can return ordinary prose. Every provider uses the same validator for proposals. Invalid proposals are discarded, and saving a note or changing review state still requires explicit acceptance.
+Set **Model supports page and highlight images** according to the model. It starts off for custom servers. Text-only models receive extracted text and relevant context without image bytes. Image inspection requires a vision model. Claude and compatible servers use prompted JSON and can return ordinary prose. Enable **Model supports function calls and tool results** only for a tool-capable route. This permits typed activities and section mapping. The text test alone cannot verify tools or images. Every provider uses the same validator for proposals. Accepted changes always require scoped learner authorization.
 
 The selected provider receives relevant recent conversation (including earlier providers' replies), textbook context and selected learning records on subsequent requests. Switching preserves the same book and learning state. No provider receives another provider's keys. There is no automated billing fallback. A request already sent can finish on its original provider. A queued question interrupted by a switch requires an explicit retry.
+
+### Optional document extraction
+
+Under **Models** → **Document extraction**, use the primary tutor or enter a separate OpenAI-compatible Chat Completions root, model and optional key. Choose OCR for transcription or vision for visual interpretation. **Test extraction** uses a synthetic image and can consume credits. **Apply extraction** changes the route. Merely turning pages does not run OCR. For an extraction request the configured endpoint may receive original page or crop pixels. Relevant derived evidence can then go to the primary tutor. Check uncertain readings against the PDF. **Clear extraction cache** clears temporary results, leaving saved records intact.
+
+### Optional web search
+
+Search starts off. Under **Models** → **Web search**, choose a documented native OpenAI or Claude API model, or configure independent Brave Search with a plan permitting storage of evidence in portable files. Delegated ChatGPT, Gemini, compatible servers and the mock have no native search adapter here. Independent search requires a tutor configured for tools. **Test search** sends a sample query and can use service credits. **Apply search** selects a route without a lookup.
+
+Send **Search web for vector addition geometry**. Review and edit the short public query, then choose **Confirm search**. Only the approved topic goes to retrieval. Keep personal details and book passages out of the query. Automatic checks cannot identify every private phrase. The tutor receives the resulting evidence with relevant study context. Each lookup can incur charges. Saved references are historical, with the retrieval date and attribution. Opening an external link contacts its site. No search is repeated on restore.
 
 ### Local credentials
 
@@ -81,15 +101,15 @@ Existing ChatGPT sign-in credentials continue to use the local runtime's owner-o
 
 The full chat transcript is durable evidence. Tutor requests use a bounded recent subset plus relevant source and memory; reducing prompt context never deletes the archive. A failed call retains its user message and offers **Retry answer**. Assistant replies identify the user message they answer so retries remain idempotent after refresh. Ordinary chat does not create preferences, notes, reviews, or highlights.
 
-Preferences are explicit, editable tutoring instructions. Create them in **Preferences**; they persist and enter subsequent tutor requests. Empty or exact duplicate preferences are rejected. Editing or deleting one changes subsequent context, and ordinary chat never infers a preference.
+Preferences are explicit, editable tutoring instructions. Create them in chat and inspect, edit or delete them in **Notes**. They persist and enter subsequent tutor requests. Empty or exact duplicate preferences are rejected. Editing or deleting one changes subsequent context, and ordinary chat never infers a preference.
 
 ## Visual highlights
 
-Choose **Draw highlight**, then drag a rectangle with a mouse, touch, or pen. Coordinates use top-left page-relative values in 0–1. The canonical crop is a PNG rendered directly from the PDF at 2× scale, independent of screen zoom and pixel density. Extracted text and optional AI descriptions supplement that image. Edits to a highlight note or description cannot replace its geometry or original crop. Deleting a highlight also removes its binary asset and detaches provenance references atomically.
+Choose **Draw highlight**, drag a rectangle with a mouse, touch, or pen, then check the preview, add an optional note and confirm. Coordinates use top-left page-relative values in 0–1. The canonical crop is a PNG rendered directly from the PDF at 2× scale, independent of screen zoom and pixel density. Extracted text and optional AI descriptions supplement that image. Edits to a highlight note or description cannot replace its geometry or original crop. Deleting a highlight also removes its binary asset and detaches provenance references atomically.
 
 Portable imports verify source/crop fingerprints and decode highlight images before replacing state; matching a file header alone is insufficient. Personal bundles are capped at 256 MiB compressed / 512 MiB expanded, with 32 MiB per JSON/JSONL section.
 
-Learning notes are deliberate durable insights. **Manual note** works without a provider. **Draft learning note** asks for a validated proposal, shows an unsaved editable draft, and writes a note only when you choose **Save learning note**. Notes retain source-page, conversation-message, and highlight provenance; their links return to the original evidence. Ordinary conversation never creates notes automatically.
+Learning notes are deliberate durable insights. A direct **Save a note: …** message works offline. **Draft learning note** asks for a validated proposal, shows an unsaved editable draft, and writes a note only when you choose **Save learning note**. Notes retain source-page, conversation-message, and highlight provenance; their links return to the original evidence. Ordinary conversation never creates notes automatically.
 
 ## Reviews
 

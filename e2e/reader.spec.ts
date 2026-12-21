@@ -3,7 +3,7 @@ import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument } from 'pdf-lib';
 
-const fixture = path.resolve('autodidaction_dev_harness/harness/fixtures/basic-book/fixture.pdf');
+const fixture = path.resolve('phase2_harness/harness/fixtures/basic-book/fixture.pdf');
 
 test('M1 reader navigation, zoom, selectable text, switching, images and lazy page context', async ({
   page,
@@ -38,7 +38,7 @@ test('M1 reader navigation, zoom, selectable text, switching, images and lazy pa
     const moduleUrl = '/src/reader/PdfReader.ts';
     const { PdfReader } = (await import(moduleUrl)) as typeof import('../src/reader/PdfReader');
     const bytes = await fetch(
-      '/autodidaction_dev_harness/harness/fixtures/basic-book/fixture.pdf',
+      '/phase2_harness/harness/fixtures/basic-book/fixture.pdf',
     ).then((response) => response.arrayBuffer());
     const reader = await PdfReader.open(new Uint8Array(bytes), 'fixture.pdf');
     const text = await reader.getText(4);

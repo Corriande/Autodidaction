@@ -10,7 +10,7 @@ import { buildTutorRequest } from '../src/tutor/context';
 import { MockTutorProvider } from '../src/tutor/MockTutorProvider';
 import { newId, type Region } from '../src/domain';
 import { FIXED_TIME, sampleBundle } from './sampleBundle';
-import regions from '../autodidaction_dev_harness/harness/fixtures/basic-book/highlight-regions.json';
+import regions from '../phase2_harness/harness/fixtures/basic-book/highlight-regions.json';
 
 const nativeCanvas: CanvasFactory = () => createCanvas(1, 1) as unknown as HTMLCanvasElement;
 const names: string[] = [],
@@ -71,6 +71,30 @@ describe('canonical original visual highlight crops', () => {
     extraction.mockRestore();
     expect(withoutText.extractedText).toBe('');
     expect(withoutText.bytes).toEqual(crop.bytes);
+  });
+
+  it('previews without writing and saves exactly one approved crop with its note', async () => {
+    const { env, reader, repository } = await setup();
+    const draft = await repository.prepare(6, regions.visualHighlight.region, reader);
+    expect((await env.repository.load())!.assets).toEqual({});
+    expect(repository.list()).toEqual([]);
+    const expected = draft.preview.slice();
+    draft.preview.fill(0);
+    const saved = await draft.save('Look again here.');
+    await expect(draft.save('Another note')).rejects.toThrow('already saved');
+    const restored = (await env.repository.load())!;
+    expect(restored.state.highlights).toEqual([saved]);
+    expect(saved.userNote).toBe('Look again here.');
+    expect(restored.assets[saved.assetId]).toEqual(expected);
+  });
+
+  it('rejects an old preview after replacing state even for the same PDF', async () => {
+    const { env, reader, repository } = await setup();
+    const draft = await repository.prepare(6, regions.visualHighlight.region, reader);
+    await env.replace(await sampleBundle(false));
+    await expect(draft.save()).rejects.toThrow('textbook changed');
+    expect(repository.list()).toEqual([]);
+    expect((await env.repository.load())!.assets).toEqual({});
   });
 
   it('creates binary+metadata atomically, edits secondary fields only, and sends the selected original crop', async () => {

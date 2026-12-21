@@ -1,3 +1,4 @@
+import { unlinkReceipt, type CommitReceipt } from './proposalSchema';
 import {
   HighlightSchema,
   RegionSchema,
@@ -28,30 +29,49 @@ export class HighlightRepository {
     return this.list().filter((highlight) => highlight.pageNumber === pageNumber);
   }
 
-  async create(pageNumber: number, region: Region, reader: PdfReader): Promise<Highlight> {
-    const bookId = this.environment.getSnapshot().data?.state.book.id;
-    if (!bookId || reader.book.id !== bookId)
+  async create(
+    pageNumber: number,
+    region: Region,
+    reader: PdfReader,
+    userNote?: string,
+  ): Promise<Highlight> {
+    return (await this.prepare(pageNumber, region, reader)).save(userNote);
+  }
+
+  /** Capture once from the PDF. Nothing is persisted until the learner approves this exact crop. */
+  async prepare(pageNumber: number, region: Region, reader: PdfReader) {
+    const snapshot = this.environment.getSnapshot();
+    const bookId = snapshot.data?.state.book.id;
+    if (!bookId || reader.book.id !== bookId || reader !== snapshot.reader)
       throw new Error('Open the matching textbook before highlighting.');
     const normalized = RegionSchema.parse(region);
     const crop = await createHighlightCrop(reader, pageNumber, normalized, this.canvasFactory);
-    const at = this.clock();
-    const highlight = HighlightSchema.parse({
-      id: newId(),
-      bookId,
-      pageNumber,
-      region: normalized,
-      assetId: newId(),
-      ...(crop.extractedText ? { extractedText: crop.extractedText } : {}),
-      createdAt: at,
-      updatedAt: at,
-    });
-    await this.environment.update((state, data) => {
-      if (state.book.id !== bookId)
-        throw new Error('The active textbook changed while the crop was rendering.');
-      state.highlights.push(highlight);
-      data.assets[highlight.assetId] = crop.bytes;
-    });
-    return structuredClone(highlight);
+    const id = newId();
+    const save = async (userNote?: string, receipt?: CommitReceipt): Promise<Highlight> => {
+      const at = this.clock();
+      const highlight = HighlightSchema.parse({
+        id,
+        bookId,
+        pageNumber,
+        region: normalized,
+        assetId: newId(),
+        ...(crop.extractedText ? { extractedText: crop.extractedText } : {}),
+        ...(userNote?.trim() ? { userNote } : {}),
+        createdAt: at,
+        updatedAt: at,
+      });
+      await this.environment.update((state, data) => {
+        if (state.book.id !== bookId || this.environment.getSnapshot().reader !== reader)
+          throw new Error('The active textbook changed. Select the region again.');
+        if (state.highlights.some((item) => item.id === id))
+          throw new Error('This highlight was already saved.');
+        receipt?.(state, id);
+        state.highlights.push(highlight);
+        data.assets[highlight.assetId] = crop.bytes;
+      });
+      return structuredClone(highlight);
+    };
+    return { preview: crop.bytes.slice(), save };
   }
 
   async update(
@@ -81,6 +101,7 @@ export class HighlightRepository {
       const highlight = state.highlights.find((item) => item.id === id);
       if (!highlight) throw new Error('This highlight no longer exists.');
       state.highlights = state.highlights.filter((item) => item.id !== id);
+      unlinkReceipt(state, id);
       delete data.assets[highlight.assetId];
       for (const message of state.chat)
         if (message.highlightIds?.includes(id)) {

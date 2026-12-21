@@ -1,3 +1,4 @@
+import { createCanvas } from '@napi-rs/canvas';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PDFDocument } from 'pdf-lib';
 import {
@@ -120,6 +121,34 @@ describe('append-oriented durable chat', () => {
     expect(image).toHaveBeenCalledOnce();
   });
 
+  it('discards a cancelled late answer and lets the original user retry once', async () => {
+    const { env } = await setup();
+    let finish: (r: TutorResponse) => void;
+    const provider = {
+      respond: vi
+        .fn()
+        .mockImplementationOnce(
+          () =>
+            new Promise<TutorResponse>((resolve) => {
+              finish = resolve;
+            }),
+        )
+        .mockResolvedValue({ message: 'Retry succeeded' }),
+    };
+    const chat = new ChatService(env, provider);
+    const pending = chat.send('Stop this request.');
+    await vi.waitFor(() => expect(provider.respond).toHaveBeenCalledOnce());
+    chat.cancel();
+    finish!({ message: 'Late answer' });
+    await expect(pending).rejects.toThrow('cancelled');
+    expect(chat.repository.list()).toHaveLength(1);
+    await chat.retry(chat.repository.list()[0].id);
+    expect(chat.repository.list().map((m) => m.content)).toEqual([
+      'Stop this request.',
+      'Retry succeeded',
+    ]);
+  });
+
   it('does not reroute a pending question during a switch, and retries with the new provider explicitly', async () => {
     const { env } = await setup();
     const provider = {
@@ -199,6 +228,35 @@ describe('append-oriented durable chat', () => {
       'Three',
       'Answer: Three',
     ]);
+  });
+
+  it('keeps a queued highlight on its original PDF page after a reader detour', async () => {
+    const { env } = await setup();
+    let finish!: (response: TutorResponse) => void;
+    const service = new ChatService(env, {
+      respond: () =>
+        new Promise<TutorResponse>((resolve) => {
+          finish = resolve;
+        }),
+    });
+    const first = service.send('Take your time');
+    await vi.waitFor(() => expect(finish).toBeDefined());
+    const region = { x: 0.2, y: 0.2, width: 0.3, height: 0.1 };
+    const queued = service.send('Save selected highlight', { selectedRegion: region });
+    await env.update((s) => {
+      s.reader.pageNumber = 7;
+    });
+    vi.stubGlobal('document', { createElement: () => createCanvas(1, 1) });
+    try {
+      finish({ message: 'Ready' });
+      await Promise.all([first, queued]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    const state = env.getSnapshot().data!.state;
+    expect(state.reader.pageNumber).toEqual(7);
+    expect(state.chat.at(-2)?.pageNumber).toEqual(6);
+    expect(state.highlights).toMatchObject([{ pageNumber: 6, region }]);
   });
 
   it('never writes a delayed answer to a newly opened textbook', async () => {

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate';
 import type { Manifest } from '../src/domain';
 
-const fixture = path.resolve('autodidaction_dev_harness/harness/fixtures/basic-book/fixture.pdf');
+const fixture = path.resolve('phase2_harness/harness/fixtures/basic-book/fixture.pdf');
 async function persistedState(page: Page) {
   return page.evaluate(async () => {
     const moduleUrl = '/src/persistence/WorkingRepository.ts';

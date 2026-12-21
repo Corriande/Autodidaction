@@ -7,17 +7,12 @@ export const browserCanvas: CanvasFactory = () => document.createElement('canvas
 export const HIGHLIGHT_RENDER_SCALE = 2;
 
 /** Optional text is selected from intersecting glyph runs; the original raster remains canonical. */
-export async function extractRegionText(
-  reader: PdfReader,
-  pageNumber: number,
-  region: Region,
-): Promise<string> {
-  RegionSchema.parse(region);
+async function textRuns(reader: PdfReader, pageNumber: number) {
   const page = await reader.getPage(pageNumber),
     viewport = page.getViewport({ scale: 1 });
-  const target = normalizedToPage(region, viewport.width, viewport.height);
+  const runs = [];
+
   const content = await page.getTextContent();
-  const selected: string[] = [];
   for (const item of content.items) {
     if (!('str' in item) || !item.str.trim()) continue;
     const [a, b, , , x, y] = item.transform as number[];
@@ -38,13 +33,44 @@ export async function extractRegionText(
     const right = Math.max(...corners.map((point) => point[0]));
     const top = Math.min(...corners.map((point) => point[1]));
     const bottom = Math.max(...corners.map((point) => point[1]));
+
+    runs.push({ text: item.str, left, right, top, bottom });
+  }
+  return { runs, viewport };
+}
+
+export async function locateRun(reader: PdfReader, pageNumber: number, quote: string) {
+  const { runs, viewport: v } = await textRuns(reader, pageNumber);
+  const matches = runs.filter((r) => r.text.trim() === quote.trim());
+  if (matches.length !== 1) return;
+  const { left, right, top, bottom } = matches[0];
+  const x = Math.max(0, left - 2) / v.width,
+    y = Math.max(0, top - 2) / v.height;
+  return RegionSchema.parse({
+    x,
+    y,
+    width: Math.min(1, (right + 2) / v.width) - x,
+    height: Math.min(1, (bottom + 2) / v.height) - y,
+  });
+}
+
+export async function extractRegionText(
+  reader: PdfReader,
+  pageNumber: number,
+  region: Region,
+): Promise<string> {
+  RegionSchema.parse(region);
+  const { runs, viewport } = await textRuns(reader, pageNumber);
+  const target = normalizedToPage(region, viewport.width, viewport.height);
+  const selected: string[] = [];
+  for (const { left, right, top, bottom, text } of runs) {
     if (
       right > target.x &&
       left < target.x + target.width &&
       bottom > target.y &&
       top < target.y + target.height
     ) {
-      selected.push(item.str);
+      selected.push(text);
     }
   }
   return selected.join(' ').replace(/\s+/g, ' ').trim();
