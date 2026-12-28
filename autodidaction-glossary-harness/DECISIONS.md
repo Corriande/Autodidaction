@@ -171,3 +171,11 @@ Four-pair matching uses 30, 60 or 120 seconds from Begin, including background t
 ### GG-D23 · same revision
 
 Whole-book inference requires an explicit job, with small bounded sections, source and route checks and durable progress. Silent automatic resumption would risk repeated costs after restore. Selections use temporary, editable previews. Approved pairs are separate from the job. Retry uses durable operation identifiers and the subject revision check. Evidence and fixtures are listed in the validation report.
+
+### GG-D24 · 2026-12-28 · 635a694 + GG-M25/26
+
+Engineering decision. Repeated full-bank scans in the article comparison made a small preview slow as unrelated records grew. Build transient language and token indexes per immutable comparison. Resolve again in the live draft at approval. This avoids exporting or synchronizing secondary indexes. The paired measurement and unchanged request sizes are in [AI accounting](reports/ai-budget.md).
+
+### GG-D25 · same candidate
+
+Apply the existing archive size limits before committing edits. Store byte lengths next to the immutable asset digests so routine writes need not decode every PDF. This keeps accepted state portable and imposes a finite local library size per subject. A failed write aborts atomically. Erasing practice history includes dependent notes, cards and schedules. Erasing the library checks every subject revision and retains only identity fences for erased subjects. Standalone books, exports and independently authored content have separate ownership. See [resilience evidence](reports/resilience.md). A future hosted store needs comparable transaction and revocation semantics.

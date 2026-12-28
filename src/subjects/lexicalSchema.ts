@@ -35,17 +35,11 @@ export const OccurrenceSchema = z.strictObject({
 });
 
 export function locationKey(o: Subject['occurrences'][number]) {
-  const a = o.anchor;
+  return tokenLocation(o.language, o.anchor, o.proposals[0]?.start);
+}
+export function tokenLocation(language: string, a: Anchor, start: number) {
   // PDF navigation is page-based. Keep repeated tokens distinct within that page.
-  return JSON.stringify([
-    o.language,
-    a.source,
-    a.version,
-    a.page,
-    o.proposals[0]?.start,
-    a.region,
-    a.quote,
-  ]);
+  return JSON.stringify([language, a.source, a.version, a.page, start, a.region, a.quote]);
 }
 
 export function validateLexicon(

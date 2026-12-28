@@ -4,7 +4,7 @@ import { tutorRuntime } from '../tutor/runtime';
 import { downloadFile } from '../bundle/download';
 import { exportBank } from './store';
 import { type SubjectProps, current, readable } from './model';
-import { analyze, analysisRoute, subscribeAnalysis } from './analysis';
+import { analyze, analysisEndpoint, analysisRoute, subscribeAnalysis } from './analysis';
 import {
   approveBatch,
   batch,
@@ -80,6 +80,7 @@ export function Prepare(p: Props) {
   const [pending, preview] = useState<ReturnType<typeof batch>>();
   const [order, rank] = useState<string[]>([]);
   const running = useRef<AbortController | null>(null);
+  const endpoint = useSyncExternalStore(subscribeAnalysis, analysisEndpoint);
   const route = useSyncExternalStore(subscribeAnalysis, analysisRoute);
   const provider = useSyncExternalStore(
     tutorRuntime.subscribe,
@@ -98,7 +99,7 @@ export function Prepare(p: Props) {
     setResult(undefined);
     set({});
     skip([]);
-  }, [lang, text, route, provider]);
+  }, [lang, text, route, provider, endpoint]);
   useEffect(() => {
     reset();
     return () => {
@@ -458,13 +459,17 @@ export function Prepare(p: Props) {
                               <label>
                                 Grammar
                                 <input
-                                  value={c.edited.grammar.join(',')}
+                                  key={c.mode}
+                                  defaultValue={c.edited.grammar.join(',')}
                                   onChange={(e) =>
                                     update(id, {
                                       ...c,
                                       edited: {
                                         ...c.edited,
-                                        grammar: e.target.value.split(',').filter(Boolean),
+                                        grammar: e.target.value
+                                          .split(',')
+                                          .map((v) => v.trim())
+                                          .filter(Boolean),
                                         alternatives: [],
                                       },
                                     })

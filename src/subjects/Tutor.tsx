@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { practiceAdvice } from './evidence';
+import { canInspect, practiceAdvice } from './evidence';
 import { appClock } from '../learning/clock';
 import { MathText } from '../interactive/MathText';
 import { tutorRuntime } from '../tutor/runtime';
 import { agenda, conceptById } from './concepts';
-import { canonical, type SubjectProps } from './model';
+import { allowed, canonical, type SubjectProps } from './model';
 import {
   approveInterpretation,
   buildSubjectRequest,
@@ -18,6 +18,61 @@ type Props = SubjectProps & {
   prompt?: { text: string; serial: number; concept?: string };
 };
 type Reply = { question: string; text: string; projection?: Projection };
+
+export function localStudyAnswer(
+  { subject: s, anchor }: Pick<SubjectProps, 'subject' | 'anchor'>,
+  question: string,
+  selected?: string,
+  memory = true,
+) {
+  if (
+    /^(what page am i on|where is this (?:passage|page)|which page is this)[?.!]*$/i.test(question)
+  ) {
+    const source = s.sources.find((t) => t.id === anchor?.source);
+    if (!source || !anchor || !allowed(s, anchor)) return 'Open a page or select a sentence first.';
+    return (
+      source.title +
+      (anchor.page
+        ? ' · PDF page ' + anchor.page
+        : ' · text positions ' + anchor.start + '–' + anchor.end)
+    );
+  }
+  if (
+    !/^what (?:do i struggle with|did i struggle with|am i struggling with)(?: (?:most|last time))?[?.!]*$/i.test(
+      question,
+    )
+  )
+    return;
+  if (!memory) return 'Linked learning is off. I cannot check your practice history.';
+  const attempts = s.attempts.filter(
+    (a) =>
+      canInspect(s, a) &&
+      (!selected || (a.concept && canonical(s, a.concept) === selected)) &&
+      a.outcome !== 'skipped',
+  );
+  if (!attempts.length)
+    return 'I have no available practice attempts here. Reading or saving a word alone cannot establish a difficulty.';
+  const recent = attempts.slice(-3).map((a) => {
+    const r = a.cardResult;
+    const activity = r
+      ? { typed: 'Typed recall', standard: 'Self-assessment', matching: 'Recognition' }[r.mode]
+      : 'Practice';
+    return [
+      activity,
+      r?.rating ?? a.outcome,
+      a.assisted ? 'with help' : 'without help',
+      r && r.errors + ' errors',
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  });
+  return (
+    'Recent attempts (' +
+    attempts.length +
+    ' available). These results alone cannot establish a recurring difficulty.\n\n' +
+    recent.join('\n\n')
+  );
+}
 
 export function Tutor(props: Props) {
   const version = useSyncExternalStore(tutorRuntime.subscribe, () => tutorRuntime.selectionVersion);
@@ -123,7 +178,9 @@ function Discussion(
         /\bprepare (?:me |us )?(?:to (?:read|study)|for (?:this|the)|this (?:article|passage|text))|\bshow (?:me )?(?:only )?(?:the )?(?:unfamiliar |new |useful )?(?:conjugations|expressions|vocabulary)\b/i.test(
           q,
         );
-      if (reading && props.source && memory) {
+      const local = localStudyAnswer(props, q, selected, memory);
+      if (local) setReply({ question: q, text: local });
+      else if (reading && props.source && memory) {
         const filter = /conjugations/i.test(q)
           ? 'Conjugations'
           : /expressions/i.test(q)

@@ -1,8 +1,9 @@
 import { newId } from '../domain';
 import { appClock } from '../learning/clock';
+import { canInspect } from './evidence';
 import { sentences } from './article';
 import { agenda, approveNote, previewNote } from './concepts';
-import { compare, correctOccurrence, register, key, type Mode } from './lexicon';
+import { comparisonIndex, compare, correctOccurrence, register, key, type Mode } from './lexicon';
 import { AnalysisSchema, type Analysis } from './linguistic';
 import { allowed, canonical, readable, type Subject, type Source, type Anchor } from './model';
 
@@ -29,6 +30,22 @@ export function findings(
   now = appClock.now(),
 ) {
   const matches: Finding[] = [];
+  const indexLookup = comparisonIndex(s, language);
+  const produced = new Map<string, string>();
+  for (const a of s.attempts) {
+    const r = a.cardResult;
+    if (!r || r.mode !== 'typed' || a.outcome === 'skipped' || !canInspect(s, a)) continue;
+    const answer = r.card[r.side === 'front' ? 'back' : 'front'];
+    for (const id of r.card.forms)
+      produced.set(
+        id + '/' + key(answer.text),
+        a.assisted
+          ? 'Last typing attempt used help'
+          : r.errors
+            ? 'Last typing attempt included corrections'
+            : 'Typed with immediate feedback',
+      );
+  }
   const spans = sentences(text);
   const due = agenda(s, now)
     .filter((a) => a.due)
@@ -58,7 +75,7 @@ export function findings(
     const token = make(original.start, original.end),
       sentence = make(Math.min(original.start, span.start), Math.max(original.end, span.end));
     if (!allowed(s, token) || !allowed(s, sentence)) continue;
-    const match = compare(s, language, original, token);
+    const match = compare(s, language, original, token, indexLookup);
     const { item } = match;
     const links = [...match.grammar, ...(match.concept ? [match.concept] : [])].map((k) =>
       canonical(s, k),
@@ -83,7 +100,13 @@ export function findings(
         reasons.push('Unregistered form');
         rank += 6;
       }
-      if (match.formFamiliar) reasons.push('Form recognized · production unassessed');
+      const production = produced.get(match.formId + '/' + key(item.surface));
+      if (match.formFamiliar)
+        reasons.push(production ? 'Form recognized' : 'Form recognized · production unassessed');
+      if (production) {
+        reasons.push(production);
+        if (production.startsWith('Last')) rank += 3;
+      }
       if (item.sense && !match.sense) {
         reasons.push('New sense');
         rank += 7;

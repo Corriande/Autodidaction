@@ -3,7 +3,7 @@
 
 ### Current checkpoint
 
-Branch global_topics_glossary_flashcard_features · 2026-12-28 · inspected 8e57528 plus checkpoint diff. Active or next work — GG-M25 and GG-M26 · measure inference, migration and recovery. M03 transition explicitly authorized in the supplied prompt. No live credentials used. See the dated evidence below.
+Branch global_topics_glossary_flashcard_features · 2026-12-28 · inspected 635a694 plus checkpoint diff. Active or next work — GG-M26 · finish full regression gate, then reconcile the committed candidate in GG-M27. M03 transition explicitly authorized in the supplied prompt. No live credentials used. See the dated evidence below.
 
 ### Updating the record
 
@@ -77,7 +77,7 @@ The dependency column lists direct prerequisites within the phase. A dash means 
 | Milestone | Outcome | Depends on | Design questions | Status | Latest evidence |
 | --- | --- | --- | --- | --- | --- |
 | GG-M24 | Chat-first workflow integration | — | — | Complete | GG-M24-R01 below |
-| GG-M25 | Provider behavior and inference cost | M24 | — | Pending | — |
+| GG-M25 | Provider behavior and inference cost | M24 | — | Complete | GG-M25-R01 below |
 | GG-M26 | Resilience, migration and regression | M24 | — | Pending | — |
 | GG-M27 | Architecture explorer refresh | M25, M26 | — | Pending | — |
 | GG-M28 | Release assessment and Mobile handoff | M27 | — | Pending | — |
@@ -138,3 +138,7 @@ a441542 plus checkpoint diff. [Phase 2 checks and handoff](reports/validation-re
 ### 2026-12-28 · GG-M24-R01
 
 8e57528 plus checkpoint diff. [Acceptance index](reports/validation-results.md). Five journeys passed in Chrome with deterministic providers and isolated storage. Unverified external routes remain. Narrow layout and keyboard checked. M25/26 may proceed independently.
+
+### 2026-12-28 · GG-M25-R01
+
+635a694 plus checkpoint diff. [Inference ledger](reports/ai-budget.md), [resilience runs](reports/resilience.md). 305 tests, lint, types, fixture and build passed. Recovery tests passed after observing the IDB version transaction abort. Full development and production Chrome gate in progress. No live provider inferences.

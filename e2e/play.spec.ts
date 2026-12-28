@@ -33,20 +33,46 @@ async function open(p: Page, mode: string) {
   await click(p, 'Open practice');
   await expect(area(p)).toBeVisible();
 }
-function providerRequests(p: Page) {
+async function providerRequests(p: Page) {
   const requests: string[] = [];
+  const started = performance.now();
   p.on('request', (r) => {
     if (r.method() === 'POST' && r.url().includes('/api/provider/'))
       requests.push(new URL(r.url()).pathname);
   });
-  return requests;
+  await p.evaluate(async () => {
+    const path = '/src/tutor/runtime.ts';
+    const { tutorRuntime } = (await import(path)) as typeof import('../src/tutor/runtime');
+    const respond = tutorRuntime.mock.respond.bind(tutorRuntime.mock);
+    const calls: number[] = [];
+    Object.assign(window, { mockCalls: calls });
+    tutorRuntime.mock.respond = (request, signal) => {
+      calls.push(JSON.stringify(request).length);
+      return respond(request, signal);
+    };
+  });
+  return async (mode: string, count = 0) => {
+    const calls = await p.evaluate(
+      () => (window as Window & typeof globalThis & { mockCalls: number[] }).mockCalls,
+    );
+    expect(requests).toEqual([]);
+    expect(calls).toHaveLength(count);
+    console.log(
+      'AI-17',
+      mode,
+      'elapsed ms',
+      Math.round(performance.now() - started),
+      'offline request lengths',
+      calls,
+    );
+  };
 }
 
 test('review reveals one side at a time, flips without grading and saves the rating before skip', async ({
   page: p,
 }) => {
   await deck(p, pairs.slice(0, 2));
-  const requests = providerRequests(p);
+  const requests = await providerRequests(p);
   await open(p, 'standard');
   await click(p, 'Begin practice');
   await expect(area(p)).toContainText('hablábamos');
@@ -61,14 +87,24 @@ test('review reveals one side at a time, flips without grading and saves the rat
   await click(p, 'Skip');
   await expect(area(p)).toContainText('Skipped · Saved');
   await click(p, 'Stop practice');
-  expect(requests).toEqual([]);
+  await requests('standard');
+  await open(p, 'standard');
+  await click(p, 'Begin practice');
+  await click(p, 'Reveal answer');
+  await click(p, 'Ask for explanation');
+  await expect(p.getByLabel('Subject question')).toHaveValue(/Explain this reviewed flashcard/);
+  await requests('prefill');
+  await click(p, 'Ask subject tutor');
+  await expect(p.locator('.gg-chat article')).toContainText('Explain this reviewed flashcard');
+  await requests('explanation', 1);
+  await expect(area(p)).toContainText('we used to speak');
 });
 
 test('typing rejects mistakes, keeps hint evidence, resets between prompts and commits composition once', async ({
   page: p,
 }) => {
   await deck(p, pairs.slice(0, 2));
-  const requests = providerRequests(p);
+  const requests = await providerRequests(p);
   await open(p, 'typed');
   await click(p, 'Begin practice');
   await expect(area(p)).toContainText('we used to speak');
@@ -98,7 +134,7 @@ test('typing rejects mistakes, keeps hint evidence, resets between prompts and c
   await input(p).fill('食べる');
   await expect(area(p)).toContainText('Correct · Saved');
   await click(p, 'Stop practice');
-  expect(requests).toEqual([]);
+  await requests('typed');
 });
 
 test('matching supports keyboard choice, Zen replacement, timed expiry and a clean restart', async ({
@@ -106,7 +142,7 @@ test('matching supports keyboard choice, Zen replacement, timed expiry and a cle
 }) => {
   await p.clock.install();
   await deck(p);
-  const requests = providerRequests(p);
+  const requests = await providerRequests(p);
   await open(p, 'matching');
   await area(p).getByLabel('Left column').selectOption('back');
   await click(p, 'Begin practice');
@@ -127,22 +163,31 @@ test('matching supports keyboard choice, Zen replacement, timed expiry and a cle
   }
   await expect(area(p)).toContainText('Board 2');
   await expect(board.getByRole('button')).toHaveCount(8);
+  for (const [front, back] of pairs) {
+    await tile(back).click();
+    await tile(front).click();
+  }
+  await expect(area(p)).toContainText('Board 3');
+  await requests('two Zen boards');
   await click(p, 'Stop practice');
   await open(p, 'matching');
   await click(p, 'Timed');
   await area(p).getByLabel('Time limit').selectOption('30');
   await click(p, 'Begin practice');
   await tile(pairs[0][0]).click();
+  await tile(pairs[0][1]).click();
+  await expect(area(p)).toContainText('1 matched');
+  await tile(pairs[1][0]).click();
   await p.clock.fastForward(31000);
   await expect(area(p)).toContainText('Time is up');
-  await expect(area(p)).toContainText('0 matched');
+  await expect(area(p)).toContainText('1 matched');
   await click(p, 'Stop practice');
   await open(p, 'matching');
   await click(p, 'Begin practice');
   await p.clock.fastForward(60000);
   await expect(area(p)).toContainText('Board 1');
   await click(p, 'Stop practice');
-  expect(requests).toEqual([]);
+  await requests('Zen, timed, restart');
 });
 
 test('matching never pads ambiguous pairs', async ({ page: p }) => {

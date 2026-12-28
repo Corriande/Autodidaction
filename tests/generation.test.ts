@@ -234,7 +234,7 @@ it('M19 protects exercise and answer pages and refuses invented support or solut
   await expect(createPreview(p, { kind: 'passage' }, signal())).rejects.toThrow(/protected/);
   expect(p.subject.cards).toEqual([]);
 });
-it('AI-17 persists PDF progress, scopes overlapping support and resumes failed or unprocessed ranges without duplicating approvals', async () => {
+it('AI-18 persists PDF progress, scopes overlapping support and resumes failed or unprocessed ranges without duplicating approvals', async () => {
   const p = await math();
   p.subject = await saveSubject(p.subject, 0, { [p.source.id]: await exportBundle(p.book) });
   const sent = configured().mockImplementation(async (request: TutorRequest) => {
@@ -295,7 +295,7 @@ it('AI-17 persists PDF progress, scopes overlapping support and resumes failed o
   corrupt.jobs[0].sections[0].accepted = [newId()];
   expect(SubjectSchema.safeParse(corrupt).success).toBe(false);
 });
-it('AI-17 ignores late model output after cancellation, rejects changed versions and requires the original route to resume', async () => {
+it('AI-18 ignores late model output after cancellation, rejects changed versions and requires the original route to resume', async () => {
   const p = await math();
   const control = new AbortController();
   let finish!: (output: TutorResponse) => void;

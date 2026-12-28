@@ -1,5 +1,6 @@
 import { newId } from '../domain';
 import { attach, conceptById, nameConcept, samePassage } from './concepts';
+import { locationKey, tokenLocation } from './lexicalSchema';
 import type { Entry } from './lexicalSchema';
 import { AnalysisSchema, type Analysis } from './linguistic';
 import { allowed, canonical, type Anchor, type Subject } from './model';
@@ -26,6 +27,33 @@ function feature(lang: string, value: string) {
     return 'imperfect indicative';
   return label;
 }
+// Build once for an immutable preview. Registration still resolves against
+// the live draft so two approvals in one batch see each other's additions.
+export function comparisonIndex(s: Subject, lang: string) {
+  const language = languageKey(lang);
+  const concepts = new Map(s.concepts.map((c) => [c.id, c]));
+  const names = new Map<string, Entry[]>();
+  for (const e of s.lexicon) {
+    if (e.language !== language) continue;
+    const c = concepts.get(e.concept);
+    const normalized = new Set(
+      [e.lemma, ...(c ? [c.label, ...c.aliases] : [])].map((n) =>
+        e.kind === 'grammar' ? feature(language, n) : key(n),
+      ),
+    );
+    for (const n of normalized) {
+      const k = e.kind + '/' + n,
+        list = names.get(k) ?? [];
+      list.push(e);
+      names.set(k, list);
+    }
+  }
+  const tokens = new Map(
+    s.occurrences.filter((o) => o.language === language).map((o) => [locationKey(o), o]),
+  );
+  return { names, tokens };
+}
+type Index = ReturnType<typeof comparisonIndex>;
 type Match = { entry?: Entry; ambiguous: boolean };
 function resolve(
   s: Subject,
@@ -33,16 +61,18 @@ function resolve(
   kind: Entry['kind'],
   label: string,
   pos?: string,
+  index?: Index,
 ): Match {
   const normalize = kind === 'grammar' ? (v: string) => feature(language, v) : key;
   const query = normalize(label);
-  const scoped = s.lexicon.filter(
+  const scoped = (index ? (index.names.get(kind + '/' + query) ?? []) : s.lexicon).filter(
     (e) =>
       e.language === language && e.kind === kind && (!pos || !e.pos || key(e.pos) === key(pos)),
   );
   const direct = scoped.filter((e) => normalize(e.lemma) === query);
   let matches = direct;
-  if (!matches.length) {
+  if (!matches.length && index) matches = scoped;
+  if (!matches.length && !index) {
     const aliases = new Set(
       s.concepts
         .filter((c) => [c.label, ...c.aliases].some((name) => normalize(name) === query))
@@ -168,11 +198,19 @@ function formKey(t: Analysis, lang: string) {
   ]);
 }
 
-export function compare(s: Subject, lang: string, original: Analysis, anchor?: Anchor) {
+export function compare(
+  s: Subject,
+  lang: string,
+  original: Analysis,
+  anchor?: Anchor,
+  index?: Index,
+) {
   const language = languageKey(lang);
   const local =
     anchor && allowed(s, anchor) && original.surface === anchor.quote
-      ? occurrence(s, language, anchor, original.start)
+      ? index
+        ? index.tokens.get(tokenLocation(language, anchor, original.start))
+        : occurrence(s, language, anchor, original.start)
       : undefined;
   const item = local?.corrections.at(-1) ?? original;
   const { entry, ambiguous } = resolve(
@@ -181,12 +219,13 @@ export function compare(s: Subject, lang: string, original: Analysis, anchor?: A
     item.expression ? 'expression' : 'lemma',
     item.lemma,
     item.pos,
+    index,
   );
   const forms = entry?.forms ?? [];
   const linked = forms.filter((f) => sameSpelling(f.item, item));
   const matched = linked.find((f) => formKey(f.item, language) === formKey(item, language));
   const grammar = item.grammar.flatMap((label) => {
-    const m = resolve(s, language, 'grammar', label);
+    const m = resolve(s, language, 'grammar', label, undefined, index);
     return m.entry ? [m.entry.concept] : [];
   });
   return {

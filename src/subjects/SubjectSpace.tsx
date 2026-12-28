@@ -15,6 +15,7 @@ import {
   listSubjects,
   saveSubject,
   eraseSubject,
+  eraseLibrary,
   exportSubject,
   importSubject,
   readBook,
@@ -33,6 +34,7 @@ import { Evidence } from './EvidencePanel';
 import { Play } from './Play';
 import { recordResult } from './evidence';
 import { visibleCard } from './cards';
+import { eraseHistory } from './erasure';
 import { Knowledge } from './Knowledge';
 import { hideSolutions } from './subjectRequest';
 import { Tutor } from './Tutor';
@@ -582,6 +584,63 @@ export function SubjectSpace({
           Erase subject
         </button>
       </div>
+      <details>
+        <summary>Clear local data</summary>
+        <div className="gg-stack">
+          <small>Separate textbooks and previously exported files are unaffected.</small>
+          <button
+            disabled={!subject.attempts.length && !subject.mixed}
+            onClick={() => {
+              const copy = structuredClone(subject);
+              eraseHistory(copy);
+              if (
+                confirm(
+                  'Erase all ' +
+                    subject.attempts.length +
+                    ' practice attempts and any unfinished mixed session in ' +
+                    subject.name +
+                    '? Also removes ' +
+                    (subject.notes.length - copy.notes.length) +
+                    ' dependent notes, ' +
+                    (subject.cards.length - copy.cards.length) +
+                    ' dependent cards and ' +
+                    (subject.reviews.length - copy.reviews.length) +
+                    ' linked reviews. Independent entries, goals, sources and archived textbook histories remain.',
+                )
+              )
+                run(async () => {
+                  await save(eraseHistory);
+                  clearAnalysisCache();
+                  start(undefined);
+                  goto({ id: subject.id });
+                  notify('Practice history erased.');
+                });
+            }}
+          >
+            Erase practice history
+          </button>
+          <button
+            onClick={() => {
+              if (
+                confirm(
+                  'Permanently erase all ' +
+                    library.length +
+                    ' local subjects, including all captured books, articles, notes, cards and practice? Separate textbooks and exported copies remain.',
+                )
+              )
+                run(async () => {
+                  await eraseLibrary(library);
+                  clearAnalysisCache();
+                  setLibrary([]);
+                  goto({ id: '' });
+                  notify('All local subjects erased.');
+                });
+            }}
+          >
+            Erase all subjects
+          </button>
+        </div>
+      </details>
     </div>
   );
   const read = (

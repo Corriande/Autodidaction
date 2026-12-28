@@ -7,7 +7,11 @@ import { sha256 } from '../reader/hash';
 import { SubjectSchema, type Subject, type Source } from './model';
 
 type Assets = Record<string, Uint8Array>;
-type Snapshot = { subject: Subject; digests: Record<string, string> };
+type Snapshot = {
+  sizes?: Record<string, number>;
+  subject: Subject;
+  digests: Record<string, string>;
+};
 interface SubjectsDB extends DBSchema {
   subjects: { key: string; value: Snapshot };
   books: { key: [string, string]; value: Uint8Array };
@@ -17,7 +21,10 @@ interface SubjectsDB extends DBSchema {
 }
 const open = () =>
   openDB<SubjectsDB>('autodidaction-subjects', 1, {
-    upgrade(db) {
+    upgrade(db, _old, _new, tx) {
+      // openDB reports failed upgrades. Also observe the transaction promise
+      // so an abort does not create a second, unhandled rejection.
+      void tx.done.catch(() => {});
       db.createObjectStore('subjects');
       db.createObjectStore('books');
       db.createObjectStore('fences');
@@ -133,6 +140,7 @@ async function publish(
         await fences.put(expected, key);
         await records.delete(key);
       } else {
+        const sizes: Record<string, number> = {};
         const previous = new Map(old?.subject.sources.map((s) => [s.id, s]));
         for (const s of subject.sources) {
           const before = previous.get(s.id);
@@ -151,8 +159,12 @@ async function publish(
             if (digests[s.id] && digests[s.id] !== prior)
               throw Error('This book has a different study history. Add it as a separate capture.');
             digests[s.id] = prior;
+            const bytes = old?.sizes?.[s.id] ?? (await files.get([key, s.id]))?.length;
+            if (!bytes) throw Error('Missing captured PDF.');
+            sizes[s.id] = bytes;
           } else {
             if (!books[s.id]) throw Error('Missing captured PDF.');
+            sizes[s.id] = books[s.id].length;
             await files.put(books[s.id], [key, s.id]);
           }
         }
@@ -160,7 +172,23 @@ async function publish(
         subject.rev = Math.max(expected + 1, subject.rev, fence + 1);
         if (!Number.isSafeInteger(subject.rev + 1))
           throw Error('Invalid subject revision. Import as a new copy to recover.');
-        await records.put({ subject, digests }, key);
+        // Stored ZIP files use ASCII names and no compression. Reserve both
+        // headers and the central directory so a successful write is portable.
+        const meta = manifestBytes(subject, digests).length;
+        const total = Object.values(sizes).reduce((n, v) => n + v, meta);
+        const bytes =
+          total +
+          22 +
+          76 +
+          2 * 'subject.json'.length +
+          Object.keys(sizes).reduce((n, id) => n + 76 + 2 * filename(id).length, 0);
+        if (
+          meta > BUNDLE_LIMITS.jsonBytes ||
+          bytes > BUNDLE_LIMITS.archiveBytes ||
+          keep.size + 1 > BUNDLE_LIMITS.entries
+        )
+          throw tooLarge();
+        await records.put({ subject, digests, sizes }, key);
       }
       for (const id of Object.keys(old?.digests ?? {}))
         if (!keep.has(id)) await files.delete([key, id]);
@@ -260,10 +288,11 @@ export async function exportBank(s: Subject, examples: string[] = []) {
   const copy = await bankCopy(subject, examples);
   return pack(copy, {}, {});
 }
+function manifestBytes(subject: Subject, digests: Snapshot['digests']) {
+  return strToU8(JSON.stringify({ format: 'autodidaction-subject', version: 1, subject, digests }));
+}
 function pack(subject: Subject, assets: Assets, digests: Snapshot['digests']) {
-  const metadata = strToU8(
-    JSON.stringify({ format: 'autodidaction-subject', version: 1, subject, digests }),
-  );
+  const metadata = manifestBytes(subject, digests);
   let total = metadata.length;
   const archive: Assets = { 'subject.json': metadata };
   for (const [id, bytes] of Object.entries(assets)) {
@@ -340,4 +369,41 @@ export async function forkSubject(bytes: Uint8Array): Promise<Subject> {
     0,
     assets,
   );
+}
+
+export async function eraseLibrary(all: Subject[]) {
+  const db = await open();
+  try {
+    const tx = db.transaction(['subjects', 'books', 'fences'], 'readwrite');
+    try {
+      const records = tx.objectStore('subjects');
+      const current = await records.getAll();
+      const selected = new Map(all.map((s) => [s.id, s.rev]));
+      if (
+        selected.size !== current.length ||
+        current.some(({ subject: s }) => selected.get(s.id) !== s.rev)
+      )
+        throw stale();
+      for (const { subject: s } of current) await tx.objectStore('fences').put(s.rev, s.id);
+      await tx.objectStore('books').clear();
+      await records.clear();
+      await tx.done;
+    } catch (e) {
+      try {
+        tx.abort();
+      } catch {
+        /* Already aborted. */
+      }
+      await tx.done.catch(() => undefined);
+      throw e;
+    }
+    for (const s of all)
+      try {
+        channel()?.postMessage(s.id);
+      } catch {
+        changes = undefined;
+      }
+  } finally {
+    db.close();
+  }
 }
