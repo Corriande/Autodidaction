@@ -1,0 +1,89 @@
+.study-grid {
+  margin-block: 1rem;
+}
+.study-scale {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-block: 0.8rem;
+}
+.study-scale input {
+  min-width: 0;
+  flex: 1;
+  accent-color: #b399ff;
+}
+.study-scale strong {
+  font-variant-numeric: tabular-nums;
+  min-width: 3ch;
+}
+.study-figure {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  margin: auto;
+  max-height: 190px;
+  overflow: hidden;
+}
+.study-event {
+  display: block;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.6;
+}
+.study-bands {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  margin-block: 1rem;
+}
+.study-bands span {
+  border-radius: 5px;
+  background: #8091ac1c;
+  padding: 10px 0;
+  text-align: center;
+  font-size: 11px;
+}
+.study-bands strong {
+  display: block;
+  font-size: 14px;
+  margin-top: 0.35rem;
+}
+.study-bands .active {
+  color: #ffbc7a;
+  background: #ffb4671e;
+  outline: 1px solid currentColor;
+}
+.study-table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+}
+.study-table :is(td, th) {
+  border-bottom: 1px solid #8a93b433;
+  padding: 0.6rem 0.35rem;
+  overflow-wrap: anywhere;
+}
+.study-table tbody th {
+  font-weight: 400;
+}
+.study-table td {
+  font-variant-numeric: tabular-nums;
+  color: #8bd6cb;
+}
+@media (max-width: 560px) {
+  .study-table {
+    font-size: 11px;
+    table-layout: fixed;
+  }
+  .study-table th:first-child {
+    width: 48%;
+  }
+}
+
+.study-controls {
+  padding: 0;
+  border: none;
+  margin: 0;
+  min-width: 0;
+}

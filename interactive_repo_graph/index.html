@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0e1117" />
+    <title>Architecture Explorer · AutoDidaction</title>
+    <link rel="icon" href="./brand.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="shell">
+      <aside id="rail" aria-label="Explorer navigation"></aside>
+      <div id="surface">
+        <header id="bar"></header>
+        <div id="split">
+          <main id="main" tabindex="-1"><p class="notice">Loading repository snapshot…</p></main>
+          <aside id="inspector" aria-label="Node inspector" hidden></aside>
+        </div>
+      </div>
+    </div>
+    <button id="shade" aria-label="Close navigation" hidden></button>
+    <dialog id="finder" aria-label="Search architecture"></dialog>
+    <dialog id="options" aria-label="Graph filters"></dialog>
+    <div id="message" role="status"></div>
+    <script type="module" src="./app.js"></script>
+    <noscript>This explorer needs JavaScript. No sign-in is required.</noscript>
+  </body>
+</html>

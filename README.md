@@ -2,6 +2,10 @@
 
 Study an original PDF alongside a conversation. Learning state lives on your device and can travel in a `.autodidaction` file.
 
+## Architecture explorer
+
+See the [interactive architecture guide](interactive_repo_graph/README.md) for the Desktop map, execution traces, source references and release checks. Run `node interactive_repo_graph/scripts/serve.mjs` and open [the local explorer](http://127.0.0.1:5174/). The raw repository index points GitHub Pages to the guide. Vite continues to serve Desktop at its root.
+
 ## Local development
 
 Use Node.js 22 LTS or 24 LTS and npm. Application code lives at this repository root; `phase2_harness/` is the authoritative specification and verification record.
