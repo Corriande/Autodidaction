@@ -1,6 +1,7 @@
 import { newId, nowISO } from '../domain';
 import { scheduleReview } from '../learning/scheduler';
 import {
+  permittedAttempt,
   allowed,
   canonical,
   current,
@@ -144,7 +145,7 @@ export function moveGoal(s: Subject, id: string, direction: number) {
 function evidenceAvailable(s: Subject, r: Review) {
   if (!r.attempt) return true;
   const a = s.attempts.find((t) => t.id === r.attempt);
-  return !!a && allowed(s, a.anchor);
+  return !!a && permittedAttempt(s, a);
 }
 export function agenda(s: Subject, now: string) {
   return s.reviews

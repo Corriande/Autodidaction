@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { practiceAdvice } from './evidence';
 import { appClock } from '../learning/clock';
 import { MathText } from '../interactive/MathText';
 import { tutorRuntime } from '../tutor/runtime';
@@ -11,7 +12,10 @@ import {
   type Projection,
 } from './subjectRequest';
 
-type Props = SubjectProps & { prompt?: { text: string; serial: number; concept?: string } };
+type Props = SubjectProps & {
+  draftCards: (reply: string, notes: string[]) => void;
+  prompt?: { text: string; serial: number; concept?: string };
+};
 type Reply = { question: string; text: string; projection?: Projection };
 
 export function Tutor(props: Props) {
@@ -141,10 +145,11 @@ function Discussion(
               r.reason,
             ].join(' · '),
           );
+        rows.push(...practiceAdvice(subject, selected || undefined));
         setReply({
           question: q,
           text: rows.length
-            ? 'From your review plan, earliest first.\n\n' + rows.join('\n\n')
+            ? 'Your review plan and proposed next steps.\n\n' + rows.join('\n\n')
             : 'No available review targets here. Add a target in Review.',
         });
       } else {
@@ -173,6 +178,9 @@ function Discussion(
         <article>
           <small>You · {reply.question}</small>
           <MathText text={reply.text} />
+          <button onClick={() => props.draftCards(reply.text, p?.basis.map((n) => n.id) ?? [])}>
+            Draft cards
+          </button>
           {p && (
             <>
               <Basis projection={p} jump={jump} />

@@ -3,7 +3,7 @@
 
 ### Current checkpoint
 
-Branch global_topics_glossary_flashcard_features · 2026-12-28 · inspected a441542 plus checkpoint diff. Active or next work — GG-M18 · card library and shared attempt contract. M03 transition explicitly authorized in the supplied prompt. No live credentials used. See the dated evidence below.
+Branch global_topics_glossary_flashcard_features · 2026-12-28 · inspected 6cca661 plus checkpoint diff. Active or next work — GG-M24 · integrate chat actions, returns and accessibility against all five journeys. M03 transition explicitly authorized in the supplied prompt. No live credentials used. See the dated evidence below.
 
 ### Updating the record
 
@@ -66,11 +66,11 @@ The dependency column lists direct prerequisites within the phase. A dash means 
 
 | Milestone | Outcome | Depends on | Design questions | Status | Latest evidence |
 | --- | --- | --- | --- | --- | --- |
-| GG-M18 | Card records and activity contracts | — | — | Pending | — |
-| GG-M19 | Card generation and management | M18 | — | Pending | — |
-| GG-M20 | Standard cards and matching | M18 | — | Pending | — |
-| GG-M21 | Typed recall | M18 | — | Pending | — |
-| GG-M23 | Practice evidence and scheduling | M19, M20, M21 | — | Pending | — |
+| GG-M18 | Card records and activity contracts | — | — | Complete | GG-M18-R01 below |
+| GG-M19 | Card generation and management | M18 | — | Complete | GG-M19-R01 below |
+| GG-M20 | Standard cards and matching | M18 | — | Complete | GG-M20-R01 below |
+| GG-M21 | Typed recall | M18 | — | Complete | GG-M21-R01 below |
+| GG-M23 | Practice evidence and scheduling | M19, M20, M21 | — | Complete | GG-M23-R01 below |
 
 ### Phase 4 — Integration and release assessment
 
@@ -91,7 +91,7 @@ A phase demonstration can use the milestone evidence directly. Link to the exact
 | 0 | Review the audit and migration proposal. Trace permitted reuse, exclusion and correction. Account for all eight open design questions. | Complete | See dated checks below |
 | 1 | Compare Book B with and without access to the proof observation from Book A. Restore both sources and review links in a clean profile. | Complete | See dated checks below |
 | 2 | Compare Article B with an empty bank and after approved study of Article A. Check ambiguity, declined entries, corrections and independent vocabulary transfer. | Complete | See dated checks below |
-| 3 | Compare matching with hinted reverse typing. Verify distinct evidence, retry safety, preserved proof difficulty and local game operation. | Pending | — |
+| 3 | Compare matching with hinted reverse typing. Verify distinct evidence, retry safety, preserved proof difficulty and local game operation. | Complete | See dated checks below |
 | 4 | Reproduce all five GOALS.md acceptance scenarios on the candidate revision. Link the release recommendation, limitations, explorer revision and Mobile transfer report. | Pending | — |
 
 ### M03 review checkpoint
@@ -130,3 +130,7 @@ f0a7c48 plus checkpoint diff. [Phase 1 controls and commands](reports/validation
 ### 2026-12-28 · GG-M11-R01, GG-M12-R01, GG-M13-R01, GG-M14-R01, GG-M15-R01, GG-M16-R01, GG-M17-R01
 
 a441542 plus checkpoint diff. [Phase 2 checks and handoff](reports/validation-results.md). 264 Vitest and 4 integrated Chrome cases passed plus lint and production build. See GG-D20/21, reports/analysis-contract.md, preparation.ts checkSelection. External model accuracy unverified.
+
+### 2026-12-28 · GG-M18-R01, GG-M19-R01, GG-M20-R01, GG-M21-R01, GG-M23-R01
+
+6cca661 plus checkpoint diff. [Phase 3 results](reports/validation-results.md). 286 tests, lint, build and all 14 integrated Chrome tests passed. Final B4 test and pagination rerun with 9 generation and card tests, scoped lint and typecheck. Snapshot and skill contracts in model, cardRules, mixedSchema. See GG-D22/23. Live model quality and OS input method unverified.

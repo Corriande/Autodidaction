@@ -27,6 +27,12 @@ import {
   type Anchor,
   type SubjectProps,
 } from './model';
+import { Cards, type PlaySetup } from './CardLibrary';
+import { Generate } from './Generate';
+import { Evidence } from './EvidencePanel';
+import { Play } from './Play';
+import { recordResult } from './evidence';
+import { visibleCard } from './cards';
 import { Knowledge } from './Knowledge';
 import { hideSolutions } from './subjectRequest';
 import { Tutor } from './Tutor';
@@ -44,6 +50,9 @@ const tabs = [
   'Notes',
   'Goals',
   'Review',
+  'Cards',
+  'Generate',
+  'Evidence',
   'Models',
 ] as const;
 type Tab = (typeof tabs)[number];
@@ -94,6 +103,9 @@ export function SubjectSpace({
   const [notice, notify] = useState(''),
     [error, warn] = useState(''),
     [busy, setBusy] = useState(false);
+  const [play, start] = useState<PlaySetup & { id: string }>(),
+    [reading, returnToSource] = useState(false);
+  const [conversation, draft] = useState<{ scope: string; text: string; notes: string[] }>();
   const [tab, setTab] = useState<Tab>('Sources'),
     [pane, setPane] = useState('Library');
   const [annotations, annotate] = useState<Record<number, string>>({});
@@ -113,6 +125,22 @@ export function SubjectSpace({
   const scope = useRef('');
   scope.current = viewKey + ':' + subject?.rev;
   const token = scope.current;
+  const active =
+    subject &&
+    play?.id === subject.id &&
+    play.cards.every((c) =>
+      subject.cards.some(
+        (x) => x.id === c.id && x.revision === c.revision && visibleCard(subject, x),
+      ),
+    )
+      ? play
+      : undefined;
+  useEffect(() => {
+    if (play && !active) {
+      start(undefined);
+      notify('The set of available cards changed. Open practice again.');
+    }
+  }, [active, play]);
   const locked = useRef(false);
   useEffect(() => {
     let mounted = true;
@@ -215,6 +243,9 @@ export function SubjectSpace({
     };
   }, [reader, page, viewKey]);
   const goto = (next: Location, a?: Anchor) => {
+    if (next.id !== loc.id) start(undefined);
+    if (next.source) returnToSource(true);
+    draft(undefined);
     setLoc({ ...next, version: a?.version, start: a?.start, end: a?.end });
     select(a);
     setPrompt(undefined);
@@ -332,7 +363,7 @@ export function SubjectSpace({
     setPane('Tutor');
   };
   const common = subject
-    ? { subject, source, book, commit, jump, anchor, passage, notify, ask }
+    ? { subject, reader, source, book, commit, jump, anchor, passage, notify, ask }
     : undefined;
   const menu = (
     <div className="gg-stack">
@@ -403,7 +434,14 @@ export function SubjectSpace({
         <>
           <nav aria-label="Study tools" className="gg-row">
             {tabs.map((t) => (
-              <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>
+              <button
+                key={t}
+                aria-pressed={tab === t}
+                onClick={() => {
+                  setTab(t);
+                  draft(undefined);
+                }}
+              >
                 {t}
               </button>
             ))}
@@ -639,6 +677,16 @@ export function SubjectSpace({
         <button onClick={close} disabled={busy}>
           <ArrowLeft size={16} /> Textbooks
         </button>
+        {active && reading && (
+          <button
+            onClick={() => {
+              returnToSource(false);
+              setPane('Reader');
+            }}
+          >
+            Return to practice
+          </button>
+        )}
         <b>{subject?.name || 'Subjects'}</b>
         <small>
           {busy
@@ -708,19 +756,93 @@ export function SubjectSpace({
                   <BankTransfer {...common} />
                   <Bank {...common} />
                 </>
+              ) : tab === 'Cards' ? (
+                active ? (
+                  <div className="gg-stack">
+                    <h3>Practice in progress</h3>
+                    <p>
+                      Use the practice controls to continue or stop. Submitted results are available
+                      under Evidence.
+                    </p>
+                    <button
+                      onClick={() => {
+                        returnToSource(false);
+                        setPane('Reader');
+                      }}
+                    >
+                      View practice
+                    </button>
+                  </div>
+                ) : (
+                  <Cards
+                    {...common}
+                    play={(setup) => {
+                      start({ ...setup, id: common.subject.id });
+                      returnToSource(false);
+                      setPane('Reader');
+                    }}
+                    generate={() => {
+                      draft(undefined);
+                      setTab('Generate');
+                    }}
+                  />
+                )
+              ) : tab === 'Generate' ? (
+                <Generate
+                  {...common}
+                  conversation={conversation?.scope === token ? conversation.text : undefined}
+                  conversationNotes={conversation?.scope === token ? conversation.notes : undefined}
+                />
+              ) : tab === 'Evidence' ? (
+                <Evidence {...common} />
               ) : (
                 <Knowledge {...common} tab={tab} />
               ))}
           </section>
         </aside>
-        {read}
+        {(!active || reading) &&
+          (tab === 'Evidence' && subject?.mixed ? (
+            <div className="gg-intro">
+              <h1>Mixed practice</h1>
+              <p>The original page is hidden while you work on the question.</p>
+            </div>
+          ) : (
+            read
+          ))}
+        {active && common && (
+          <section className="gg-stage" hidden={reading}>
+            <Play
+              key={active.id + active.mode + active.side + active.cards.map((c) => c.id).join()}
+              cards={active.cards}
+              mode={active.mode}
+              side={active.side}
+              jump={jump}
+              ask={ask}
+              stop={() => {
+                start(undefined);
+                setTab('Cards');
+                setPane('Library');
+              }}
+              submit={(r) => commit((d) => recordResult(d, r))}
+            />
+          </section>
+        )}
         <aside className="gg-chat">
           <div className="gg-head">
             <b>Subject tutor</b>
             <small>{session?.id ?? 'Offline mock'}</small>
           </div>
           {common ? (
-            <Tutor key={viewKey} {...common} prompt={prompt} />
+            <Tutor
+              key={viewKey}
+              {...common}
+              prompt={prompt}
+              draftCards={(text, notes) => {
+                draft({ scope: token, text, notes });
+                setTab('Generate');
+                setPane('Library');
+              }}
+            />
           ) : (
             <p>Choose a subject to start a conversation. No textbook is required.</p>
           )}

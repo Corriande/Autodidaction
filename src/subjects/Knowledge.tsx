@@ -3,6 +3,7 @@ import { newId } from '../domain';
 import { appClock } from '../learning/clock';
 import { scheduleReview } from '../learning/scheduler';
 import {
+  permittedAttempt,
   allowed,
   canonical,
   current,
@@ -126,7 +127,7 @@ function MergePreview({ p, from, to }: { p: Props; from: string; to: string }) {
     (n) => (related(n.concept) || n.links?.some(related)) && readable(s, n),
   );
   const schedules = s.reviews.filter((r) => related(r.concept));
-  const attempts = s.attempts.filter((a) => related(a.concept) && allowed(s, a.anchor));
+  const attempts = s.attempts.filter((a) => related(a.concept) && permittedAttempt(s, a));
   const collisions = schedules.some((r, i) =>
     schedules.slice(0, i).some((t) => t.skill === r.skill),
   );
@@ -135,7 +136,8 @@ function MergePreview({ p, from, to }: { p: Props; from: string; to: string }) {
       <h4>Check both concepts</h4>
       <span>
         Sources {new Set(anchors.map((a) => a.source)).size} · Passages {anchors.length} · Available
-        notes {notes.length} · Available attempts {attempts.length} · Reviews {schedules.length}
+        notes {notes.length} · Cards {s.cards.filter((c) => c.concepts.some(related)).length} ·
+        Available attempts {attempts.length} · Reviews {schedules.length}
       </span>
       <span className="fine">
         Joint lookup uses both identities. Original links, permissions and schedules stay separate.
@@ -796,7 +798,7 @@ function Reviews(p: Props) {
       {reviews.map(({ r, due }) => {
         const c = conceptById(s, r.concept);
         const attempts = s.attempts.filter(
-          (t) => t.concept === c.id && t.skill === r.skill && allowed(s, t.anchor),
+          (t) => t.concept === c.id && t.skill === r.skill && permittedAttempt(s, t),
         );
         const evidence = s.attempts.find((t) => t.id === r.attempt);
         return (

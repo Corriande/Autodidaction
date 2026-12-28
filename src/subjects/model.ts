@@ -1,3 +1,5 @@
+import { jobSchema, validateJobs } from './generationSchema';
+import { mixedSchema, validateMixed, problemResultSchema } from './mixedSchema';
 import { z } from 'zod';
 import { newId, RegionSchema, type BundleData } from '../domain';
 import { scheduleReview } from '../learning/scheduler';
@@ -69,7 +71,44 @@ const note = z.strictObject({
   origin: z.string().max(4000).optional(),
 });
 const goal = z.strictObject({ id, title, concepts: z.array(id), archived: z.boolean() });
+const distinct = (values: string[]) => new Set(values).size === values.length;
+const side = z.strictObject({
+  text: z.string().trim().min(1).max(8000),
+  alternatives: z.array(title).max(24).refine(distinct),
+  image: z
+    .string()
+    .max(700000)
+    .regex(/^data:image\/(png;base64,iVBORw0KGgo|webp;base64,UklGR)[A-Za-z0-9+/]+=*$/)
+    .optional(),
+  open: z.boolean().optional(),
+});
+export const CardSchema = z.strictObject({
+  id,
+  revision: z.number().int().positive(),
+  front: side,
+  back: side,
+  decks: z.array(title).max(40).refine(distinct),
+  concepts: z.array(id).max(64).refine(distinct),
+  forms: z.array(id).max(64).refine(distinct),
+  notes: z.array(id).max(64).refine(distinct).optional(),
+  anchor: AnchorSchema.optional(),
+  origin: memo.optional(),
+});
+export type Card = z.infer<typeof CardSchema>;
+export type Side = z.infer<typeof side>;
 const attempt = z.strictObject({
+  problemResult: problemResultSchema.optional(),
+  cardResult: z
+    .strictObject({
+      session: id,
+      card: CardSchema,
+      mode: z.enum(['standard', 'matching', 'typed']),
+      side: z.enum(['front', 'back']),
+      errors: z.number().int().nonnegative(),
+      rating: title.optional(),
+      elapsedMs: z.number().nonnegative().optional(),
+    })
+    .optional(),
   id,
   concept: id.optional(),
   skill: title,
@@ -101,6 +140,9 @@ const shape = z.strictObject({
   occurrences: array(OccurrenceSchema.extend({ anchor: AnchorSchema })),
   notes: array(note),
   goals: array(goal),
+  mixed: mixedSchema(AnchorSchema).optional(),
+  jobs: array(jobSchema(AnchorSchema)),
+  cards: array(CardSchema),
   attempts: array(attempt),
   reviews: array(review),
   receipts: array(z.string().min(1).max(500)),
@@ -147,7 +189,7 @@ export function allowed(s: Subject, a?: Anchor): boolean {
 export const SubjectSchema = shape.superRefine((s, ctx) => {
   const fail = (message: string) => ctx.addIssue({ code: 'custom', message });
   const keys = new Set([s.id]);
-  for (const group of [s.sources, s.concepts, s.notes, s.attempts, s.goals, s.reviews])
+  for (const group of [s.sources, s.concepts, s.notes, s.cards, s.attempts, s.goals, s.reviews])
     for (const item of group) {
       if (keys.has(item.id)) fail('Duplicate record ID.');
       keys.add(item.id);
@@ -194,6 +236,32 @@ export const SubjectSchema = shape.superRefine((s, ctx) => {
       n.basis?.some((b) => !notes.has(b.note) || b.note === n.id)
     )
       fail('Invalid observation dependency.');
+  const cards = new Map(s.cards.map((c) => [c.id, c]));
+  const forms = new Map(s.lexicon.flatMap((e) => e.forms.map((f) => [f.id, e.concept] as const)));
+  function validateCard(card: Card) {
+    if (card.anchor) check(card.anchor);
+    if (
+      card.notes?.some((k) => !notes.has(k)) ||
+      card.concepts.some((k) => !concepts.has(k)) ||
+      card.forms.some((k) => !card.concepts.includes(forms.get(k) ?? ''))
+    )
+      fail('Invalid card reference.');
+  }
+  validateJobs(s, check, fail);
+  validateMixed(s, check, fail);
+  s.cards.forEach(validateCard);
+  for (const a of s.attempts)
+    if (a.cardResult) {
+      const { card } = a.cardResult;
+      validateCard(card);
+      const live = cards.get(card.id);
+      if (
+        !live ||
+        live.revision < card.revision ||
+        (live.revision === card.revision && JSON.stringify(live) !== JSON.stringify(card))
+      )
+        fail('Missing or inconsistent card revision.');
+    }
   for (const r of s.reviews)
     if (scheduleReview(r.priority, r.at) !== r.due)
       fail('Review date does not match the priority.');
@@ -205,6 +273,7 @@ export interface SubjectProps {
   anchor?: Anchor;
   passage: string;
   source?: Source;
+  reader?: import('../reader/PdfReader').PdfReader;
   book?: BundleData;
   commit: (edit: (draft: Subject) => void) => Promise<void>;
   jump: (a: Anchor) => void;
@@ -212,6 +281,12 @@ export interface SubjectProps {
   notify: (message: string) => void;
 }
 
+export function permittedAttempt(s: Subject, a: Attempt) {
+  return (
+    allowed(s, a.anchor) &&
+    !a.cardResult?.card.notes?.some((k) => !s.notes.some((n) => n.id === k && readable(s, n)))
+  );
+}
 export function readable(s: Subject, n: Observation): boolean {
   const byId = n.basis?.length ? new Map(s.notes.map((r) => [r.id, r])) : undefined;
   const seen = new Set<string>();
@@ -224,9 +299,14 @@ export function readable(s: Subject, n: Observation): boolean {
     if (record.attempt) {
       const a = s.attempts.find((x) => x.id === record.attempt);
       if (!a || !allowed(s, a.anchor)) return false;
+      for (const k of a.cardResult?.card.notes ?? []) {
+        const linked = s.notes.find((row) => row.id === k);
+        if (!linked) return false;
+        pending.push(linked);
+      }
     }
     for (const ref of record.basis ?? []) {
-      const parent = byId?.get(ref.note);
+      const parent = byId?.get(ref.note) ?? s.notes.find((r) => r.id === ref.note);
       if (!parent || parent.corrections.length !== ref.revision) return false;
       pending.push(parent);
     }

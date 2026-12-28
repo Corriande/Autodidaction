@@ -161,3 +161,13 @@ Engineering decision. Keep the book reader. For web content use a browser-only, 
 ### GG-D21 · same revision
 
 Keep a small explicit registry, independent of extracted analyses. A spelling-only lookup would conflate moods and local readings. A fixed complete language model would require speculative schema changes. Reuse concept IDs, retain submitted spans and grammatical alternatives, use NFC with accents intact, require explicit corrections and re-evaluate against the latest records. The disposable per-tab analysis cache avoids writing a second copy of each article to disk. Reopening a tab can require another call. The bank package reuses the subject validator and conflict/fork policy with a distinct deterministic identity. It carries learner-selected terms, correction spans and checked examples, with unavailable origins represented explicitly. The Mobile reader needs the same exclusion and reconciliation rules. See LF-01–24 results.
+
+### GG-D22 · 2026-12-28 · 6cca661 + GG-M18–23
+
+Engineering decision. Use independent, revisioned card records and immutable snapshots on the shared attempt timeline. A live pointer alone loses the old prompt after edits. Retaining a full snapshot makes single-file restoration straightforward at a storage cost, especially for pictures. Permit small learner-supplied PNG or WebP images with descriptive text. Standard review uses the existing safe math renderer. Typed recall and matching use compatible sides only. Keep old problem validation unchanged. Mode and prompt direction distinguish skills. Recognition does not resolve production or proof work. An attempt records assistance and errors upon submission. Scheduling takes a separate approval.
+
+Four-pair matching uses 30, 60 or 120 seconds from Begin, including background time, or continuous Zen play. A deadline tie expires. Input uses NFC, case-insensitive, accent-sensitive graphemes. Supplied punctuation and whitespace do not require a key. Explicit layout changes start a fresh prefix and retain assistance. Simulated composition and paste tests are distinct from OS input-method coverage. Mobile must preserve these distinctions and the recorded historical answer direction even if it uses another interaction.
+
+### GG-D23 · same revision
+
+Whole-book inference requires an explicit job, with small bounded sections, source and route checks and durable progress. Silent automatic resumption would risk repeated costs after restore. Selections use temporary, editable previews. Approved pairs are separate from the job. Retry uses durable operation identifiers and the subject revision check. Evidence and fixtures are listed in the validation report.

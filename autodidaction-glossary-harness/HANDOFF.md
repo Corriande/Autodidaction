@@ -5,13 +5,13 @@ Keep one current checkpoint here. Replace the snapshot and next action at each h
 
 ## Current snapshot
 
-2026-12-28 • global_topics_glossary_flashcard_features • a441542 plus checkpoint changes. Run git status and git log -1 for exact worktree. Last verified group 11,12,13,14,15,16,17. See PROGRESS.md and GG-D12–19. All phases authorized, M22 retired. New branch remains local. External providers unverified. No blocking dependency on credentials.
+2026-12-28 • global_topics_glossary_flashcard_features • 6cca661 plus checkpoint changes. Run git status and git log -1 for exact worktree. Last verified group 18,19,20,21,23. See PROGRESS.md and GG-D12–19. All phases authorized, M22 retired. New branch remains local. External providers unverified. No blocking dependency on credentials.
 
-[Phase 2 checks and handoff](reports/validation-results.md). 264 Vitest and 4 integrated Chrome cases passed plus lint and production build. See GG-D20/21, reports/analysis-contract.md, preparation.ts checkSelection. External model accuracy unverified.
+[Phase 3 results](reports/validation-results.md). 286 tests, lint, build and all 14 integrated Chrome tests passed. Final B4 test and pagination rerun with 9 generation and card tests, scoped lint and typecheck. Snapshot and skill contracts in model, cardRules, mixedSchema. See GG-D22/23. Live model quality and OS input method unverified.
 
 ## Next action
 
-GG-M18 · card library and shared attempt contract
+GG-M24 · integrate chat actions, returns and accessibility against all five journeys
 
 ## Resuming an interrupted session
 
