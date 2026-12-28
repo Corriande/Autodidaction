@@ -5,37 +5,13 @@ Keep one current checkpoint here. Replace the snapshot and next action at each h
 
 ## Current snapshot
 
-| Field | State |
-| --- | --- |
-| Last verified milestone | None. All 28 active milestones are pending. |
-| Resume at | Phase 0 · GG-M00 · Repository audit and baseline |
-| Scope | Investigation, baseline validation and documentation. Check the current user instruction for the authorized stopping point. |
-| Desktop checkout | Root, branch, revision and working changes unverified |
-| Work in progress | No Desktop work recorded. Preserve any changes found in the checkout. |
-| Latest evidence | No execution records yet. Establish a fresh baseline. |
-| Blockers | None reported. Repository access, dependencies and provider availability remain unverified. |
-| Decisions affecting the next step | GG-D01 and GG-D11. Carry GG-Q01 through GG-Q08 into the architecture review. |
-| Review boundary | M03 implementation authorization unrecorded. Follow AGENTS.md before M04. |
-| Scope exclusion | GG-D09 retires M22. Continue directly from M21 to M23. Spoken flashcards are excluded. |
+2026-12-28 • global_topics_glossary_flashcard_features • a69dd37 plus checkpoint changes. Run git status and git log -1 for exact worktree. Last verified group 00,01,02,03. See PROGRESS.md and GG-D12–19. All phases authorized, M22 retired. New branch remains local. External providers unverified. No blocking dependency on credentials.
+
+[Audit](reports/architecture-audit.md), [turn trace](reports/baseline.md), [migration](reports/migration-plan.md). npm test 209 passed, build, lint, fixture and types passed. Seven targeted Chrome cases passed. No live service testing. Review accepted under explicit delegation.
 
 ## Next action
 
-Locate the Desktop checkout and read the repository instructions that apply there. From the checkout, inspect the working state with these read-only commands.
-
-```sh
-git rev-parse --show-toplevel
-git branch --show-current
-git rev-parse HEAD
-git status --short --branch
-```
-
-Confirm the checkout contains Desktop source and tests. Record a detached HEAD by revision if applicable. If only the harness or architecture explorer is present, identify the missing checkout and record the limitation. Do not report a repository audit based solely on the explorer.
-
-Read the manifest, lockfile and project instructions to identify the package manager and validation commands. Open GG-M00-R01 in PROGRESS.md when the audit starts. Capture baseline results using isolated fixtures. Trace one real study interaction from a reader selection through context assembly, tool execution, approval, persistence and restoration. Record code paths and symbols in reports/architecture-audit.md. Distinguish observed behavior from assumptions.
-
-The first handoff should identify the last verified step of that trace, the next unverified step and the smallest check needed to establish it.
-
----
+GG-M04 subject selection and storage
 
 ## Resuming an interrupted session
 

@@ -3,17 +3,7 @@
 
 ### Current checkpoint
 
-| Field | Current value |
-| --- | --- |
-| Last verified milestone | None |
-| Active work | None |
-| Next action | GG-M00. Confirm the Desktop repository root, inspect applicable instructions and record the branch, revision and working changes. Identify baseline commands from the project before running them in an isolated environment. |
-| Last inspected Desktop revision | Unrecorded |
-| Outstanding blockers | None reported. Environment and provider availability have yet to be checked. |
-| M03 implementation authorization | Unrecorded. Check current user instructions and record the applicable authorization before M04. |
-| Release assessment | Pending |
-
-This is the initial tracker. Harness drafting earns no implementation credit. The architecture explorer’s historical revision and test results cannot establish the current baseline. Start in Phase 0 with investigation, baseline checks and documentation only.
+Branch global_topics_glossary_flashcard_features · 2026-12-28 · inspected a69dd37 plus checkpoint diff. Active or next work — GG-M04 subject selection and storage. M03 transition explicitly authorized in the supplied prompt. No live credentials used. See the dated evidence below.
 
 ### Updating the record
 
@@ -43,10 +33,10 @@ The dependency column lists direct prerequisites within the phase. A dash means 
 
 | Milestone | Outcome | Depends on | Design questions | Status | Latest evidence |
 | --- | --- | --- | --- | --- | --- |
-| GG-M00 | Repository audit and baseline | — | — | Pending | — |
-| GG-M01 | Learner and tutor affordances | M00 | — | Pending | — |
-| GG-M02 | Shared domain alternatives | M01 | — | Pending | — |
-| GG-M03 | Architecture and migration review package | M02 | — | Pending | — |
+| GG-M00 | Repository audit and baseline | — | — | Complete | GG-M00-R01 below |
+| GG-M01 | Learner and tutor affordances | M00 | — | Complete | GG-M01-R01 below |
+| GG-M02 | Shared domain alternatives | M01 | — | Complete | GG-M02-R01 below |
+| GG-M03 | Architecture and migration review package | M02 | — | Complete | GG-M03-R01 below |
 
 ### Phase 1 — Cross-source learning
 
@@ -98,7 +88,7 @@ A phase demonstration can use the milestone evidence directly. Link to the exact
 
 | Phase | Demonstration | Status | Evidence and outstanding limits |
 | --- | --- | --- | --- |
-| 0 | Review the audit and migration proposal. Trace permitted reuse, exclusion and correction. Account for all eight open design questions. | Pending | — |
+| 0 | Review the audit and migration proposal. Trace permitted reuse, exclusion and correction. Account for all eight open design questions. | Complete | See dated checks below |
 | 1 | Compare Book B with and without access to the proof observation from Book A. Restore both sources and review links in a clean profile. | Pending | — |
 | 2 | Compare Article B with an empty bank and after approved study of Article A. Check ambiguity, declined entries, corrections and independent vocabulary transfer. | Pending | — |
 | 3 | Compare matching with hinted reverse typing. Verify distinct evidence, retry safety, preserved proof difficulty and local game operation. | Pending | — |
@@ -106,13 +96,7 @@ A phase demonstration can use the milestone evidence directly. Link to the exact
 
 ### M03 review checkpoint
 
-Complete this section when the proposal is ready. Track the delivery of GG-M03 separately from the authority to start GG-M04. An explicit instruction covering the transition may already exist.
-
-- Audit revision and review package — pending
-- Decisions accepted, revised or deferred, with GG-Q and GG-D references — pending
-- Remaining dependencies and earliest affected milestone — pending
-- Authorization source, scope and date — unrecorded
-- Resulting next authorized action — pending
+Review delivered for a69dd37 in [architecture audit](reports/architecture-audit.md). GG-D12 through GG-D19 settle Q01 through Q08 by engineering discretion. The user authorized automatic transition through M03 and later boundaries on 2026-12-28. First action after review was subject membership and local storage in GG-M04.
 
 ### Verification rules
 
@@ -134,3 +118,7 @@ No runs recorded. Append a dated entry for each substantive checkpoint. Use a st
 - **Evidence** — exact commands or reproduction steps, fixture, expected and observed outcomes, check status and report links
 - **Failures and recovery** — baseline issues, new failures, attempted fixes and remaining external limits
 - **Handoff** — guarantees established, unresolved criteria, next concrete action and any condition for resuming
+
+### 2026-12-28 · GG-M00-R01, GG-M01-R01, GG-M02-R01, GG-M03-R01
+
+a69dd37 plus checkpoint diff. [Audit](reports/architecture-audit.md), [turn trace](reports/baseline.md), [migration](reports/migration-plan.md). npm test 209 passed, build, lint, fixture and types passed. Seven targeted Chrome cases passed. No live service testing. Review accepted under explicit delegation.

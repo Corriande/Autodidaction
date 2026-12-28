@@ -139,3 +139,17 @@ Copy this section for consequential decisions beginning with GG-D12. Use the act
 - **Consequences** — effects on learner control, compatibility, privacy, inference cost and Mobile transfer where applicable
 - **Verification** — observable acceptance case, failure case and checks to repeat
 - **History** — links to entries superseded or replacing this one, plus conditions for reconsideration
+
+## Autonomous decisions • 2026-12-28 • a69dd37
+
+Engineering decisions accepted under the user's explicit cross-phase authorization. The [audit decision table](reports/architecture-audit.md#first-use-decisions-and-verification) records evidence, alternatives, consequences and verification for each entry. Revisit on a demonstrated integrity or usability failure.
+
+- GG-D12 / Q01. Opt into a subject and attach an independent source snapshot. No implicit sharing or imported provider settings.
+- GG-D13 / Q02. Separate source order from editable learner goals and reusable identities.
+- GG-D14 / Q03. Distinguish revocation, content removal and full subject erasure.
+- GG-D15 / Q04. Independent local aggregate with compare-and-swap and versioned export. Keep the legacy book store and validator.
+- GG-D16 / Q05. Require explicit approval for memory. Intentional practice submissions create evidence. Previews stay temporary.
+- GG-D17 / Q06. Explicit reversible identities and scoped aliases. Retain unresolved alternatives.
+- GG-D18 / Q07. Skill-specific review with existing UTC intervals, no inferred mastery.
+- GG-D19 / Q08. Scope before ranking, current corrections only, bounded inference, separate source analysis from personalization.
+
