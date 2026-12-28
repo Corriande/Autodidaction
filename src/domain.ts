@@ -270,6 +270,7 @@ export const SubjectContextSchema = z
     target: z.enum(['pdf', 'passage', 'subject', 'analysis']),
     concept: text(300).optional(),
     goals: z.array(text(300)).max(2),
+    usageCorrections: z.array(text(1000)).max(4).optional(),
     observations: z
       .array(
         z.strictObject({

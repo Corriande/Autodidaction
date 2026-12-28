@@ -13,6 +13,7 @@ import {
 } from './subjectRequest';
 
 type Props = SubjectProps & {
+  prepare: (filter: string) => void;
   draftCards: (reply: string, notes: string[]) => void;
   prompt?: { text: string; serial: number; concept?: string };
 };
@@ -49,6 +50,9 @@ function Basis({ projection: p, jump }: { projection: Projection; jump: SubjectP
         <small>
           {context.concept ? 'Linked concept · ' + context.concept : 'No single concept selected'}
         </small>
+        {context.usageCorrections?.map((v, i) => (
+          <p key={i}>Your correction in this passage · {v}</p>
+        ))}
         {context.goals.map((title, i) => (
           <p key={i}>Goal · {title}</p>
         ))}
@@ -115,7 +119,22 @@ function Discussion(
         /\b(?:what(?:'s| is|’s)? (?:due|should i (?:practice|study|review))|practice next|review next)\b/i.test(
           q,
         );
-      if (why && reply?.projection) {
+      const reading =
+        /\bprepare (?:me |us )?(?:to (?:read|study)|for (?:this|the)|this (?:article|passage|text))|\bshow (?:me )?(?:only )?(?:the )?(?:unfamiliar |new |useful )?(?:conjugations|expressions|vocabulary)\b/i.test(
+          q,
+        );
+      if (reading && props.source && memory) {
+        const filter = /conjugations/i.test(q)
+          ? 'Conjugations'
+          : /expressions/i.test(q)
+            ? 'Expressions'
+            : 'All';
+        props.prepare(filter);
+        setReply({
+          question: q,
+          text: 'The Prepare panel is ready. Choose Analyze passage to check coverage and compare with this subject. You can read immediately or review individual suggestions before saving.',
+        });
+      } else if (why && reply?.projection) {
         const context = reply.projection.request.subjectContext!;
         const note = context.observations[0];
         setReply({

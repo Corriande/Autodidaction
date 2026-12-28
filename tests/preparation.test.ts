@@ -188,3 +188,30 @@ it('keeps the personal ranking input fixed with 2000 unrelated entries', async (
   expect(measure()).toBe(baseline);
   expect(baseline.length).toBeLessThanOrEqual(4000);
 }, 15000);
+
+it('AC03 corrects B3 only, carries the reviewed reading to a new tutor request and respects opt-out', async () => {
+  const { buildSubjectRequest } = await import('../src/subjects/subjectRequest');
+  const s = newSubject('Correction');
+  const { hit } = await fixture(s, B);
+  const b3 = hit('hablamos');
+  const wrong = choice(b3, 'correction');
+  wrong.edited = { ...wrong.edited, grammar: ['present indicative'] };
+  approveBatch(s, batch(s, 'es', [wrong]));
+  expect(hit('hablamos').item.grammar).toEqual(['present indicative']);
+  const correction = choice(hit('hablamos'), 'correction');
+  correction.edited = { ...correction.edited, grammar: ['preterite indicative'] };
+  approveBatch(s, batch(s, 'es', [correction]));
+  const saved = await saveSubject(s, 0);
+  const profile = (await listSubjects()).find((x) => x.id === saved.id)!;
+  const ask = (h: Finding, use = true) =>
+    buildSubjectRequest(
+      { subject: profile, anchor: h.sentence, passage: h.sentence.quote! },
+      'Explain the tense.',
+      undefined,
+      use,
+    ).request.subjectContext;
+  expect(ask(b3)?.usageCorrections).toEqual(['hablamos · hablar · preterite indicative']);
+  expect(ask(hit('Hablamos'))?.usageCorrections).toBeUndefined();
+  expect(ask(b3, false)?.usageCorrections).toBeUndefined();
+  expect(hit('Hablamos').item.alternatives).toHaveLength(2);
+});

@@ -93,6 +93,10 @@ export function findings(
       reasons.push('Ambiguous · ' + item.alternatives.join(' / '));
       rank += 4;
     }
+    if (!match.registered) {
+      if (conjugation) rank += 3;
+      else if (item.sense) rank += 2;
+    }
     if (item.grammar.length > match.grammar.length) reasons.push('Unregistered grammar');
     if (links.some((k) => saved.has(k))) {
       reasons.push('Related saved example');

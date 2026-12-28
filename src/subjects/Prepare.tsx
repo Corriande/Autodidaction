@@ -62,6 +62,7 @@ const choices = {
 };
 const tokenId = (h: Finding) => [h.item.start, h.item.end, h.original.lemma].join('/');
 type Props = SubjectProps & {
+  request?: { filter: string };
   text: string;
   page: number;
   annotate: (a: Record<number, string>) => void;
@@ -104,6 +105,13 @@ export function Prepare(p: Props) {
       running.current?.abort();
     };
   }, [s.rev]);
+  useEffect(() => {
+    if (p.request) {
+      show(p.request.filter);
+      expand(8);
+      rank([]);
+    }
+  }, [p.request]);
   const all = useMemo(
     () => (result && t ? findings(s, t, text, page, lang, result.items) : []),
     [s, t, text, page, lang, result],
@@ -192,6 +200,26 @@ export function Prepare(p: Props) {
     preview(undefined);
   };
   const review = () => {
+    const next = { ...selected };
+    let stale = false;
+    for (const [id, choice] of Object.entries(next)) {
+      const latest = all.find((h) => tokenId(h) === id);
+      if (
+        !latest ||
+        JSON.stringify(latest.match) !== JSON.stringify(choice.hit.match) ||
+        choice.links.some((k) => !s.concepts.some((c) => c.id === k && !c.mergedInto))
+      ) {
+        delete next[id];
+        stale = true;
+      }
+    }
+    if (stale) {
+      set(next);
+      preview(undefined);
+      warn('A selected target changed. Choose it again. Other selections have been kept.');
+      return;
+    }
+    warn('');
     preview(batch(s, lang, chosen));
   };
   return (

@@ -7,7 +7,11 @@ const click = (p: Page, name: string) =>
   p.getByRole('button', { name, exact: true }).first().click();
 const hit = (p: Page, w: string) => p.locator('[data-word="' + w + '"]');
 async function prepare(p: Page) {
-  await click(p, 'Prepare');
+  await p
+    .getByLabel('Subject question')
+    .fill('Prepare me to read this article. Show the most useful things first.');
+  await click(p, 'Ask subject tutor');
+  await expect(p.locator('.gg-chat')).toContainText('The Prepare panel is ready');
   await click(p, 'Analyze passage');
   await expect(p.locator('.gg-library')).toContainText('segments verified');
   const more = p.getByRole('button', { name: 'More suggestions' });
@@ -106,6 +110,13 @@ test('prepare the same article as knowledge grows, correct a use and transfer wi
   await choose(p, 'jugaba', 'sentence');
   await hit(p, 'jugaba').getByText('Read here').click();
   await approve(p);
+  await p.getByLabel('Subject question').fill('Why is this sentence useful?');
+  await click(p, 'Ask subject tutor');
+  await expect(p.locator('.gg-chat')).toContainText('repeated past action');
+  await p.getByLabel('Show annotations').uncheck();
+  const saved = p.getByRole('button', { name: 'Antes jugaba aquí cada tarde.' });
+  await expect(saved).toHaveAttribute('aria-pressed', 'true');
+  await p.getByLabel('Show annotations').check();
   await p.screenshot({ path: 'artifacts/gg-reading.png' });
   await choose(p, 'Hablamos', 'correction');
   await hit(p, 'Hablamos').getByLabel('Grammar', { exact: true }).fill('present indicative');
@@ -134,4 +145,37 @@ test('prepare the same article as knowledge grows, correct a use and transfer wi
   } finally {
     await other.close();
   }
+});
+
+test('narrow workspace keeps keyboard focus and reading position through a filtered chat request', async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 830, height: 700 });
+  await p.goto('/');
+  await click(p, 'Subjects');
+  await p.getByLabel('New subject name').fill('Reading');
+  await p.getByLabel('New subject name').press('Enter');
+  await p.getByText('Add article', { exact: true }).click();
+  await p.getByLabel('Article text').fill(b);
+  await click(p, 'Save article');
+  const sentence = p.getByRole('button', { name: 'De pequeños, hablábamos todos los días.' });
+  await sentence.focus();
+  await p.keyboard.press('Enter');
+  await expect(sentence).toBeFocused();
+  await click(p, 'Tutor');
+  await p.getByLabel('Subject question').fill('Show only unfamiliar conjugations.');
+  await click(p, 'Ask subject tutor');
+  await click(p, 'Analyze passage');
+  await expect(p.getByRole('combobox', { name: 'Show', exact: true })).toHaveValue('Conjugations');
+  await expect(hit(p, 'hablábamos')).toBeVisible();
+  await expect(hit(p, 'banco')).toHaveCount(0);
+  await p.addStyleTag({
+    content: '.gg :is(button,input,textarea,select,label,p,small) {font-size: 20px !important}',
+  });
+  await expect(
+    p.locator('.gg-library').evaluate((el) => el.scrollWidth <= el.clientWidth + 2),
+  ).resolves.toBe(true);
+  await click(p, 'Reader');
+  await expect(sentence).toHaveAttribute('aria-pressed', 'true');
+  await p.screenshot({ path: 'artifacts/gg-narrow.png' });
 });

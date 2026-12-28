@@ -169,6 +169,24 @@ export function buildSubjectRequest(
       .map((c) => c.id),
   );
   if (personal) {
+    if (anchor && source?.kind === 'text') {
+      const corrections: string[] = [];
+      for (const o of subject.occurrences) {
+        const a = o.corrections.at(-1);
+        if (!a || !samePassage(o.anchor, anchor) || !allowed(subject, o.anchor)) continue;
+        const summary = [a.surface, a.lemma, a.reading, a.sense, ...a.grammar]
+          .filter(Boolean)
+          .join(' · ');
+        if (
+          summary.length > 1000 ||
+          JSON.stringify({ ...context, usageCorrections: [...corrections, summary] }).length > 1800
+        )
+          continue;
+        corrections.push(summary);
+        if (corrections.length === 4) break;
+      }
+      if (corrections.length) context.usageCorrections = corrections;
+    }
     const proving = /\b(proofs?|prove|coefficients?)\b/i.test(question);
     const rank = (n: Observation) =>
       (proving && /\b(proofs?|prove|coefficients?)\b/i.test(current(n)) ? 4 : 0) +

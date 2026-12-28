@@ -105,6 +105,8 @@ export function SubjectSpace({
     [busy, setBusy] = useState(false);
   const [play, start] = useState<PlaySetup & { id: string }>(),
     [reading, returnToSource] = useState(false);
+  const [previous, remember] = useState<Anchor>();
+  const [request, prepare] = useState<{ filter: string }>();
   const [conversation, draft] = useState<{ scope: string; text: string; notes: string[] }>();
   const [tab, setTab] = useState<Tab>('Sources'),
     [pane, setPane] = useState('Library');
@@ -123,7 +125,7 @@ export function SubjectSpace({
   const reader = loaded?.key === sourceKey ? loaded.reader : undefined;
   const book = loaded?.key === sourceKey ? loaded.book : undefined;
   const scope = useRef('');
-  scope.current = viewKey + ':' + subject?.rev;
+  scope.current = viewKey + ':' + JSON.stringify(selection) + ':' + subject?.rev;
   const token = scope.current;
   const active =
     subject &&
@@ -162,6 +164,7 @@ export function SubjectSpace({
       subscribeSubjectChanges((id) => {
         if (id === loc.id) {
           scope.current = '';
+          clearAnalysisCache();
           setPrompt(undefined);
           warn('This subject changed in another window. Review any pending choices again.');
         }
@@ -243,6 +246,8 @@ export function SubjectSpace({
     };
   }, [reader, page, viewKey]);
   const goto = (next: Location, a?: Anchor) => {
+    remember(undefined);
+    prepare(undefined);
     if (next.id !== loc.id) start(undefined);
     if (next.source) returnToSource(true);
     draft(undefined);
@@ -260,6 +265,7 @@ export function SubjectSpace({
       return;
     }
     goto({ id: subject.id, source: a.source, page: a.page }, a);
+    if (anchor && (anchor.source !== a.source || anchor.page !== a.page)) remember(anchor);
   }
   function publish(s: Subject) {
     setLibrary((prev) => [s, ...prev.filter((x) => x.id !== s.id)]);
@@ -320,7 +326,7 @@ export function SubjectSpace({
   function remove(t: Source) {
     if (
       !confirm(
-        'Remove this snapshot and its original content? Saved quotations, cards, notes and learning history remain with an unavailable origin. The standalone original is unaffected.',
+        'Remove this snapshot, its original content and any unfinished PDF previews or mixed session for it? Saved quotations, cards, notes and learning history remain with an unavailable origin. The standalone original is unaffected.',
       )
     )
       return;
@@ -328,6 +334,8 @@ export function SubjectSpace({
       await save((d) => {
         const item = d.sources.find((x) => x.id === t.id)!;
         clearAnalysisCache();
+        d.jobs = d.jobs.filter((j) => j.source !== item.id);
+        if (d.mixed?.anchor.source === item.id) delete d.mixed;
         item.removed = true;
         item.enabled = false;
         item.title = 'Unavailable source';
@@ -352,7 +360,7 @@ export function SubjectSpace({
         }
       : undefined;
   const chosen = selection ?? restored;
-  const anchor =
+  const anchor: Anchor | undefined =
     (subject && chosen && chosen.source === source?.id && allowed(subject, chosen)
       ? chosen
       : undefined) ??
@@ -500,9 +508,26 @@ export function SubjectSpace({
               {t.enabled && (
                 <button onClick={() => goto({ id: loc.id, source: t.id })}>Read</button>
               )}
+              {t.enabled && t.kind === 'pdf' && (
+                <button
+                  title="Only the captured textbook and its original history. Subject records are excluded."
+                  onClick={() =>
+                    run(async () => {
+                      const captured = await readBook(subject, t.id);
+                      downloadFile(await exportBundle(captured), 'textbook.autodidaction');
+                      notify(
+                        'Exported the captured textbook and its original history. Shared subject records are excluded.',
+                      );
+                    })
+                  }
+                >
+                  Export textbook
+                </button>
+              )}
               <button
                 onClick={() =>
                   run(async () => {
+                    clearAnalysisCache();
                     await save((d) => {
                       d.sources.find((x) => x.id === t.id)!.enabled = !t.enabled;
                     });
@@ -677,6 +702,16 @@ export function SubjectSpace({
         <button onClick={close} disabled={busy}>
           <ArrowLeft size={16} /> Textbooks
         </button>
+        {previous && subject && allowed(subject, previous) && (
+          <button
+            onClick={() => {
+              jump(previous);
+              remember(undefined);
+            }}
+          >
+            Back to passage
+          </button>
+        )}
         {active && reading && (
           <button
             onClick={() => {
@@ -737,6 +772,7 @@ export function SubjectSpace({
                     source?.text ??
                     (pdfText?.key === viewKey ? hideSolutions(pdfText.text, book) : '')
                   }
+                  request={request}
                   annotate={annotate}
                 />
               </section>
@@ -834,9 +870,17 @@ export function SubjectSpace({
           </div>
           {common ? (
             <Tutor
-              key={viewKey}
+              key={viewKey + ':' + subject?.rev + ':' + JSON.stringify(anchor)}
               {...common}
+              passage={active && !reading ? '' : passage}
+              anchor={active && !reading ? undefined : anchor}
+              book={active && !reading ? undefined : book}
               prompt={prompt}
+              prepare={(filter) => {
+                prepare({ filter });
+                setTab('Prepare');
+                setPane('Library');
+              }}
               draftCards={(text, notes) => {
                 draft({ scope: token, text, notes });
                 setTab('Generate');

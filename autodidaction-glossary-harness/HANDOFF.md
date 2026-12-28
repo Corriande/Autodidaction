@@ -5,13 +5,13 @@ Keep one current checkpoint here. Replace the snapshot and next action at each h
 
 ## Current snapshot
 
-2026-12-28 • global_topics_glossary_flashcard_features • 6cca661 plus checkpoint changes. Run git status and git log -1 for exact worktree. Last verified group 18,19,20,21,23. See PROGRESS.md and GG-D12–19. All phases authorized, M22 retired. New branch remains local. External providers unverified. No blocking dependency on credentials.
+2026-12-28 • global_topics_glossary_flashcard_features • 8e57528 plus checkpoint changes. Run git status and git log -1 for exact worktree. Last verified group 24. See PROGRESS.md and GG-D12–19. All phases authorized, M22 retired. New branch remains local. External providers unverified. No blocking dependency on credentials.
 
-[Phase 3 results](reports/validation-results.md). 286 tests, lint, build and all 14 integrated Chrome tests passed. Final B4 test and pagination rerun with 9 generation and card tests, scoped lint and typecheck. Snapshot and skill contracts in model, cardRules, mixedSchema. See GG-D22/23. Live model quality and OS input method unverified.
+[Acceptance index](reports/validation-results.md). Five journeys passed in Chrome with deterministic providers and isolated storage. Unverified external routes remain. Narrow layout and keyboard checked. M25/26 may proceed independently.
 
 ## Next action
 
-GG-M24 · integrate chat actions, returns and accessibility against all five journeys
+GG-M25 and GG-M26 · measure inference, migration and recovery
 
 ## Resuming an interrupted session
 

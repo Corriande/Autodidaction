@@ -3,7 +3,7 @@
 
 ### Current checkpoint
 
-Branch global_topics_glossary_flashcard_features · 2026-12-28 · inspected 6cca661 plus checkpoint diff. Active or next work — GG-M24 · integrate chat actions, returns and accessibility against all five journeys. M03 transition explicitly authorized in the supplied prompt. No live credentials used. See the dated evidence below.
+Branch global_topics_glossary_flashcard_features · 2026-12-28 · inspected 8e57528 plus checkpoint diff. Active or next work — GG-M25 and GG-M26 · measure inference, migration and recovery. M03 transition explicitly authorized in the supplied prompt. No live credentials used. See the dated evidence below.
 
 ### Updating the record
 
@@ -76,7 +76,7 @@ The dependency column lists direct prerequisites within the phase. A dash means 
 
 | Milestone | Outcome | Depends on | Design questions | Status | Latest evidence |
 | --- | --- | --- | --- | --- | --- |
-| GG-M24 | Chat-first workflow integration | — | — | Pending | — |
+| GG-M24 | Chat-first workflow integration | — | — | Complete | GG-M24-R01 below |
 | GG-M25 | Provider behavior and inference cost | M24 | — | Pending | — |
 | GG-M26 | Resilience, migration and regression | M24 | — | Pending | — |
 | GG-M27 | Architecture explorer refresh | M25, M26 | — | Pending | — |
@@ -134,3 +134,7 @@ a441542 plus checkpoint diff. [Phase 2 checks and handoff](reports/validation-re
 ### 2026-12-28 · GG-M18-R01, GG-M19-R01, GG-M20-R01, GG-M21-R01, GG-M23-R01
 
 6cca661 plus checkpoint diff. [Phase 3 results](reports/validation-results.md). 286 tests, lint, build and all 14 integrated Chrome tests passed. Final B4 test and pagination rerun with 9 generation and card tests, scoped lint and typecheck. Snapshot and skill contracts in model, cardRules, mixedSchema. See GG-D22/23. Live model quality and OS input method unverified.
+
+### 2026-12-28 · GG-M24-R01
+
+8e57528 plus checkpoint diff. [Acceptance index](reports/validation-results.md). Five journeys passed in Chrome with deterministic providers and isolated storage. Unverified external routes remain. Narrow layout and keyboard checked. M25/26 may proceed independently.

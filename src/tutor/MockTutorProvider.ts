@@ -50,7 +50,17 @@ export class MockTutorProvider implements TutorProvider {
             : 'Using ' +
               (concept ?? 'the central idea') +
               ', can you explain this in your own words and give a new example?';
-      return { message: prefix + tip, proposals: [] };
+      const reading =
+        request.subjectContext.target === 'passage' &&
+        /jugaba|hablábamos/i.test(request.pageContext.text ?? '') &&
+        /explain|useful|worth|why/i.test(request.userMessage);
+      const response = reading
+        ? 'The imperfect describes a repeated past action here. Which phrase tells you how often it happened?' +
+          (request.subjectContext.goals[0]
+            ? ' This relates to your goal of ' + request.subjectContext.goals[0] + '.'
+            : '')
+        : tip;
+      return { message: prefix + response, proposals: [] };
     }
     if (request.retrieval?.result) {
       const result = request.retrieval.result;

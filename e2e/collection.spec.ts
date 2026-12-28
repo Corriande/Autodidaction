@@ -46,13 +46,11 @@ test('AC03 corrected article and PDF cards share an offline deck, distinct evide
   await click(p, 'Sources');
   const doc = await PDFDocument.create();
   doc.addPage().drawText('Linear independence of polynomials.', { x: 60, y: 720, size: 15 });
-  await p
-    .getByLabel('Add PDF or learning file')
-    .setInputFiles({
-      name: 'proof.pdf',
-      mimeType: 'application/pdf',
-      buffer: Buffer.from(await doc.save()),
-    });
+  await p.getByLabel('Add PDF or learning file').setInputFiles({
+    name: 'proof.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from(await doc.save()),
+  });
   await expect(p.locator('.textLayer')).toContainText('polynomials');
   await approved('What condition tests linear independence?');
   await click(p, 'Cards');
@@ -65,20 +63,38 @@ test('AC03 corrected article and PDF cards share an offline deck, distinct evide
   await click(p, 'hablábamos');
   await click(p, 'we used to speak');
   await expect(p.locator('.gg-choices').getByRole('button', { name: 'hablábamos' })).toBeDisabled();
+  for (const [i, [front, back]] of [
+    ['banco del parque', 'park bench'],
+    ['darse cuenta de', 'to realize'],
+    [
+      'What condition tests linear independence?',
+      'A linear combination equals zero only when every coefficient is zero.',
+    ],
+  ].entries()) {
+    await click(p, front);
+    await click(p, back);
+    await expect(p.locator('.gg-stage')).toContainText(i + 2 + ' matched');
+  }
   await click(p, 'Stop practice');
   await play('typed');
+  await p.getByRole('textbox', { name: 'Type your answer' }).press('x');
+  await expect(p.getByRole('textbox', { name: 'Type your answer' })).toHaveValue('');
   await click(p, 'Show hint');
   await p.getByRole('textbox', { name: 'Type your answer' }).fill('hablábamos');
   await expect(p.locator('.gg-stage')).toContainText('Assisted');
   await expect(p.locator('.gg-stage')).toContainText('Saved');
   await p.screenshot({ path: 'artifacts/gg-play.png' });
   await click(p, 'Stop practice');
+  await p.getByLabel('Subject question').fill('What should I practice next, and why?');
+  await click(p, 'Ask subject tutor');
+  await expect(p.locator('.gg-chat')).toContainText('Typed production');
+  await expect(p.locator('.gg-chat')).toContainText('1 error');
   await click(p, 'Evidence');
   const typed = p.locator('.gg-library article').filter({ hasText: 'Typed production' });
   await expect(typed).toContainText('Back → front · assisted');
-  await expect(p.locator('.gg-library article').filter({ hasText: 'Recognition' })).toContainText(
-    'unassisted',
-  );
+  await expect(
+    p.locator('.gg-library article').filter({ hasText: 'Recognition' }).first(),
+  ).toContainText('unassisted');
   await typed.getByText('Approve review').click();
   await expect(p.getByText('Review scheduled.')).toBeVisible();
   await click(p, 'Sources');
@@ -95,7 +111,7 @@ test('AC03 corrected article and PDF cards share an offline deck, distinct evide
     await expect(q.locator('.gg-library')).toContainText('Typed production');
     await click(q, 'Evidence');
     await expect(q.locator('summary').filter({ hasText: 'Typed recall' })).toHaveCount(1);
-    await expect(q.locator('summary').filter({ hasText: 'Recognition' })).toHaveCount(1);
+    await expect(q.locator('summary').filter({ hasText: 'Recognition' })).toHaveCount(4);
     await click(q, 'Cards');
     await click(q, 'Open practice');
     await click(q, 'Begin practice');
