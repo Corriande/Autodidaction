@@ -179,3 +179,11 @@ Engineering decision. Repeated full-bank scans in the article comparison made a 
 ### GG-D25 · same candidate
 
 Apply the existing archive size limits before committing edits. Store byte lengths next to the immutable asset digests so routine writes need not decode every PDF. This keeps accepted state portable and imposes a finite local library size per subject. A failed write aborts atomically. Erasing practice history includes dependent notes, cards and schedules. Erasing the library checks every subject revision and retains only identity fences for erased subjects. Standalone books, exports and independently authored content have separate ownership. See [resilience evidence](reports/resilience.md). A future hosted store needs comparable transaction and revocation semantics.
+
+### GG-D26 · 2026-12-28 · final review of Desktop bccbc51
+
+Engineering decision. Keep the linked-learning opt-out for the tab across edits, navigation and reload. Link textbook notes to verifiable locations before allowing card generation. Close stale editors when another window changes authority. Group unlinked textbook exercise reviews by source version, page and problem number. These changes prevent navigation or a delayed interaction from widening scope or mixing unrelated practice. They preserve the existing archive versions. See [review and reruns](reports/validation-results.md).
+
+### GG-D27 · 2026-12-28 · Desktop pilot
+
+Recommend a controlled local pilot with private backups. The synthetic and loopback checks support local study, recovery and request handling. Wider rollout depends on live model, accessibility, older profile and device checks. See [release assessment](reports/release-readiness.md) and [Mobile contract](reports/mobile-transfer.md). This recommendation gives no publication or deployment authorization.

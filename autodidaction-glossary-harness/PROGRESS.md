@@ -3,7 +3,9 @@
 
 ### Current checkpoint
 
-Branch global_topics_glossary_flashcard_features · 2026-12-28 · inspected bccbc51 plus checkpoint diff. Active or next work — GG-M28 · reconcile the five candidate journeys and decide release scope. M03 transition explicitly authorized in the supplied prompt. No live credentials used. See the dated evidence below.
+2026-12-28 • global_topics_glossary_flashcard_features • Desktop bccbc51 • explorer b24e005. All five phases and 28 active milestones are complete. GG-M22 remains retired. See GG-M28-R01 and GG-D26–27. The reporting commit follows the explorer and has no product changes. Use `git log -1` and `git status --short --branch` to identify the checkout. The preceding branch repo_graph0 was pushed at a603391. The feature branch stays local.
+
+**Decision** — recommend a controlled local Desktop pilot with backups. No deployment or wider rollout. The [release assessment](reports/release-readiness.md) lists limits of remote inference, real older profiles, storage pressure and physical input methods. [Validation](reports/validation-results.md) includes all five journeys. [Architecture audit](reports/architecture-audit.md) records GG-Q01–08. [Mobile transfer](reports/mobile-transfer.md) defines the offline round-trip checks before hosted work.
 
 ### Updating the record
 
@@ -80,7 +82,7 @@ The dependency column lists direct prerequisites within the phase. A dash means 
 | GG-M25 | Provider behavior and inference cost | M24 | — | Complete | GG-M25-R01 below |
 | GG-M26 | Resilience, migration and regression | M24 | — | Complete | GG-M26-R01 below |
 | GG-M27 | Architecture explorer refresh | M25, M26 | — | Complete | GG-M27-R01 below |
-| GG-M28 | Release assessment and Mobile handoff | M27 | — | Pending | — |
+| GG-M28 | Release assessment and Mobile handoff | M27 | — | Complete | GG-M28-R01 below |
 
 ## Phase exits
 
@@ -92,7 +94,7 @@ A phase demonstration can use the milestone evidence directly. Link to the exact
 | 1 | Compare Book B with and without access to the proof observation from Book A. Restore both sources and review links in a clean profile. | Complete | See dated checks below |
 | 2 | Compare Article B with an empty bank and after approved study of Article A. Check ambiguity, declined entries, corrections and independent vocabulary transfer. | Complete | See dated checks below |
 | 3 | Compare matching with hinted reverse typing. Verify distinct evidence, retry safety, preserved proof difficulty and local game operation. | Complete | See dated checks below |
-| 4 | Reproduce all five GOALS.md acceptance scenarios on the candidate revision. Link the release recommendation, limitations, explorer revision and Mobile transfer report. | Pending | — |
+| 4 | Reproduce all five GOALS.md acceptance scenarios on the candidate revision. Link the release recommendation, limitations, explorer revision and Mobile transfer report. | Complete | See dated checks below |
 
 ### M03 review checkpoint
 
@@ -150,3 +152,7 @@ e1f6e31 plus checkpoint diff. [Recovery matrix](reports/resilience.md) and [fina
 ### 2026-12-28 · GG-M27-R01
 
 bccbc51 plus checkpoint diff. [Explorer](../interactive_repo_graph/README.md) pins Desktop bccbc51. [Snapshot and browser checks](reports/validation-results.md) passed for all five new paths. The current guide has 168 entities and 705 relations. Remote source links and hosted Pages remain unverified.
+
+### 2026-12-28 · GG-M28-R01
+
+b24e005 plus checkpoint diff. [Decision](reports/release-readiness.md), [five journeys and gate](reports/validation-results.md), [Desktop guide](reports/desktop-guide.md) and [Mobile transfer](reports/mobile-transfer.md). Desktop bccbc51, explorer b24e005. The full `npm run check` passed fixture validation, 306 Vitest tests across 44 files, type checking, lint, production build, all 65 development Chrome cases (4.6 minutes) and one production smoke test. Recommend a controlled local pilot. Live providers, physical IME and authentic old profiles remain unverified.

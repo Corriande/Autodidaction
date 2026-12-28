@@ -4,7 +4,7 @@ All runs use disposable synthetic material. Local logs and screenshots under art
 
 ## GG-M00–03 · baseline a69dd37
 
-npm run check passed fixture generation, type checks, lint, 209 Vitest tests, 43 development Chrome tests, one production browser case and the build. See [architecture review](architecture-audit.md), [turn trace](baseline.md) and [compatibility plan](migration-plan.md).
+npm run check passed fixture validation, type checks, lint, 209 Vitest tests, 43 development Chrome tests, one production browser case and the build. See [architecture review](architecture-audit.md), [turn trace](baseline.md) and [compatibility plan](migration-plan.md).
 
 ## GG-M04–10 · f0a7c48 plus Phase 1 changes
 
@@ -61,3 +61,30 @@ Full npm run check on e1f6e31 passed with 305 Vitest tests, 64 development Chrom
 The [explorer](../../interactive_repo_graph/README.md) and its [build record](../../interactive_repo_graph/BUILD.md) pin Desktop `bccbc51` and compare it with `0e6c798`. From the repository root, `node interactive_repo_graph/scripts/build.mjs --diff bccbc51` identified a stale erasure confirmation. Corrected the anchor and separated standalone, practice and subject erasure. Repeated the builder with `--update bccbc51`, `--build` and `--check`. The saved graph matched the independent rebuild. Its 168 entities, 705 relations and 683 source links cover 115 modules. All changed inventory paths have owners. ESLint passed for 17 explorer modules with browser and Node globals.
 
 `node interactive_repo_graph/tests/browser.mjs` passed on the local Pages subpath. The new traces cover an observation crossing books and losing access, article analysis through approval, a sentence through practice and scheduling, subject restore with an unavailable source, and tutor dispatch through approval. The controls cover overview, focused neighborhoods, filters, search, fit, zoom, source inspection and navigation history. Checked the captured practice view and the 27-child GlossaryGarden neighborhood at 88% fit. Labels were distinct and unclipped. The graph is usable from local excerpts. External GitHub links need the candidate to be on the remote. No publication, remote Pages check or static PDF update.
+
+## GG-M28 · release candidate, 2026-12-28
+
+The application under test is `bccbc51` on `global_topics_glossary_flashcard_features`. The explorer checkpoint `b24e005` and the final reports change no application, server or product tests. Compared with the pushed baseline `a603391`, the new subject store and tests are additive. Reviewed the existing files changed at the entry, standalone replacement, request validation, tutor policy and mock boundaries. The package manifest, lockfile, historical harness and original fixtures are unchanged. The previous baseline had 209 Vitest and 43 development browser cases. Retained the original tests.
+
+### Reproduction and outcome
+
+- **Fresh installation.** Exported the tracked application, configuration, test and fixture inputs at `b24e005` to a temporary directory. An offline attempt lacked cached dependencies. A bundled Node runtime rejected the native Rollup binary under macOS library validation. With standalone Node 24.11.1 for macOS arm64 and npm 11.6.2, `npm ci --prefer-offline --no-audit --no-fund` installed 419 packages and `npm run build` passed. Install warnings included deprecated transitive dependencies and the existing ESLint version. The build reports Zod annotation, JSXGraph eval and large chunk warnings. No changes to installed workspace packages were necessary.
+- **Application checks.** From the project root, `npm run dev -- --port 5173 --strictPort` and `npm run check` used the original Node 23.11.0, npm 10.9.2 and installed Chrome 159.0.8154.113 in isolated profiles. Use the documented LTS version for new setups. `npm run check` validates the canonical PDF fixture, runs Vitest, type checking, ESLint, the Vite build, development Chrome and a built app through local Vite preview.
+- **Interrupted run.** During explorer edits the first candidate pass had 62 of 65 development cases pass. Vite logged reloads for edited guide scripts at the same times as the Playwright traces for narrow article preparation, CF3 section navigation and CF5 search. Four isolated narrow-screen repetitions passed. Repeated the complete command without concurrent script changes. No test assertions, timeouts or retry policies changed.
+- **Final run.** The full `npm run check` passed fixture validation, 306 Vitest tests across 44 files, type checking, lint, production build, all 65 development Chrome cases (4.6 minutes) and one production smoke test.
+- **Extra production checks.** Also ran `node_modules/.bin/playwright test -c artifacts/gg-built.config.ts` with two temporary copies of [cards](../../e2e/cards.spec.ts) and [collection](../../e2e/collection.spec.ts). To repeat, point the test base URL and the fresh profile base URLs in those copies at `http://127.0.0.1:4184`, start `npm run preview -- --port 4184 --strictPort` from the repository root and use Chrome, one worker and a 60-second timeout. Both passed in 7.7 seconds. One restored a formula card after editing and practice. The other combined PDF and article material with a review reason in an offline deck.
+- **Real IndexedDB sample.** With development Vite at port 5173, run `node autodidaction-glossary-harness/reports/measure-browser.cjs`. This [probe](measure-browser.cjs) uses a new disposable Chrome context. It restored 2,000 notes, 2,002 lexical entries and one approved occurrence in a 907,198-byte package with zero POST requests. Lookup, approval with write, export and restore took 3.1, 20.8, 18.1 and 31.2 ms in the repeat run. The initial run measured 2.9, 20.3, 17.8 and 31.2 ms. The timings exclude fixture creation and describe these two synthetic samples only.
+
+### Candidate rerun of the five journeys
+
+The controls and observations in GG-M24 above remain applicable. Each row below uses the release run with the latest consent, source, review and editor checks.
+
+| Journey | Repeat evidence | Outcome |
+| --- | --- | --- |
+| AC-01 • two books | [Subjects](../../e2e/subjects.spec.ts) exercised Book A evidence on B, return navigation, correction, clean restore and withholding. [Recovery](../../e2e/subjectRecovery.spec.ts) revoked access from a second window. | Passed |
+| AC-02 • article preparation | [Preparation](../../e2e/preparation.spec.ts) compared the same Spanish passage before and after learning, checked repeated forms and corrections, changed annotations, used a keyboard and restored independent vocabulary. | Passed |
+| AC-03 • practice and review | [Collection](../../e2e/collection.spec.ts), [play](../../e2e/play.spec.ts) and [mixed practice](../../e2e/mixed.spec.ts) kept recognition, assisted reverse typing and unfinished proof work separate. The protected answer stayed hidden. | Passed |
+| AC-04 • portability | [Transfer](../../e2e/transfer.spec.ts) checked standalone and subject histories, restored two books without inference, verified references and rejected damaged content. See also the independent bank in AC-02. | Passed |
+| AC-05 • continuity | [Continuity](../../e2e/continuity.spec.ts) exercised unaided standalone study, review with no active source and the same workflow with available and failing NLP. | Passed |
+
+The [24 recovery cases](resilience.md), [18 AI behavior cases](ai-budget.md), [analysis contract](analysis-contract.md) and LF-01 through LF-24 results in GG-M11–23 above give the fixture boundaries. Earlier measured times and body sizes remain tied to the runs in those reports. There was no live-provider account, authentic prior browser profile or physical IME verification. See [release scope](release-readiness.md), [Desktop instructions](desktop-guide.md) and [Mobile transfer](mobile-transfer.md).

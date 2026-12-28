@@ -1,6 +1,8 @@
 # AutoDidaction
 
-Study an original PDF alongside a conversation. Learning state lives on your device and can travel in a `.autodidaction` file.
+Study an original PDF alongside a conversation, or open **Subjects** to connect books and articles, build a vocabulary bank and practice flashcards. Your working library lives on this device. Use a `.autodidaction` file for one textbook and a `.subject` file for a subject or vocabulary bank.
+
+Start with the [Desktop guide](autodidaction-glossary-harness/reports/desktop-guide.md) for an offline Spanish example, cross-book tutoring, practice and backups. See the [release assessment](autodidaction-glossary-harness/reports/release-readiness.md) for tested environments and known limits.
 
 ## Architecture explorer
 
@@ -8,7 +10,7 @@ See the [interactive architecture guide](interactive_repo_graph/README.md) for t
 
 ## Local development
 
-Use Node.js 22 LTS or 24 LTS and npm. Application code lives at this repository root; `phase2_harness/` is the authoritative specification and verification record.
+Use Node.js 22 LTS or 24 LTS and npm. Application code lives at this repository root. The [GlossaryGarden harness](autodidaction-glossary-harness/GOALS.md) covers the current extension. `phase2_harness/` records the earlier chat-first redesign.
 
 ```sh
 npm ci
@@ -49,13 +51,15 @@ npm run test:e2e:production
 
 Browser tests use installed Google Chrome. Configure Playwright's `channel` if your environment uses another Chromium installation. The fixture PDF is canonical: generation is intentional, not a step before ordinary tests. Run `fixture:generate`, inspect every page, run `fixture:measure`, update measured expectations, and rerun validation when changing it.
 
-Implementation and browser evidence are recorded in `phase2_harness/harness/build-log.md`; test screenshots live under `artifacts/`.
+See the [current verification record](autodidaction-glossary-harness/reports/validation-results.md) and [earlier build log](phase2_harness/harness/build-log.md). Local screenshots live under `artifacts/`.
 
 The production smoke test uses the current `dist/` output, so run `npm run build` first when invoking it separately. `npm run check` handles this order automatically. To use the built application locally, run `npm run build` followed by `npm run preview`.
 
 ## Storage
 
-IndexedDB database `autodidaction`, schema version 1, is the automatic working store. The source PDF is stored as a Blob, so a refresh restores it without local-file permissions. Reader position and learning records are plain validated data, separate from PDF.js objects. Books are identified by their SHA-256-derived UUID rather than a file path; reopening the same PDF resumes that book. A failed file open preserves the current book. Browser storage is subject to the browser's quota and clearing policies, so save portable bundles for durable backups.
+Subjects use a separate IndexedDB database, `autodidaction-subjects`, version 1. Adding a textbook captures an independent copy. Clearing the textbook library leaves subject captures in place. [Export and recovery instructions](autodidaction-glossary-harness/reports/desktop-guide.md#models-privacy-and-recovery) describe deletion, missing sources and which records travel in each file.
+
+Standalone textbooks use the IndexedDB database `autodidaction`, schema version 1. The source PDF is stored as a Blob, so a refresh restores it without local-file permissions. Reader position and learning records are plain validated data, separate from PDF.js objects. Books are identified by their SHA-256-derived UUID rather than a file path; reopening the same PDF resumes that book. A failed file open preserves the current book. Browser storage is subject to the browser's quota and clearing policies, so save portable bundles for durable backups.
 
 ## Portable learning files
 
@@ -99,7 +103,7 @@ Send **Search web for vector addition geometry**. Review and edit the short publ
 
 New keys are entered through a masked field and sent in a same-origin POST to the loopback server for testing or selection. The field clears on activation or provider change. These keys are kept only in process memory and sent to the selected endpoint for authentication. The browser holds a temporary session handle. Switching releases the previous session. Abandoned sessions expire after 12 hours of inactivity or when the server stops. A page reload returns to offline mode and requires re-entering a manually supplied key. Keys can be seen by someone inspecting the local process or the settings request in browser developer tools. This is not an OS keychain. Do not put secrets in model names, URLs, chat, or variables prefixed with `VITE_`.
 
-Existing ChatGPT sign-in credentials continue to use the local runtime's owner-only file in `.autodidaction-private/` (directory 0700, file 0600, unencrypted on disk, ignored by Git and denied by the server). Provider settings, session handles and authentication data are excluded from IndexedDB and learning bundles. Automated tests simulate cloud services and run a real loopback HTTP server for local inference. They require no paid API keys.
+Existing ChatGPT sign-in credentials continue to use the local runtime's owner-only file in `.autodidaction-private/` (directory 0700, file 0600, unencrypted on disk, ignored by Git and denied by the server). Session handles, keys and sign-in credentials stay outside learning records and exports. Saved subject generation jobs retain the provider label, model and a hash of the route. Automated tests simulate cloud services and run a real loopback HTTP server for local inference. They require no paid API keys.
 
 ## Conversation and memory
 
