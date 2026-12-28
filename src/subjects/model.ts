@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { newId, RegionSchema, type BundleData } from '../domain';
 import { scheduleReview } from '../learning/scheduler';
+import { EntrySchema, OccurrenceSchema, validateLexicon } from './lexicalSchema';
 
 export const id = z.string().uuid();
 export const title = z.string().trim().min(1).max(300);
@@ -11,7 +12,9 @@ export const SourceSchema = z.strictObject({
   kind: z.enum(['pdf', 'text']),
   version: hash,
   enabled: z.boolean(),
+  omitted: z.literal(true).optional(),
   removed: z.boolean().optional(),
+  author: title.optional(),
   pages: z.number().int().positive().max(1000000),
   text: z.string().min(1).max(1000000).optional(),
   url: z
@@ -58,6 +61,7 @@ const note = z.strictObject({
   text: memo,
   concept: id.optional(),
   anchor: AnchorSchema.optional(),
+  links: z.array(id).max(24).optional(),
   kind: z.enum(['learner', 'interpretation', 'sentence']),
   corrections: z.array(memo),
   enabled: z.boolean(),
@@ -93,6 +97,8 @@ const shape = z.strictObject({
   rev: z.number().int().nonnegative(),
   sources: array(SourceSchema),
   concepts: array(concept),
+  lexicon: array(EntrySchema),
+  occurrences: array(OccurrenceSchema.extend({ anchor: AnchorSchema })),
   notes: array(note),
   goals: array(goal),
   attempts: array(attempt),
@@ -153,9 +159,11 @@ export const SubjectSchema = shape.superRefine((s, ctx) => {
   const check = (a: Anchor) => {
     if (!validAnchor(sources.get(a.source), a)) fail('Invalid source location.');
   };
+  validateLexicon(s, keys, concepts, check, fail);
   for (const t of s.sources) {
     if (
-      (t.removed && (t.enabled || t.text || t.url)) ||
+      (t.omitted && !t.removed) ||
+      (t.removed && (t.enabled || t.text || t.url || t.author)) ||
       (t.kind === 'text' && !t.removed && !t.text) ||
       (t.kind === 'pdf' && t.text)
     )
@@ -181,7 +189,10 @@ export const SubjectSchema = shape.superRefine((s, ctx) => {
   }
   const notes = new Set(s.notes.map((n) => n.id));
   for (const n of s.notes)
-    if (n.basis?.some((b) => !notes.has(b.note) || b.note === n.id))
+    if (
+      n.links?.some((k) => !concepts.has(k)) ||
+      n.basis?.some((b) => !notes.has(b.note) || b.note === n.id)
+    )
       fail('Invalid observation dependency.');
   for (const r of s.reviews)
     if (scheduleReview(r.priority, r.at) !== r.due)
@@ -193,6 +204,7 @@ export interface SubjectProps {
   subject: Subject;
   anchor?: Anchor;
   passage: string;
+  source?: Source;
   book?: BundleData;
   commit: (edit: (draft: Subject) => void) => Promise<void>;
   jump: (a: Anchor) => void;

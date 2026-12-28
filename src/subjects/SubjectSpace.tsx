@@ -3,7 +3,7 @@ import { ArrowLeft, LibraryBig, BookOpen, MessageSquareText } from 'lucide-react
 import { createEmptyState, newId, type BundleData } from '../domain';
 import { exportBundle, importBundle } from '../bundle/bundle';
 import { downloadFile } from '../bundle/download';
-import { sha256 } from '../reader/hash';
+import { ArticleInput, ArticleReader } from './ArticlePanel';
 import { PdfReader } from '../reader/PdfReader';
 import { fromEmbeddedOutline } from '../source/sourceMap';
 import { PdfView } from '../ui/PdfView';
@@ -28,12 +28,33 @@ import {
   type SubjectProps,
 } from './model';
 import { Knowledge } from './Knowledge';
+import { hideSolutions } from './subjectRequest';
 import { Tutor } from './Tutor';
+import { Bank } from './Bank';
+import { Prepare, BankTransfer } from './Prepare';
+import { NlpSettings } from './NlpSettings';
+import { clearAnalysisCache } from './analysis';
 import './subjects.css';
 
-const tabs = ['Sources', 'Concepts', 'Notes', 'Goals', 'Review', 'Models'] as const;
+const tabs = [
+  'Sources',
+  'Prepare',
+  'Bank',
+  'Concepts',
+  'Notes',
+  'Goals',
+  'Review',
+  'Models',
+] as const;
 type Tab = (typeof tabs)[number];
-type Location = { id: string; source?: string; page?: number };
+type Location = {
+  id: string;
+  source?: string;
+  page?: number;
+  version?: string;
+  start?: number;
+  end?: number;
+};
 const positionKey = 'autodidaction:subject:position';
 function lastLocation(): Location {
   try {
@@ -75,6 +96,7 @@ export function SubjectSpace({
     [busy, setBusy] = useState(false);
   const [tab, setTab] = useState<Tab>('Sources'),
     [pane, setPane] = useState('Library');
+  const [annotations, annotate] = useState<Record<number, string>>({});
   const [newName, setNewName] = useState(''),
     [prompt, setPrompt] = useState<{ text: string; serial: number; concept?: string }>();
   const [selection, select] = useState<Anchor>(),
@@ -111,12 +133,9 @@ export function SubjectSpace({
     () =>
       subscribeSubjectChanges((id) => {
         if (id === loc.id) {
-          setLoc({ id: '' });
-          select(undefined);
+          scope.current = '';
           setPrompt(undefined);
-          warn(
-            'This subject changed in another window. Choose it again to load the latest revision.',
-          );
+          warn('This subject changed in another window. Review any pending choices again.');
         }
         void listSubjects()
           .then(setLibrary)
@@ -125,12 +144,39 @@ export function SubjectSpace({
     [loc.id],
   );
   useEffect(() => {
-    if (ready)
-      localStorage.setItem(
-        positionKey,
-        JSON.stringify({ id: subject?.id ?? '', source: source?.id, page }),
-      );
-  }, [ready, subject?.id, source?.id, page]);
+    if (!ready) return;
+    const valid =
+      source?.version === loc.version &&
+      source?.text !== undefined &&
+      loc.start !== undefined &&
+      loc.end !== undefined &&
+      loc.start >= 0 &&
+      loc.end > loc.start &&
+      loc.end <= source.text.length;
+    if (loc.source && (!source || (loc.start !== undefined && !valid)))
+      warn('The saved passage is missing or changed. Choose an available source.');
+    localStorage.setItem(
+      positionKey,
+      JSON.stringify({
+        id: subject?.id ?? '',
+        source: source?.id,
+        page,
+        version: source?.version,
+        start: valid ? loc.start : undefined,
+        end: valid ? loc.end : undefined,
+      }),
+    );
+  }, [
+    ready,
+    subject?.id,
+    source?.id,
+    source?.version,
+    page,
+    loc.source,
+    loc.version,
+    loc.start,
+    loc.end,
+  ]);
   useEffect(() => {
     let gone = false,
       opened: PdfReader | undefined;
@@ -169,7 +215,7 @@ export function SubjectSpace({
     };
   }, [reader, page, viewKey]);
   const goto = (next: Location, a?: Anchor) => {
-    setLoc(next);
+    setLoc({ ...next, version: a?.version, start: a?.start, end: a?.end });
     select(a);
     setPrompt(undefined);
     notify('');
@@ -250,26 +296,43 @@ export function SubjectSpace({
     run(async () => {
       await save((d) => {
         const item = d.sources.find((x) => x.id === t.id)!;
+        clearAnalysisCache();
         item.removed = true;
         item.enabled = false;
         item.title = 'Unavailable source';
+        delete item.author;
         delete item.url;
         delete item.text;
       });
       if (t.id === loc.source) goto({ id: loc.id });
     });
   }
+  const restored =
+    source?.text &&
+    source.version === loc.version &&
+    loc.start !== undefined &&
+    loc.end !== undefined
+      ? {
+          source: source.id,
+          version: loc.version,
+          start: loc.start,
+          end: loc.end,
+          quote: source.text.slice(loc.start, loc.end),
+        }
+      : undefined;
+  const chosen = selection ?? restored;
   const anchor =
-    selection ??
+    (subject && chosen && chosen.source === source?.id && allowed(subject, chosen)
+      ? chosen
+      : undefined) ??
     (source?.kind === 'pdf' ? { source: source.id, version: source.version, page } : undefined);
-  const passage =
-    selection?.quote ?? source?.text ?? (pdfText?.key === viewKey ? pdfText.text : '');
+  const passage = anchor?.quote ?? source?.text ?? (pdfText?.key === viewKey ? pdfText.text : '');
   const ask = (text: string, concept?: string) => {
     setPrompt({ text, serial: Date.now(), concept });
     setPane('Tutor');
   };
   const common = subject
-    ? { subject, book, commit, jump, anchor, passage, notify, ask }
+    ? { subject, source, book, commit, jump, anchor, passage, notify, ask }
     : undefined;
   const menu = (
     <div className="gg-stack">
@@ -381,6 +444,12 @@ export function SubjectSpace({
       >
         Study without a source
       </button>
+      <ArticleInput
+        add={async (s) => {
+          await commit((d) => d.sources.push(s));
+          goto({ id: subject.id, source: s.id });
+        }}
+      />
       {subject.sources.map((t) => (
         <article key={t.id}>
           <strong>{t.title}</strong>
@@ -441,6 +510,7 @@ export function SubjectSpace({
             )
               run(async () => {
                 await eraseSubject(subject);
+                clearAnalysisCache();
                 setLibrary((l) => l.filter((x) => x.id !== subject.id));
                 goto({ id: '' });
               });
@@ -486,11 +556,20 @@ export function SubjectSpace({
               </div>
             )}
           </div>
-          {selection?.quote && (
+          {source.kind === 'pdf' && anchor?.quote && (
             <div className="gg-quote">
-              {selection.quote.slice(0, 200)}{' '}
+              {anchor.quote.slice(0, 200)}{' '}
               <button onClick={() => select(undefined)}>Clear selection</button>
             </div>
+          )}
+          {source.kind === 'text' && (
+            <ArticleReader
+              key={sourceKey}
+              source={source}
+              anchor={anchor}
+              jump={jump}
+              annotations={annotations}
+            />
           )}
           {source.kind === 'pdf' && reader && book && (
             <PdfView
@@ -599,12 +678,36 @@ export function SubjectSpace({
       <main className="gg-layout">
         <aside className="gg-library">
           {menu}
+          <div hidden={tab !== 'Prepare'}>
+            {common && (
+              <section className="gg-tools">
+                <Prepare
+                  key={viewKey}
+                  {...common}
+                  page={page}
+                  text={
+                    source?.text ??
+                    (pdfText?.key === viewKey ? hideSolutions(pdfText.text, book) : '')
+                  }
+                  annotate={annotate}
+                />
+              </section>
+            )}
+          </div>
           <section key={sourceKey + tab} className="gg-tools">
             {common &&
               (tab === 'Sources' ? (
                 sourceList
               ) : tab === 'Models' ? (
-                <ProviderSettings active={session} sending={false} />
+                <>
+                  <NlpSettings />
+                  <ProviderSettings active={session} sending={false} />
+                </>
+              ) : tab === 'Prepare' ? null : tab === 'Bank' ? (
+                <>
+                  <BankTransfer {...common} />
+                  <Bank {...common} />
+                </>
               ) : (
                 <Knowledge {...common} tab={tab} />
               ))}
@@ -627,15 +730,3 @@ export function SubjectSpace({
   );
 }
 const promptName = (name: string) => window.prompt('Subject name', name);
-export async function captureText(title: string, text: string, url?: string): Promise<Source> {
-  return {
-    id: newId(),
-    title,
-    text,
-    url,
-    version: await sha256(new TextEncoder().encode(text)),
-    kind: 'text',
-    enabled: true,
-    pages: 1,
-  };
-}

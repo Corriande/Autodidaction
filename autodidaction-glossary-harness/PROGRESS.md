@@ -3,7 +3,7 @@
 
 ### Current checkpoint
 
-Branch global_topics_glossary_flashcard_features · 2026-12-28 · inspected f0a7c48 plus checkpoint diff. Active or next work — GG-M11 and GG-M13 · extend subject records and capture articles. M03 transition explicitly authorized in the supplied prompt. No live credentials used. See the dated evidence below.
+Branch global_topics_glossary_flashcard_features · 2026-12-28 · inspected a441542 plus checkpoint diff. Active or next work — GG-M18 · card library and shared attempt contract. M03 transition explicitly authorized in the supplied prompt. No live credentials used. See the dated evidence below.
 
 ### Updating the record
 
@@ -54,13 +54,13 @@ The dependency column lists direct prerequisites within the phase. A dash means 
 
 | Milestone | Outcome | Depends on | Design questions | Status | Latest evidence |
 | --- | --- | --- | --- | --- | --- |
-| GG-M11 | Language knowledge records | — | — | Pending | — |
-| GG-M12 | Grammar and morphology registry | M11 | — | Pending | — |
-| GG-M13 | Article ingestion and text anchors | — | — | Pending | — |
-| GG-M14 | Linguistic analysis and caching | M12, M13 | — | Pending | — |
-| GG-M15 | Vocabulary comparison and preview | M14 | — | Pending | — |
-| GG-M16 | Reading assistance and saved sentences | M15 | — | Pending | — |
-| GG-M17 | Batch approval and vocabulary transfer | M15, M16 | — | Pending | — |
+| GG-M11 | Language knowledge records | — | — | Complete | GG-M11-R01 below |
+| GG-M12 | Grammar and morphology registry | M11 | — | Complete | GG-M12-R01 below |
+| GG-M13 | Article ingestion and text anchors | — | — | Complete | GG-M13-R01 below |
+| GG-M14 | Linguistic analysis and caching | M12, M13 | — | Complete | GG-M14-R01 below |
+| GG-M15 | Vocabulary comparison and preview | M14 | — | Complete | GG-M15-R01 below |
+| GG-M16 | Reading assistance and saved sentences | M15 | — | Complete | GG-M16-R01 below |
+| GG-M17 | Batch approval and vocabulary transfer | M15, M16 | — | Complete | GG-M17-R01 below |
 
 ### Phase 3 — Cards and practice
 
@@ -90,7 +90,7 @@ A phase demonstration can use the milestone evidence directly. Link to the exact
 | --- | --- | --- | --- |
 | 0 | Review the audit and migration proposal. Trace permitted reuse, exclusion and correction. Account for all eight open design questions. | Complete | See dated checks below |
 | 1 | Compare Book B with and without access to the proof observation from Book A. Restore both sources and review links in a clean profile. | Complete | See dated checks below |
-| 2 | Compare Article B with an empty bank and after approved study of Article A. Check ambiguity, declined entries, corrections and independent vocabulary transfer. | Pending | — |
+| 2 | Compare Article B with an empty bank and after approved study of Article A. Check ambiguity, declined entries, corrections and independent vocabulary transfer. | Complete | See dated checks below |
 | 3 | Compare matching with hinted reverse typing. Verify distinct evidence, retry safety, preserved proof difficulty and local game operation. | Pending | — |
 | 4 | Reproduce all five GOALS.md acceptance scenarios on the candidate revision. Link the release recommendation, limitations, explorer revision and Mobile transfer report. | Pending | — |
 
@@ -126,3 +126,7 @@ a69dd37 plus checkpoint diff. [Audit](reports/architecture-audit.md), [turn trac
 ### 2026-12-28 · GG-M04-R01, GG-M05-R01, GG-M06-R01, GG-M07-R01, GG-M08-R01, GG-M09-R01, GG-M10-R01
 
 f0a7c48 plus checkpoint diff. [Phase 1 controls and commands](reports/validation-results.md). 232 tests, lint, typecheck, build and two-PDF isolated Chrome transfer passed. Witnesses cover A–E on bounded serialized requests, no external model runs. Use model, store, subjectRequest and SubjectSpace as integration paths.
+
+### 2026-12-28 · GG-M11-R01, GG-M12-R01, GG-M13-R01, GG-M14-R01, GG-M15-R01, GG-M16-R01, GG-M17-R01
+
+a441542 plus checkpoint diff. [Phase 2 checks and handoff](reports/validation-results.md). 264 Vitest and 4 integrated Chrome cases passed plus lint and production build. See GG-D20/21, reports/analysis-contract.md, preparation.ts checkSelection. External model accuracy unverified.

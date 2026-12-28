@@ -74,7 +74,7 @@ export function merge(s: Subject, id: string, into?: string) {
 
 type NoteInput = Pick<
   Observation,
-  'text' | 'anchor' | 'origin' | 'concept' | 'kind' | 'attempt' | 'createdAt'
+  'text' | 'anchor' | 'origin' | 'links' | 'concept' | 'kind' | 'attempt' | 'createdAt'
 >;
 export function previewNote(s: Subject, input: NoteInput) {
   requireSource(s, input.anchor);

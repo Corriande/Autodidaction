@@ -153,3 +153,11 @@ Engineering decisions accepted under the user's explicit cross-phase authorizati
 - GG-D18 / Q07. Skill-specific review with existing UTC intervals, no inferred mastery.
 - GG-D19 / Q08. Scope before ranking, current corrections only, bounded inference, separate source analysis from personalization.
 
+
+### GG-D20 · 2026-12-28 · a441542 + GG-M11–17
+
+Engineering decision. Keep the book reader. For web content use a browser-only, credentialless CORS request and an inert article/main paragraph extractor with an editable paste fallback. Existing PDF extraction has no HTML mode. This avoids a network proxy and a mandatory parsing dependency. The clean fixture and hostile markup pass, although a complex site may need manual paste. Every capture has a new identity. Mobile must compute the same UTF-8 digest and interpret offsets as UTF-16 code units in the captured text.
+
+### GG-D21 · same revision
+
+Keep a small explicit registry, independent of extracted analyses. A spelling-only lookup would conflate moods and local readings. A fixed complete language model would require speculative schema changes. Reuse concept IDs, retain submitted spans and grammatical alternatives, use NFC with accents intact, require explicit corrections and re-evaluate against the latest records. The disposable per-tab analysis cache avoids writing a second copy of each article to disk. Reopening a tab can require another call. The bank package reuses the subject validator and conflict/fork policy with a distinct deterministic identity. It carries learner-selected terms, correction spans and checked examples, with unavailable origins represented explicitly. The Mobile reader needs the same exclusion and reconciliation rules. See LF-01–24 results.

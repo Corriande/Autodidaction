@@ -109,13 +109,13 @@ function linkedConcept(subject: Subject, anchor?: Anchor, explicit?: string) {
     for (const c of subject.concepts)
       if (c.anchors.some((a) => samePassage(a, anchor))) keys.add(canonical(subject, c.id));
     for (const n of subject.notes)
-      if (n.concept && n.anchor && samePassage(n.anchor, anchor) && readable(subject, n))
-        keys.add(canonical(subject, n.concept));
+      if (n.anchor && samePassage(n.anchor, anchor) && readable(subject, n))
+        for (const k of [n.concept, ...(n.links ?? [])]) if (k) keys.add(canonical(subject, k));
   }
   if (keys.size === 1) return [...keys][0];
 }
 
-function hideSolutions(text: string, book?: BundleData) {
+export function hideSolutions(text: string, book?: BundleData) {
   const prepared = sanitizeStudyText(text);
   if (!book) return prepared;
   const exercises = [
@@ -177,8 +177,9 @@ export function buildSubjectRequest(
     const candidates = subject.notes
       .filter(
         (n) =>
-          (n.concept ? linked.has(n.concept) : !!n.anchor && samePassage(n.anchor, anchor)) &&
-          readable(subject, n),
+          (n.concept
+            ? linked.has(n.concept) || n.links?.some((k) => linked.has(k))
+            : !!n.anchor && samePassage(n.anchor, anchor)) && readable(subject, n),
       )
       .reverse()
       .sort((a, b) => rank(b) - rank(a));

@@ -122,7 +122,9 @@ function MergePreview({ p, from, to }: { p: Props; from: string; to: string }) {
   const s = p.subject;
   const related = (key?: string) => key && [from, to].includes(canonical(s, key));
   const anchors = s.concepts.filter((c) => related(c.id)).flatMap((c) => c.anchors);
-  const notes = s.notes.filter((n) => related(n.concept) && readable(s, n));
+  const notes = s.notes.filter(
+    (n) => (related(n.concept) || n.links?.some(related)) && readable(s, n),
+  );
   const schedules = s.reviews.filter((r) => related(r.concept));
   const attempts = s.attempts.filter((a) => related(a.concept) && allowed(s, a.anchor));
   const collisions = schedules.some((r, i) =>
@@ -154,7 +156,9 @@ function ConceptEntry({ p, c }: { p: Props; c: Concept }) {
     [into, setInto] = useState('');
   const linked = p.anchor && c.anchors.some((a) => samePassage(a, p.anchor!));
   const notes = s.notes.filter(
-    (n) => n.concept && canonical(s, n.concept) === canonical(s, c.id) && readable(s, n),
+    (n) =>
+      [n.concept, ...(n.links ?? [])].some((k) => k && canonical(s, k) === canonical(s, c.id)) &&
+      readable(s, n),
   );
   return (
     <article className="gg-stack">

@@ -252,6 +252,15 @@ const Manifest = z
 
 export async function exportSubject(s: Subject): Promise<Uint8Array> {
   const { subject, assets, digests } = await snapshot(s);
+  return pack(subject, assets, digests);
+}
+export async function exportBank(s: Subject, examples: string[] = []) {
+  const { subject } = await snapshot(s, 'bank');
+  const { bankCopy } = await import('./bankCopy');
+  const copy = await bankCopy(subject, examples);
+  return pack(copy, {}, {});
+}
+function pack(subject: Subject, assets: Assets, digests: Snapshot['digests']) {
   const metadata = strToU8(
     JSON.stringify({ format: 'autodidaction-subject', version: 1, subject, digests }),
   );

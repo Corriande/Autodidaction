@@ -5,13 +5,13 @@ Keep one current checkpoint here. Replace the snapshot and next action at each h
 
 ## Current snapshot
 
-2026-12-28 • global_topics_glossary_flashcard_features • f0a7c48 plus checkpoint changes. Run git status and git log -1 for exact worktree. Last verified group 04,05,06,07,08,09,10. See PROGRESS.md and GG-D12–19. All phases authorized, M22 retired. New branch remains local. External providers unverified. No blocking dependency on credentials.
+2026-12-28 • global_topics_glossary_flashcard_features • a441542 plus checkpoint changes. Run git status and git log -1 for exact worktree. Last verified group 11,12,13,14,15,16,17. See PROGRESS.md and GG-D12–19. All phases authorized, M22 retired. New branch remains local. External providers unverified. No blocking dependency on credentials.
 
-[Phase 1 controls and commands](reports/validation-results.md). 232 tests, lint, typecheck, build and two-PDF isolated Chrome transfer passed. Witnesses cover A–E on bounded serialized requests, no external model runs. Use model, store, subjectRequest and SubjectSpace as integration paths.
+[Phase 2 checks and handoff](reports/validation-results.md). 264 Vitest and 4 integrated Chrome cases passed plus lint and production build. See GG-D20/21, reports/analysis-contract.md, preparation.ts checkSelection. External model accuracy unverified.
 
 ## Next action
 
-GG-M11 and GG-M13 · extend subject records and capture articles
+GG-M18 · card library and shared attempt contract
 
 ## Resuming an interrupted session
 
