@@ -19,6 +19,7 @@ import {
   LearningNoteSchema,
   PageContextSchema,
   ReviewItemSchema,
+  SubjectContextSchema,
   TOCNodeSchema,
   TutorResponseSchema,
   TutorStateProposalSchema,
@@ -48,6 +49,7 @@ const selectedSchema = z
   .strict();
 export const TransportRequestSchema = z
   .object({
+    subjectContext: SubjectContextSchema.optional(),
     bookId: z.string().uuid().optional(),
     requestId: z.string().uuid().optional(),
     pageCount: z.number().int().positive().optional(),
@@ -91,6 +93,7 @@ export const TransportRequestSchema = z
     purpose: z
       .enum([
         'chat',
+        'subject',
         'note',
         'review-proposal',
         'review-practice',

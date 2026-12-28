@@ -21,6 +21,37 @@ export class MockTutorProvider implements TutorProvider {
       this.failNext = false;
       throw new Error(scenarios.providerFailure.error.message);
     }
+    if (request.purpose === 'subject' && request.subjectContext) {
+      const { observations, concept } = request.subjectContext;
+      const note = observations[0];
+      const prefix = note
+        ? `From ${note.location}, your ${note.corrected ? 'corrected ' : ''}${note.kind === 'interpretation' ? 'approved interpretation' : 'note'} says “${note.text.slice(0, 400)}”. `
+        : '';
+      const polynomial = /polynomial/i.test(request.pageContext.text ?? '');
+      const proof = /\b(proof|prove|independence)\b/i.test(
+        [request.userMessage, concept].join(' '),
+      );
+      const linear =
+        polynomial ||
+        /\b(linear|independence|vectors?)\b/i.test(
+          [request.userMessage, concept, request.pageContext.text].join(' '),
+        );
+      const exercise = /\b(exercise|practice)\b/i.test(request.userMessage);
+      const tip =
+        proof && !linear
+          ? 'Which assumptions can you use, and what exactly does the conclusion require? Try rewriting it using the definition.'
+          : proof
+            ? polynomial && /coefficient/i.test(note?.text ?? '')
+              ? 'Practice the coefficient step. In a zero linear combination of the polynomials, what equation comes from the constant term?'
+              : (exercise ? 'Try this proof exercise. ' : '') +
+                'How would you set up a linear combination of the ' +
+                (polynomial ? 'polynomials' : 'vectors') +
+                ' that equals zero? What would you need to show about its weights?'
+            : 'Using ' +
+              (concept ?? 'the central idea') +
+              ', can you explain this in your own words and give a new example?';
+      return { message: prefix + tip, proposals: [] };
+    }
     if (request.retrieval?.result) {
       const result = request.retrieval.result;
       const first = result.sources[0];

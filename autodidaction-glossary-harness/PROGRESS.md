@@ -3,7 +3,7 @@
 
 ### Current checkpoint
 
-Branch global_topics_glossary_flashcard_features · 2026-12-28 · inspected a69dd37 plus checkpoint diff. Active or next work — GG-M04 subject selection and storage. M03 transition explicitly authorized in the supplied prompt. No live credentials used. See the dated evidence below.
+Branch global_topics_glossary_flashcard_features · 2026-12-28 · inspected f0a7c48 plus checkpoint diff. Active or next work — GG-M11 and GG-M13 · extend subject records and capture articles. M03 transition explicitly authorized in the supplied prompt. No live credentials used. See the dated evidence below.
 
 ### Updating the record
 
@@ -42,13 +42,13 @@ The dependency column lists direct prerequisites within the phase. A dash means 
 
 | Milestone | Outcome | Depends on | Design questions | Status | Latest evidence |
 | --- | --- | --- | --- | --- | --- |
-| GG-M04 | Subject workspaces | — | GG-Q01, GG-Q04 | Pending | — |
-| GG-M05 | Source identity and locations | M04 | GG-Q02, GG-Q03 | Pending | — |
-| GG-M06 | Knowledge identities and occurrences | M05 | GG-Q06 | Pending | — |
-| GG-M07 | Observations, corrections and evidence | M06 | GG-Q05 | Pending | — |
-| GG-M08 | Curriculum and review targets | M07 | GG-Q07 | Pending | — |
-| GG-M09 | Migration and portable state | M08 | — | Pending | — |
-| GG-M10 | Cross-source tutor retrieval | M08, M09 | GG-Q08 | Pending | — |
+| GG-M04 | Subject workspaces | — | GG-Q01, GG-Q04 | Complete | GG-M04-R01 below |
+| GG-M05 | Source identity and locations | M04 | GG-Q02, GG-Q03 | Complete | GG-M05-R01 below |
+| GG-M06 | Knowledge identities and occurrences | M05 | GG-Q06 | Complete | GG-M06-R01 below |
+| GG-M07 | Observations, corrections and evidence | M06 | GG-Q05 | Complete | GG-M07-R01 below |
+| GG-M08 | Curriculum and review targets | M07 | GG-Q07 | Complete | GG-M08-R01 below |
+| GG-M09 | Migration and portable state | M08 | — | Complete | GG-M09-R01 below |
+| GG-M10 | Cross-source tutor retrieval | M08, M09 | GG-Q08 | Complete | GG-M10-R01 below |
 
 ### Phase 2 — Language acquisition
 
@@ -89,7 +89,7 @@ A phase demonstration can use the milestone evidence directly. Link to the exact
 | Phase | Demonstration | Status | Evidence and outstanding limits |
 | --- | --- | --- | --- |
 | 0 | Review the audit and migration proposal. Trace permitted reuse, exclusion and correction. Account for all eight open design questions. | Complete | See dated checks below |
-| 1 | Compare Book B with and without access to the proof observation from Book A. Restore both sources and review links in a clean profile. | Pending | — |
+| 1 | Compare Book B with and without access to the proof observation from Book A. Restore both sources and review links in a clean profile. | Complete | See dated checks below |
 | 2 | Compare Article B with an empty bank and after approved study of Article A. Check ambiguity, declined entries, corrections and independent vocabulary transfer. | Pending | — |
 | 3 | Compare matching with hinted reverse typing. Verify distinct evidence, retry safety, preserved proof difficulty and local game operation. | Pending | — |
 | 4 | Reproduce all five GOALS.md acceptance scenarios on the candidate revision. Link the release recommendation, limitations, explorer revision and Mobile transfer report. | Pending | — |
@@ -122,3 +122,7 @@ No runs recorded. Append a dated entry for each substantive checkpoint. Use a st
 ### 2026-12-28 · GG-M00-R01, GG-M01-R01, GG-M02-R01, GG-M03-R01
 
 a69dd37 plus checkpoint diff. [Audit](reports/architecture-audit.md), [turn trace](reports/baseline.md), [migration](reports/migration-plan.md). npm test 209 passed, build, lint, fixture and types passed. Seven targeted Chrome cases passed. No live service testing. Review accepted under explicit delegation.
+
+### 2026-12-28 · GG-M04-R01, GG-M05-R01, GG-M06-R01, GG-M07-R01, GG-M08-R01, GG-M09-R01, GG-M10-R01
+
+f0a7c48 plus checkpoint diff. [Phase 1 controls and commands](reports/validation-results.md). 232 tests, lint, typecheck, build and two-PDF isolated Chrome transfer passed. Witnesses cover A–E on bounded serialized requests, no external model runs. Use model, store, subjectRequest and SubjectSpace as integration paths.

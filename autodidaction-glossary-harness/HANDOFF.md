@@ -5,13 +5,13 @@ Keep one current checkpoint here. Replace the snapshot and next action at each h
 
 ## Current snapshot
 
-2026-12-28 • global_topics_glossary_flashcard_features • a69dd37 plus checkpoint changes. Run git status and git log -1 for exact worktree. Last verified group 00,01,02,03. See PROGRESS.md and GG-D12–19. All phases authorized, M22 retired. New branch remains local. External providers unverified. No blocking dependency on credentials.
+2026-12-28 • global_topics_glossary_flashcard_features • f0a7c48 plus checkpoint changes. Run git status and git log -1 for exact worktree. Last verified group 04,05,06,07,08,09,10. See PROGRESS.md and GG-D12–19. All phases authorized, M22 retired. New branch remains local. External providers unverified. No blocking dependency on credentials.
 
-[Audit](reports/architecture-audit.md), [turn trace](reports/baseline.md), [migration](reports/migration-plan.md). npm test 209 passed, build, lint, fixture and types passed. Seven targeted Chrome cases passed. No live service testing. Review accepted under explicit delegation.
+[Phase 1 controls and commands](reports/validation-results.md). 232 tests, lint, typecheck, build and two-PDF isolated Chrome transfer passed. Witnesses cover A–E on bounded serialized requests, no external model runs. Use model, store, subjectRequest and SubjectSpace as integration paths.
 
 ## Next action
 
-GG-M04 subject selection and storage
+GG-M11 and GG-M13 · extend subject records and capture articles
 
 ## Resuming an interrupted session
 

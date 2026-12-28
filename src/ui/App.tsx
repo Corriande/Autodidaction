@@ -1,3 +1,4 @@
+import { SubjectSpace } from '../subjects/SubjectSpace';
 import { SearchSettings } from './SearchSettings';
 import { Practice } from './Practice';
 import { ExtractionSettings } from './ExtractionSettings';
@@ -44,6 +45,13 @@ export function App() {
     [tutorOpenSignal, setTutorOpenSignal] = useState(0);
   const input = useRef<HTMLInputElement>(null),
     bundleInput = useRef<HTMLInputElement>(null);
+  const [subjects, setSubjects] = useState(
+    () => sessionStorage.getItem('autodidaction.subject.open') === 'yes',
+  );
+  function showSubjects(open: boolean) {
+    sessionStorage.setItem('autodidaction.subject.open', open ? 'yes' : 'no');
+    setSubjects(open);
+  }
   const [fileBusy, setFileBusy] = useState(false);
   const [focusedMessage, setFocusedMessage] = useState<string>();
   function showTutor(messageId?: string) {
@@ -115,7 +123,20 @@ export function App() {
     setFileBusy(true);
     try {
       const candidate = await importBundle(new Uint8Array(await file.arrayBuffer()));
-      await environment.replace(candidate);
+      await environment.replace(candidate, async (previous) => {
+        const backup = await exportBundle(previous);
+        const incoming = await exportBundle(candidate);
+        if (backup.length === incoming.length && backup.every((b, i) => incoming[i] === b))
+          return true;
+        if (
+          !confirm(
+            'Another study history for this PDF is already saved. Download its backup and replace it with the imported history? Cancel to keep the current book. You can also add the file separately under Subjects.',
+          )
+        )
+          return false;
+        downloadFile(backup, 'previous-history.autodidaction');
+        return true;
+      });
       setSelectedText('');
     } catch (e) {
       environment.error(e);
@@ -142,6 +163,8 @@ export function App() {
         })
         .catch(environment.error);
   }
+  if (subjects)
+    return <SubjectSpace standalone={snapshot.data} close={() => showSubjects(false)} />;
   const reading = (
     <section className="reading-pane">
       {reader && state ? (
@@ -253,6 +276,9 @@ export function App() {
           </span>
         </a>
         <div className="header-actions">
+          <button disabled={busy || fileBusy} onClick={() => showSubjects(true)}>
+            Subjects
+          </button>
           <span className="local-badge">{busy ? 'Loading…' : 'Saved on this device'}</span>
           {state && (
             <button onClick={() => input.current?.click()} disabled={busy || fileBusy}>
@@ -312,7 +338,7 @@ export function App() {
               onClick={() => {
                 if (
                   confirm(
-                    'Clear all local textbooks and learning state? Export a learning-state file first if you want to keep it.',
+                    'Clear standalone textbooks and their learning state? Subject snapshots are kept. Export a learning-state file first if you want to keep it.',
                   )
                 )
                   void environment.clear().catch(environment.error);

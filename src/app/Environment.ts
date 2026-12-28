@@ -116,8 +116,12 @@ export class Environment {
       await previous?.destroy();
     });
   }
-  async replace(data: BundleData) {
+  async replace(data: BundleData, acceptReplacement?: (existing: BundleData) => Promise<boolean>) {
     return this.exclusive(async () => {
+      if (acceptReplacement) {
+        const previous = await this.repository.load(data.state.book.id);
+        if (previous && !(await acceptReplacement(previous))) return;
+      }
       const reader = await PdfReader.open(data.pdf, data.state.book.fileName);
       try {
         await this.repository.save(data);

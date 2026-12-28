@@ -1,0 +1,245 @@
+.gg {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  color: #25352e;
+}
+.gg-top,
+.gg-head,
+.gg-row,
+.gg-alert,
+.gg-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.gg-top,
+.gg-head {
+  padding: 13px 16px;
+  border-bottom: 1px solid #dce2d8;
+  background: #fffef9;
+  justify-content: space-between;
+}
+.gg-top b,
+.gg h3,
+.gg-intro h1 {
+  font-family: Georgia, serif;
+  font-size: 21px;
+  font-weight: 400;
+}
+.gg-top b,
+.gg-top small,
+.gg-head strong {
+  max-width: 47%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.gg-layout {
+  display: grid;
+  grid-template-columns: clamp(285px, 24vw, 390px) minmax(0, 1fr) clamp(325px, 28vw, 490px);
+  flex: 1;
+  min-height: 0;
+}
+.gg-layout > *,
+.gg-tools,
+.gg-row > *,
+.gg-stack > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gg-layout > aside,
+.gg-reader {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.gg-layout > aside {
+  background: #fffef9;
+  padding: 16px;
+}
+.gg-library {
+  border-right: 1px solid #dce2d8;
+}
+.gg-chat {
+  border-left: 1px solid #dce2d8;
+}
+.gg-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  gap: 6px;
+}
+.gg-chat > .gg-head {
+  padding: 2px 0 14px;
+  margin-bottom: 14px;
+}
+.gg-stack,
+.gg article,
+.gg-tools {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.gg .gg-tools {
+  margin-top: 18px;
+}
+.gg button,
+.gg-file {
+  padding: 8px 11px;
+  font-size: 13px;
+  min-height: 34px;
+}
+.gg :is(input, textarea, select) {
+  font: inherit;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  border: 1px solid #c8d2c7;
+  background: white;
+  border-radius: 7px;
+  color: inherit;
+  padding: 9px;
+}
+.gg input:is([type='number']) {
+  width: 68px;
+}
+.gg input:is([type='checkbox'], [type='radio']) {
+  width: auto;
+  accent-color: #315c49;
+}
+.gg textarea {
+  resize: vertical;
+  min-height: 76px;
+}
+.gg :is(h3, h4, p) {
+  margin: 0;
+}
+.gg label {
+  font-size: 13px;
+}
+.gg label :is(textarea, select, input:not([type='checkbox'])) {
+  margin-top: 5px;
+}
+.gg label.gg-file {
+  border: 1px dashed #b3c4b7;
+  position: relative;
+  border-radius: 8px;
+  text-align: center;
+  cursor: pointer;
+  background: #f4f7f0;
+  color: #315c49;
+  overflow: hidden;
+  display: block;
+}
+.gg-file:focus-within {
+  outline: 2px solid #53735d;
+}
+.gg-file input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+  margin: 0 !important;
+}
+.gg button[aria-pressed='true'] {
+  color: #153d2a;
+  background: #dfeadd;
+  border-color: #abc2ae;
+}
+.gg nav.gg-row {
+  gap: 4px;
+  border-bottom: 1px solid #dce2d8;
+  padding-bottom: 14px;
+}
+.gg nav.gg-row button {
+  font-weight: 550;
+  font-size: 12px;
+  padding: 6px 9px;
+}
+.gg :is(p, small, article) {
+  line-height: 1.55;
+}
+.gg small,
+.gg .fine {
+  color: #57685b;
+  font-size: 12px;
+}
+.gg article,
+.gg-quote {
+  background: #f7f8f3;
+  border-radius: 10px;
+  padding: 13px;
+  border: 1px solid #e0e6dc;
+  gap: 8px;
+}
+.gg-alert {
+  background: #e5efe4;
+  padding: 6px 14px;
+  justify-content: space-between;
+}
+.gg-alert[role='alert'] {
+  background: #fce8d9;
+  color: #7c391a;
+}
+.gg-switch {
+  display: none;
+}
+.gg-intro {
+  max-width: 490px;
+  padding: 10vh 8%;
+  margin: auto;
+}
+.gg-intro h1 {
+  font-size: clamp(27px, 3.2vw, 46px);
+  letter-spacing: -1px;
+  line-height: 1.12;
+}
+.gg-intro p {
+  font-size: 16px;
+  margin-bottom: 24px;
+  color: #526459;
+}
+.gg-quote {
+  margin: 12px;
+}
+.gg-reader .pdf-scroll {
+  height: auto;
+  overflow: visible;
+}
+@media (max-width: 1050px) {
+  .gg-layout {
+    display: block;
+    overflow: hidden;
+  }
+  .gg-switch {
+    display: flex;
+    padding: 7px 10px;
+    background: #fffef9;
+    border-bottom: 1px solid #dce2d8;
+  }
+  .gg-switch button {
+    flex: 1;
+  }
+  .gg-layout > * {
+    height: 100%;
+  }
+  .gg:not([data-pane='Library']) .gg-library,
+  .gg:not([data-pane='Reader']) .gg-reader,
+  .gg:not([data-pane='Tutor']) .gg-chat {
+    display: none;
+  }
+  .gg-top {
+    padding: 8px 12px;
+    gap: 4px;
+  }
+  .gg-top small {
+    max-width: 100%;
+    width: 100%;
+  }
+  .gg .gg-head strong {
+    max-width: 95%;
+  }
+}

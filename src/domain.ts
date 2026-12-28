@@ -264,7 +264,26 @@ export interface SelectedHighlight {
   highlight: Highlight;
   image: string;
 }
+// A projection for subject turns. It contains no storage handles or editable records.
+export const SubjectContextSchema = z
+  .strictObject({
+    target: z.enum(['pdf', 'passage', 'subject', 'analysis']),
+    concept: text(300).optional(),
+    goals: z.array(text(300)).max(2),
+    observations: z
+      .array(
+        z.strictObject({
+          kind: z.enum(['learner', 'interpretation', 'sentence']),
+          text: text(4000),
+          location: text(400),
+          corrected: z.boolean(),
+        }),
+      )
+      .max(6),
+  })
+  .refine((value) => JSON.stringify(value).length <= 4000, 'Reduce subject evidence.');
 export interface TutorRequest {
+  subjectContext?: z.infer<typeof SubjectContextSchema>;
   bookId?: string;
   pageCount?: number;
   requestId?: string;
@@ -298,6 +317,7 @@ export interface TutorRequest {
   selectedHighlights?: SelectedHighlight[];
   purpose?:
     | 'chat'
+    | 'subject'
     | 'note'
     | 'review-proposal'
     | 'review-practice'
