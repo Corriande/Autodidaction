@@ -362,13 +362,7 @@ export function Prepare(p: Props) {
                           <button
                             onClick={() => {
                               jump(h.sentence);
-                              ask(
-                                'Explain “' +
-                                  h.item.surface +
-                                  '” in this sentence. ' +
-                                  h.reasons.join('. '),
-                                h.links[0],
-                              );
+                              ask('Explain “' + h.item.surface + '” in this sentence.', h.links[0]);
                             }}
                           >
                             Explain

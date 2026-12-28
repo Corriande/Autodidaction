@@ -110,6 +110,7 @@ export function SubjectSpace({
   const [previous, remember] = useState<Anchor>();
   const [request, prepare] = useState<{ filter: string }>();
   const [conversation, draft] = useState<{ scope: string; text: string; notes: string[] }>();
+  const [remoteRevision, refreshEditors] = useState(0);
   const [tab, setTab] = useState<Tab>('Sources'),
     [pane, setPane] = useState('Library');
   const [annotations, annotate] = useState<Record<number, string>>({});
@@ -167,6 +168,7 @@ export function SubjectSpace({
         if (id === loc.id) {
           scope.current = '';
           clearAnalysisCache();
+          refreshEditors((v) => v + 1);
           setPrompt(undefined);
           warn('This subject changed in another window. Review any pending choices again.');
         }
@@ -837,7 +839,7 @@ export function SubjectSpace({
               </section>
             )}
           </div>
-          <section key={sourceKey + tab} className="gg-tools">
+          <section key={sourceKey + tab + remoteRevision} className="gg-tools">
             {common &&
               (tab === 'Sources' ? (
                 sourceList

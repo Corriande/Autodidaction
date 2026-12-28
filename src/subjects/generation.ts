@@ -196,9 +196,9 @@ export async function createPreview(
         material = h.extractedText;
       } else {
         const n = book.state.notes.find((v) => v.id === input.id);
-        if (!n || n.sourcePages?.some((page) => protectedPage(book, page)))
+        if (!n?.sourcePages?.length || n.sourcePages.some((page) => protectedPage(book, page)))
           throw Error('This textbook note is unavailable.');
-        if (n.sourcePages?.length) anchor = { ...base, page: n.sourcePages[0] };
+        anchor = { ...base, page: n.sourcePages[0] };
         label = 'Textbook note';
         material = n.body;
       }

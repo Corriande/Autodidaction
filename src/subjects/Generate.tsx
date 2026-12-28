@@ -268,11 +268,13 @@ function Workspace(p: Generator) {
           Textbook note
           <select value={id} onChange={(e) => pick(e.target.value)}>
             <option value="">Choose…</option>
-            {book?.state.notes.map((n) => (
-              <option key={n.id} value={n.id}>
-                {n.title ?? 'Note'} · {n.id.slice(-6)}
-              </option>
-            ))}
+            {book?.state.notes
+              .filter((n) => n.sourcePages?.length)
+              .map((n) => (
+                <option key={n.id} value={n.id}>
+                  {n.title ?? 'Note'} · {n.id.slice(-6)}
+                </option>
+              ))}
           </select>
         </label>
       )}

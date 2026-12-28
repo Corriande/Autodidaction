@@ -3,7 +3,7 @@
 
 ### Current checkpoint
 
-Branch global_topics_glossary_flashcard_features · 2026-12-28 · inspected 635a694 plus checkpoint diff. Active or next work — GG-M26 · finish full regression gate, then reconcile the committed candidate in GG-M27. M03 transition explicitly authorized in the supplied prompt. No live credentials used. See the dated evidence below.
+Branch global_topics_glossary_flashcard_features · 2026-12-28 · inspected e1f6e31 plus checkpoint diff. Active or next work — GG-M27 · advance the explorer to the reviewed Desktop revision. M03 transition explicitly authorized in the supplied prompt. No live credentials used. See the dated evidence below.
 
 ### Updating the record
 
@@ -78,7 +78,7 @@ The dependency column lists direct prerequisites within the phase. A dash means 
 | --- | --- | --- | --- | --- | --- |
 | GG-M24 | Chat-first workflow integration | — | — | Complete | GG-M24-R01 below |
 | GG-M25 | Provider behavior and inference cost | M24 | — | Complete | GG-M25-R01 below |
-| GG-M26 | Resilience, migration and regression | M24 | — | Pending | — |
+| GG-M26 | Resilience, migration and regression | M24 | — | Complete | GG-M26-R01 below |
 | GG-M27 | Architecture explorer refresh | M25, M26 | — | Pending | — |
 | GG-M28 | Release assessment and Mobile handoff | M27 | — | Pending | — |
 
@@ -142,3 +142,7 @@ a441542 plus checkpoint diff. [Phase 2 checks and handoff](reports/validation-re
 ### 2026-12-28 · GG-M25-R01
 
 635a694 plus checkpoint diff. [Inference ledger](reports/ai-budget.md), [resilience runs](reports/resilience.md). 305 tests, lint, types, fixture and build passed. Recovery tests passed after observing the IDB version transaction abort. Full development and production Chrome gate in progress. No live provider inferences.
+
+### 2026-12-28 · GG-M26-R01
+
+e1f6e31 plus checkpoint diff. [Recovery matrix](reports/resilience.md) and [final review](reports/validation-results.md). Full npm run check passed on e1f6e31. Four further fixes passed focused checks and a new complete gate is running before the release decision. Profile, live model and physical failure limits remain explicit.

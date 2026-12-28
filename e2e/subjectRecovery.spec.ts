@@ -21,6 +21,12 @@ test('RM13 another window changes a grammar proposal, other reviewed choices sur
   page: p,
 }) => {
   const other = await capture(p);
+  const linked = p.getByRole('checkbox', { name: 'Use linked learning' });
+  await linked.uncheck();
+  await click(p, sentence);
+  await expect(linked).not.toBeChecked();
+  await p.reload();
+  await expect(linked).not.toBeChecked();
   await click(p, 'Prepare');
   await click(p, 'Analyze passage');
   for (const [word, mode] of [
@@ -47,6 +53,7 @@ test('RM13 another window changes a grammar proposal, other reviewed choices sur
   await click(p, 'Bank');
   await expect(p.locator('.gg-library')).toContainText('días');
   await expect(p.locator('.gg-library')).toContainText('imperfect indicative');
+  await expect(linked).not.toBeChecked();
   await other.close();
 });
 test('RM15,22 revoke during analysis, ignore late output and clear the disposable subject library', async ({
@@ -114,5 +121,30 @@ test('RM15,22 revoke during analysis, ignore late output and clear the disposabl
   await expect(p.locator('.gg-top b')).toHaveText('Subjects');
   await p.reload();
   await expect(p.getByLabel('Study subject').locator('option')).toHaveCount(1);
+  await other.close();
+});
+
+test('a remote revocation closes an editor when a different source is open', async ({
+  page: p,
+}) => {
+  const other = await capture(p);
+  await click(p, sentence);
+  await click(p, 'Cards');
+  await p.getByRole('textbox', { name: 'Front', exact: true }).fill('Scoped content');
+  await p.getByRole('textbox', { name: 'Back', exact: true }).fill('Independent window');
+  await p.getByLabel('Link current passage').check();
+  await click(p, 'Save card');
+  await expect(p.getByText('Card added.')).toBeVisible();
+  await click(p, 'Sources');
+  await click(p, 'Study without a source');
+  await click(p, 'Cards');
+  await click(p, 'Edit card');
+  await expect(p.getByRole('textbox', { name: 'Front', exact: true })).toHaveValue(
+    'Scoped content',
+  );
+  await click(other, 'Withhold');
+  await expect(p.getByRole('alert')).toContainText('another window');
+  await expect(p.getByRole('button', { name: 'Save revision' })).toHaveCount(0);
+  await expect(p.locator('.gg-library')).not.toContainText('Scoped content');
   await other.close();
 });

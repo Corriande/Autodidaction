@@ -78,7 +78,9 @@ export function Tutor(props: Props) {
   const version = useSyncExternalStore(tutorRuntime.subscribe, () => tutorRuntime.selectionVersion);
   const { subject, anchor, prompt } = props;
   const [question, setQuestion] = useState('');
-  const [memory, enable] = useState(true);
+  const [memory, enable] = useState(
+    () => sessionStorage.getItem('autodidaction:subject:linked') !== 'off',
+  );
   useEffect(() => {
     if (prompt) setQuestion(prompt.text);
   }, [prompt]);
@@ -312,6 +314,10 @@ function Discussion(
             checked={memory}
             disabled={busy}
             onChange={(e) => {
+              sessionStorage.setItem(
+                'autodidaction:subject:linked',
+                e.target.checked ? 'on' : 'off',
+              );
               enable(e.target.checked);
               reset();
             }}

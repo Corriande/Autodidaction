@@ -246,6 +246,57 @@ it('resumes a draft from a clean import, protects the textbook solution and keep
   expect(book.state.practice[0].attempts).toEqual([]);
 });
 
+it('keeps unlinked exercise reviews separate from linked proofs and from other problems', async () => {
+  const { s, card } = fixture();
+  const book = await sampleBundle(false);
+  const source: Source = {
+    id: newId(),
+    kind: 'pdf',
+    version: book.state.book.sha256,
+    pages: book.state.book.pageCount,
+    title: book.state.book.title,
+    enabled: true,
+  };
+  s.sources.push(source);
+  function complete(page: number, number: string, concept?: string) {
+    const anchor = { source: source.id, version: source.version, page };
+    const passage = 'Exercise ' + number + '. Prove the result.';
+    startMixed(
+      s,
+      { subject: s, book, source, anchor, passage },
+      page + '/' + number,
+      card.id,
+      concept,
+    );
+    const session = s.mixed!.session;
+    advanceCard(s, session);
+    advanceCard(s, session, 'Good');
+    submitProblem(s, session, 'Proof', 'Completed', false);
+    return s.attempts.at(-1)!.id;
+  }
+  acceptReview(s, complete(2, '1', card.concepts[0]), at);
+  const linked = structuredClone(s.reviews[0]);
+  const first = complete(2, '2');
+  expect(recommendations(s, at).find((p) => p.a.id === first)?.existing).toBeUndefined();
+  acceptReview(s, first, at);
+  expect(s.reviews[0]).toEqual(linked);
+  const nextPage = complete(3, '2');
+  const nextNumber = complete(2, '3');
+  const repeat = complete(2, '2');
+  const problems = recommendations(s, at).filter((p) => p.a.problemResult);
+  expect(problems.map((p) => p.a.id)).toEqual([repeat, nextNumber, nextPage]);
+  expect(problems.map((p) => p.existing?.attempt)).toEqual([first, undefined, undefined]);
+  acceptReview(s, repeat, at);
+  acceptReview(s, nextPage, at);
+  acceptReview(s, nextNumber, at);
+  expect(SubjectSchema.parse(s).reviews.map((r) => r.attempt)).toEqual([
+    linked.attempt,
+    repeat,
+    nextPage,
+    nextNumber,
+  ]);
+});
+
 it('rejects nonunique questions and keeps saved observation restrictions on linked card evidence', async () => {
   const { s, r } = fixture();
   const book = await sampleBundle(false);

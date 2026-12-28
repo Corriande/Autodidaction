@@ -5,13 +5,13 @@ Keep one current checkpoint here. Replace the snapshot and next action at each h
 
 ## Current snapshot
 
-2026-12-28 • global_topics_glossary_flashcard_features • 635a694 plus checkpoint changes. Run git status and git log -1 for exact worktree. Last verified group 25. See PROGRESS.md and GG-D12–19. All phases authorized, M22 retired. New branch remains local. External providers unverified. No blocking dependency on credentials.
+2026-12-28 • global_topics_glossary_flashcard_features • e1f6e31 plus checkpoint changes. Run git status and git log -1 for exact worktree. Last verified group 26. See PROGRESS.md and GG-D12–19. All phases authorized, M22 retired. New branch remains local. External providers unverified. No blocking dependency on credentials.
 
-[Inference ledger](reports/ai-budget.md), [resilience runs](reports/resilience.md). 305 tests, lint, types, fixture and build passed. Recovery tests passed after observing the IDB version transaction abort. Full development and production Chrome gate in progress. No live provider inferences.
+[Recovery matrix](reports/resilience.md) and [final review](reports/validation-results.md). Full npm run check passed on e1f6e31. Four further fixes passed focused checks and a new complete gate is running before the release decision. Profile, live model and physical failure limits remain explicit.
 
 ## Next action
 
-GG-M26 · finish full regression gate, then reconcile the committed candidate in GG-M27
+GG-M27 · advance the explorer to the reviewed Desktop revision
 
 ## Resuming an interrupted session
 

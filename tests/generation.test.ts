@@ -213,6 +213,10 @@ it('M19 checks math highlights, notes, passage references, revocation and stale 
   expect(draft.rows[0].anchor?.region).toEqual(p.book.state.highlights[0].region);
   const note = await createPreview(p, { kind: 'bookNote', id: p.book.state.notes[0].id }, signal());
   expect(note.rows[0].anchor?.page).toEqual(6);
+  delete p.book.state.notes[0].sourcePages;
+  await expect(
+    createPreview(p, { kind: 'bookNote', id: p.book.state.notes[0].id }, signal()),
+  ).rejects.toThrow(/unavailable/);
   expect(() => approveCards({ ...p.subject, rev: 10 }, draft, draft.rows)).toThrow(/preview/);
   p.subject.sources[0].enabled = false;
   expect(() => approveCards(p.subject, draft, draft.rows)).toThrow(/unavailable/);

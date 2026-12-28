@@ -126,12 +126,28 @@ function reason(a: Attempt) {
   };
 }
 
-// One proposal per skill and direction. An inspection, skip, or different
-// activity never clears a proposed or committed review.
+// Card skills include card and direction. Without a linked concept, textbook
+// problems need their source location and number to identify the review.
+function reviewKey(a: Attempt) {
+  if (a.concept || !a.problemResult) return a.skill + '|' + (a.concept ?? '');
+  return [
+    a.skill,
+    a.anchor?.source,
+    a.anchor?.version,
+    a.anchor?.page,
+    a.problemResult.number,
+  ].join('|');
+}
+
 export function recommendations(s: Subject, at = appClock.now()) {
   const seen = new Set<string>();
   const plans = new Map(s.reviews.map((r) => [r.skill + '|' + r.concept, r]));
-  const unlinked = new Map(s.reviews.filter((r) => r.attempt).map((r) => [r.skill, r]));
+  const scheduled = new Map(s.reviews.filter((r) => r.attempt).map((r) => [r.attempt, r]));
+  for (const a of s.attempts) {
+    if (a.concept) continue;
+    const plan = scheduled.get(a.id);
+    if (plan?.skill === a.skill) plans.set(reviewKey(a), plan);
+  }
   const cards = new Map(s.cards.map((c) => [c.id, c.revision]));
   const choices = [];
   for (let i = s.attempts.length - 1; i >= 0; i--) {
@@ -139,15 +155,20 @@ export function recommendations(s: Subject, at = appClock.now()) {
       c = a.cardResult?.card;
     if ((!c && !a.problemResult) || a.outcome === 'skipped' || !canInspect(s, a)) continue;
     if (c && cards.get(c.id) !== c.revision) continue;
-    const key = a.skill + '|' + (a.concept ?? '');
+    const key = reviewKey(a);
     if (seen.has(key)) continue;
     seen.add(key);
-    const existing = a.concept ? plans.get(key) : unlinked.get(a.skill);
+    const existing = plans.get(key);
     if (existing?.attempt === a.id) continue;
     const { priority, why } = reason(a);
     const label = a.concept ? s.concepts.find((t) => t.id === a.concept)?.label : undefined;
     const fallback = existing?.concept && s.concepts.find((t) => t.id === existing.concept)?.label;
-    const target = label ?? fallback ?? (c ? 'Card ' + c.id.slice(-8) : 'Textbook application');
+    const target =
+      label ??
+      fallback ??
+      (c
+        ? 'Card ' + c.id.slice(-8)
+        : 'Textbook application · p. ' + a.anchor?.page + ' · #' + a.problemResult?.number);
     choices.push({ a, existing, target, why, priority, at, due: scheduleReview(priority, at)! });
   }
   return choices.sort((a, b) => b.priority - a.priority);
