@@ -30,7 +30,7 @@ export const groups = [
   [
     'learning',
     'Learning memory',
-    'Explicit evidence and approved observations live in separate, book-scoped records. A reading position is never a mastery judgment.',
+    'Standalone evidence belongs to its book. Subjects have a distinct registry for approved cross-source observations. A reading position is never a mastery judgment.',
     'learning/consent.ts',
     'export class ConsentService',
     'consent',
@@ -389,12 +389,12 @@ export const questions = [
   ],
   [
     'scope',
-    'Can one insight span several books?',
+    'When should an insight cross books?',
     'Copy a note per book',
     'No new identity boundary. Copies can diverge.',
     'Reference a shared subject',
-    'Keeps one insight but requires rules for missing books, deletion and export.',
-    ['identity', 'notes', 'schema', 'bundle'],
+    'Subjects can reuse a permitted observation through a linked concept. A correction changes which wording the tutor can receive.',
+    ['identity', 'notes', 'schema', 'bundle', 'gg-concepts', 'gg-tutor', 'gg-notes'],
   ],
   [
     'granularity',
@@ -431,7 +431,7 @@ export default function guide(n, e) {
     null,
     'AutoDidaction Desktop',
     'system',
-    'A local-first textbook reader with a persistent tutor conversation. Six areas connect the original PDF, approved records and a portable learning document.',
+    'Study a standalone PDF with the tutor or open Subjects to connect books, articles and practice. Switch on GlossaryGarden to follow the subject workflows.',
     [
       ref('src/main.tsx', 'ReactDOM.createRoot', 'createRoot'),
       ref('phase2_harness/GOALS.md', '## Product goal', 'Product goal'),
@@ -543,7 +543,7 @@ export default function guide(n, e) {
     surface: [['chat'], ['plot', 'widget', 'interaction']],
     scope: [
       ['identity', 'notes', 'bundle'],
-      ['identity', 'schema', 'bundle'],
+      ['identity', 'gg-concepts', 'gg-tutor', 'gg-notes'],
     ],
     granularity: [
       ['boundary', 'map'],

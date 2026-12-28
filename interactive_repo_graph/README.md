@@ -1,6 +1,6 @@
 # AutoDidaction Desktop architecture explorer
 
-The explorer is a static companion to [AutoDidaction Desktop](../README.md). It examines [chat_first_exp at 0e6c798](https://github.com/Corriande/Autodidaction/tree/0e6c798ebdfe050a2b7ddc42396f7d8fe063032e). Work on the explorer began on `repo_graph0`. The revision comparison starts at `e4005bb`, the preceding multi-provider implementation.
+The explorer is a static companion to [AutoDidaction Desktop](../README.md). It describes [Desktop bccbc51](https://github.com/Corriande/Autodidaction/tree/bccbc5145423646a4029b33b1e5c85ad5ebc7cb4) on `global_topics_glossary_flashcard_features`. The revision comparison starts at the previous guide’s Desktop snapshot, `0e6c798`. Follow the source excerpts offline through a local server. GitHub source links require the pinned commit to be available remotely.
 
 ## Open it
 
@@ -24,12 +24,22 @@ The Desktop build has a separate entry in [desktop.html](../desktop.html) select
 4. Press `⌘K`, `Ctrl+K` or `/` and try `assembleTutorRequest`, `propose_memory` or a file path. **Share** copies a deep link. Try [the diagram trace](http://127.0.0.1:5174/interactive_repo_graph/#view=flow&param=journey-diagram), [the prompt](http://127.0.0.1:5174/interactive_repo_graph/#node=policy&tab=source) or [the inference lab](http://127.0.0.1:5174/interactive_repo_graph/#view=labs&param=inference).
 5. Compare **User journeys**, **AI affordances** and **Data lifecycle**. The six labs cover context selection, inference, consent, portability, submitted activities and scheduling. All scenarios use synthetic data. The recorded CF5 workload shows measured fixture counts and timings separately. Token values illustrate how repeated requests accumulate. They do not measure usage, quotas, pricing or reset times.
 6. Open **Design questions** to compare possible directions. Select a node and use **Annotate** to attach a note, question or proposal. **My annotations** exports a JSON copy. Notes live in local storage under a stable node ID on this browser and origin. Ports and hosts have separate storage. Clearing site data removes notes. Links exclude annotations, lab inputs and camera coordinates. Avoid sensitive entries, especially on a shared origin.
-7. Switch on **GlossaryGarden** to add a dashed group to the hierarchy and proposed relationships to neighborhoods. Open its name for the five-stage dependency and impact view. These are planning hypotheses. The explorer implements no language-learning feature.
+7. Switch on **GlossaryGarden** to add the subject workspace to the hierarchy and neighborhoods. Its five columns group the implemented paths and their limits. The **Partial** badge identifies a remaining gap. Future ideas in boundary notes are outside the verified behavior.
 8. **Release readiness** separates the historical regression record from live or operational work still needed. **Source index** follows local imports and exported names. **Revision changes** connects changed files to potentially affected concepts.
+
+## Five subject and textbook traces
+
+In **User journeys**, select a route and step through the ordered handoffs. Open each linked node for its source excerpt and tests.
+
+- [One concept across two books](./index.html#view=flow&param=journey-bridge) follows correction, reuse and withholding.
+- [From article to vocabulary](./index.html#view=flow&param=journey-article) separates extraction, ranking and approval.
+- [From sentence to review](./index.html#view=flow&param=journey-cards) follows selected examples through two different kinds of practice.
+- [Restore a subject](./index.html#view=flow&param=journey-transfer) covers validation, replay, clean import and unavailable sources.
+- [From tutor call to consent](./index.html#view=flow&param=journey-authority) follows the standalone textbook tool path. Subject questions use their own scoped projection and approval checks.
 
 ## Reading the evidence
 
-The snapshot contains 152 entities, 614 typed relationships, 84 indexed TypeScript modules and 604 source references, including shared evidence for ideas and journeys. The overview begins with 93 Desktop entities. The other perspectives include ten journeys with 98 steps, nine principles, three historical discrepancies, ten questions, nine release checks and a proposed layer with seventeen features and a root.
+The snapshot contains 168 entities, 705 typed relationships, 115 indexed TypeScript modules and 683 source references, including shared evidence for ideas and journeys. The default map begins with 93 Desktop entities. The subject layer adds 27 features and a root. Other perspectives include 15 journeys with 140 steps, nine principles, three historical discrepancies, ten questions and ten release checks.
 
 | Label                              | Meaning                                                                                                                   |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |

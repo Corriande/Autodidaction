@@ -274,13 +274,13 @@ function questions() {
 }
 
 function garden() {
-  const items = kinds('proposal').filter((n) => n.phase);
+  const items = nodes.filter((n) => n.parent === 'garden');
   const n = selected(items),
     next = items.filter((t) => t.requires.includes(n.id));
   const pathway = (ids) => ids.map((id) => route('garden', get(id).label, id)).join('');
   return body(
-    'Proposed architecture only. Select a feature in the dependency order to examine its impact on Desktop.',
-    `<div class="roadmap">${['Scope', 'Content', 'Shared records', 'Services', 'Practice']
+    'Follow the subject workspace from source capture through approval and practice. Select a feature to inspect its controls and limits.',
+    `<div class="roadmap">${['Scope', 'Capture', 'Interpret', 'Connect', 'Practice']
       .map(
         (label, i) =>
           `<div><h4>0${i + 1} · ${label}</h4>${items
@@ -289,10 +289,10 @@ function garden() {
             .join('')}</div>`,
       )
       .join('')}</div>
- <article class="card plan"><div class="row">${link(n.id, undefined, 'title')}${status(n)}</div><p>${esc(n.summary)}</p><h4>Proposed migration</h4><p>${esc(n.migration)}</p><h4>Regression risk</h4><p>${esc(n.risk)}</p>
- <div class="grid"><div><h4>Requires</h4><div class="chips">${pathway(n.requires) || 'Start with existing book identities'}</div></div><div><h4>Enables</h4><div class="chips">${pathway(next.map((t) => t.id)) || 'End of this proposed path'}</div></div></div></article>
- <h2>Impact on existing systems</h2><p>These are candidates for reuse or extension. Select a system to check its current boundaries.</p>
- <div class="impact">${n.targets.map((id) => `<article class="card" ${tint(id)}>${link(id, undefined, 'title')}<h4>${n.reuse.includes(id) ? 'Candidate for reuse' : 'Needs extension'}</h4><p>${esc(get(id).summary)}</p><h4>Constraint to preserve</h4><p>${esc(get(id).guard || get(id).state || get(id).limit || get(id).failure || get(id).output || 'Preserve existing behavior and test coverage.')}</p></article>`).join('')}</div>`,
+ <article class="card plan"><div class="row">${link(n.id, undefined, 'title')}${status(n)}</div><p>${esc(n.summary)}</p><h4>Learner action</h4><p>${esc(n.user)}</p>${n.ai ? `<h4>Tutor role</h4><p>${esc(n.ai)}</p>` : ''}<h4>Boundary</h4><p>${esc(n.guard)}</p>
+ <div class="grid"><div><h4>Requires</h4><div class="chips">${pathway(n.requires) || 'Start here'}</div></div><div><h4>Enables</h4><div class="chips">${pathway(next.map((t) => t.id)) || 'End of this path'}</div></div></div></article>
+ <h2>Related Desktop systems</h2><p>Select a related system to compare its responsibilities.</p>
+ <div class="impact">${n.targets.map((id) => `<article class="card" ${tint(id)}>${link(id, undefined, 'title')}<p>${esc(get(id).summary)}</p><h4>Constraint to preserve</h4><p>${esc(get(id).guard || get(id).state || get(id).limit || get(id).failure || get(id).output || 'Preserve existing behavior and test coverage.')}</p></article>`).join('')}</div>`,
     route('map', 'See layer on map'),
   );
 }

@@ -1,6 +1,28 @@
 # Explorer implementation record
 
-## Investigation and design
+## GG-M27 · Subject workspace refresh
+
+The current [graph.json](graph.json) describes committed Desktop revision `bccbc5145423646a4029b33b1e5c85ad5ebc7cb4` on `global_topics_glossary_flashcard_features`. The comparison uses `0e6c798ebdfe050a2b7ddc42396f7d8fe063032e`. The extractor reads Git objects, so changes to the explorer and subsequent reports are outside the pinned Desktop implementation. See the [Desktop validation record](../autodidaction-glossary-harness/reports/validation-results.md) for the separate application gates.
+
+The initial comparison found one stale standalone-clear confirmation. The new wording distinguishes standalone erasure from practice history, subject deletion and clearing the subject library. All 67 changed inventory paths now have an owner. The 115 TypeScript modules each have a direct excerpt. There are 129 distinct referenced files and 76 linked test paths. The graph retains existing node IDs for the implemented subject features. GG-D09 retired the former speech proposal. It is absent from the current graph. Personal annotations for a retired ID stay in the notebook.
+
+The five additional traces follow the learner, application and provider through actual code paths. The final revision keeps the linked-learning opt-out within the tab, invalidates stale editors across tabs, scopes unlinked exercise reviews by source version, page and number, and checks that a textbook note has permitted source pages before card drafting. A separate hidden-span grammar activity remains an idea. The supporting language fixtures establish representation and routing. They do not establish live linguistic accuracy.
+
+From the repository root, the refresh used these commands.
+
+```sh
+node interactive_repo_graph/scripts/build.mjs --diff bccbc51
+node interactive_repo_graph/scripts/build.mjs --update bccbc51
+node interactive_repo_graph/scripts/build.mjs --build
+node interactive_repo_graph/scripts/build.mjs --check
+node interactive_repo_graph/tests/browser.mjs
+```
+
+After updating the anchors, the independent rebuild matched the saved JSON. The Chrome run passed using the local Pages subpath. It exercised the overview, filters, each new trace, fit and zoom, focused neighborhoods, search for Deletion scope, inspection of eraseHistory, history navigation and both responsive widths. It also checked every node’s immediate neighborhood. The desktop captures `artifacts/atlas-garden.png`, `atlas-subject-evidence.png` and `atlas-subject-overview.png` showed distinct labels and no clipped entities, including all 27 subject features at 88% fit. At 390 pixels the overview opens at readable scale with panning. The list and inspector provide larger text for compressed neighborhoods.
+
+The checks did not publish the site, access external source URLs, call live providers or refresh the historical PDF. The following sections preserve the original explorer build record and its original counts.
+
+## Historical investigation and design
 
 The baseline is the Desktop checkout of `Corriande/Autodidaction`, branch `chat_first_exp` at `0e6c798ebdfe050a2b7ddc42396f7d8fe063032e`. The new guide is being developed on `repo_graph0`. The requested Mobile-style Pages path is a deployment test path. No mobile implementation was inspected or changed.
 

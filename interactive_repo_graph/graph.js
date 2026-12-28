@@ -74,7 +74,7 @@ function summary() {
     return '<span class="in">● Incoming</span><span class="out">● Outgoing</span>';
   const visible = new Set(
     nodes
-      .filter((n) => (live(n) || (s.gg && n.status === 'proposed')) && qualifies(n.id))
+      .filter((n) => live(n) && (s.gg || group(n.id) !== 'garden') && qualifies(n.id))
       .map((n) => n.id),
   );
   const count = edges.filter(
@@ -90,11 +90,9 @@ function architecture(w) {
   const filter = s.status || s.rel || s.basis;
   const selected = s.node;
   const list = groups.concat(s.gg ? ['garden'] : []);
-  const rowsOf = (id) =>
-    id === 'garden' ? nodes.filter((n) => n.parent === 'garden') : children(id);
   function flatten(id, depth, open) {
     const out = [];
-    const full = rowsOf(id);
+    const full = children(id);
     const options = filter ? full : open ? full : depth === 0 ? full.slice(0, 3) : [];
     for (const n of options) {
       const nest = flatten(n.id, depth + 1, s.open.has(n.id));
@@ -177,7 +175,7 @@ function architecture(w) {
       let body = '';
       [first, second].forEach((part, idx) =>
         part.forEach(({ n: t, depth, dim }, j) => {
-          const sub = rowsOf(t.id).length;
+          const sub = children(t.id).length;
           const cellWidth = double ? W + G / 2 : W;
           remember(
             t.id,

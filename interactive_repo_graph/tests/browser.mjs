@@ -139,6 +139,8 @@ try {
     await count('.world [data-id]'),
     snapshot.nodes.filter(
       (n) =>
+        n.id !== 'garden' &&
+        n.parent !== 'garden' &&
         !['release', 'proposal', 'journey', 'historical', 'principle', 'question'].includes(n.kind),
     ).length,
   );
@@ -217,6 +219,8 @@ try {
   await nav('map');
   await action('layer');
   assert.equal(await count('.box.plan'), 1);
+  assert.equal(await count('.world [data-id=gg-prepare]'), 1);
+  assert.equal(await count('.world [data-id=gg-cards]'), 1);
   await action('layer');
   assert.equal(await count('.box.plan'), 0);
   await nav('garden');
@@ -240,6 +244,27 @@ try {
   await action('forward');
   await page.waitForURL(/step=2/);
   await shot('flow');
+  for (const trace of ['bridge', 'article', 'cards', 'transfer', 'authority']) {
+    await nav('journeys');
+    await click('[data-param=journey-' + trace + ']');
+    await action('step:1');
+    await has('.step.current', '2');
+    await valid();
+  }
+  await open('view=near&focus=gg-shared&gg=true');
+  await action('fit');
+  await fit();
+  await shot('subject-evidence');
+  await action('search');
+  await at('#finder input').fill('Deletion scope');
+  await page.keyboard.press('Enter');
+  await action('tab:source');
+  await has('.excerpt', 'eraseHistory');
+  await close();
+  await open('view=near&focus=garden&gg=true');
+  await action('fit');
+  await fit();
+  await shot('subject-overview');
   await nav('questions');
   await choose('param', 'ask-budget');
   await action('step:2');

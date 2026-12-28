@@ -34,6 +34,7 @@ export function ancestors(id) {
   return a;
 }
 export const group = (id) => ancestors(id)[1]?.id || 'desktop';
+export const inGarden = (id) => group(id) === 'garden';
 export const groups = ['workspace', 'reader', 'tutor', 'learning', 'activities', 'storage'];
 export const palette = {
   desktop: ['#b69bff', 'Layers3'],
@@ -122,7 +123,7 @@ export const route = (view, label, param = '', cl = '') =>
 export const state = {};
 export const match = (n) => !state.status || n.status === state.status;
 export const allowed = (x) =>
-  (state.gg || (get(x.from).status !== 'proposed' && get(x.to).status !== 'proposed')) &&
+  (state.gg || (!inGarden(x.from) && !inGarden(x.to))) &&
   (!state.rel || state.rel === x.type) &&
   (!state.basis || state.basis === x.basis);
 export function relations(id) {

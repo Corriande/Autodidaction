@@ -5,13 +5,13 @@ Keep one current checkpoint here. Replace the snapshot and next action at each h
 
 ## Current snapshot
 
-2026-12-28 • global_topics_glossary_flashcard_features • e1f6e31 plus checkpoint changes. Run git status and git log -1 for exact worktree. Last verified group 26. See PROGRESS.md and GG-D12–19. All phases authorized, M22 retired. New branch remains local. External providers unverified. No blocking dependency on credentials.
+2026-12-28 • global_topics_glossary_flashcard_features • bccbc51 plus checkpoint changes. Run git status and git log -1 for exact worktree. Last verified group 27. See PROGRESS.md and GG-D12–19. All phases authorized, M22 retired. New branch remains local. External providers unverified. No blocking dependency on credentials.
 
-[Recovery matrix](reports/resilience.md) and [final review](reports/validation-results.md). Full npm run check passed on e1f6e31. Four further fixes passed focused checks and a new complete gate is running before the release decision. Profile, live model and physical failure limits remain explicit.
+[Explorer](../interactive_repo_graph/README.md) pins Desktop bccbc51. [Snapshot and browser checks](reports/validation-results.md) passed for all five new paths. The current guide has 168 entities and 705 relations. Remote source links and hosted Pages remain unverified.
 
 ## Next action
 
-GG-M27 · advance the explorer to the reviewed Desktop revision
+GG-M28 · reconcile the five candidate journeys and decide release scope
 
 ## Resuming an interrupted session
 

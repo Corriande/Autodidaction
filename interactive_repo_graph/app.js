@@ -10,6 +10,7 @@ import {
   revision,
   get,
   live,
+  inGarden,
   groups,
   children,
   ancestors,
@@ -106,10 +107,7 @@ function readHash() {
   if (!Object.hasOwn(tags, s.status)) s.status = '';
   if (!edges.some((e) => e.type === s.rel)) s.rel = '';
   if (!['inferred', 'observed'].includes(s.basis)) s.basis = '';
-  s.gg =
-    s.gg === 'true' ||
-    s.view === 'garden' ||
-    [s.node, s.focus].some((id) => get(id)?.status === 'proposed');
+  s.gg = s.gg === 'true' || s.view === 'garden' || [s.node, s.focus].some((id) => inGarden(id));
   s.step = Number.isInteger(+s.step) ? Math.max(0, +s.step) : 0;
   s.depth = [1, 2, 3].includes(+s.depth) ? +s.depth : 1;
   s.open = new Set((q.get('open') || '').split(',').filter((id) => get(id)));
@@ -140,8 +138,7 @@ function update(replace = false) {
 }
 function move(v, param = '', id = '', focus = '') {
   Object.assign(s, { view: v, param, node: id, tab: 'about', focus, step: 0 });
-  if (v === 'garden' || get(id)?.status === 'proposed' || get(focus)?.status === 'proposed')
-    s.gg = true;
+  if (v === 'garden' || inGarden(id) || inGarden(focus)) s.gg = true;
   if (v === 'near') s.focus = focus || id || 'chat';
   if (!isGraph()) Object.assign(s, { basis: '', status: '', rel: '' });
   if (v === 'map') {
@@ -157,7 +154,7 @@ function select(id, tab = 'about') {
   const keep = !!s.node && !refocus;
   s.node = id;
   s.tab = tab;
-  if (get(id).status === 'proposed') s.gg = true;
+  if (inGarden(id)) s.gg = true;
   if (s.view === 'map' && !live(get(id)) && get(id).status !== 'proposed') {
     const view = {
       journey: 'journeys',
@@ -185,9 +182,9 @@ function menu() {
     `<button data-do="home" class="brand"><img src="./brand.svg" alt=""><span>AutoDidaction<small>Architecture Explorer</small></span></button>
  <nav>${section('Explore', ['map', 'near', 'flow', 'journeys', 'ai', 'life'])}
  ${section('Investigate', ['labs', 'principles', 'questions', 'release'])}
- <div class="nav-block"><h4>Proposed layer</h4><div class="proposed ${s.view === 'garden' ? 'active' : ''}">${navBtn('garden')}<button role="switch" aria-checked="${s.gg}" aria-label="Show GlossaryGarden layer" data-do="layer"><i></i></button></div></div>
+ <div class="nav-block"><h4>Subject workspace</h4><div class="proposed ${s.view === 'garden' ? 'active' : ''}">${navBtn('garden')}<button role="switch" aria-checked="${s.gg}" aria-label="Show GlossaryGarden layer" data-do="layer"><i></i></button></div></div>
  ${section('Workspace', ['notebook', 'inventory', 'changes'])}</nav>
- <a class="git" href="${repo}/tree/${revision}" target="_blank" rel="noreferrer">${icon('Github', 19)}<span>${esc(dataset.baseline)}<small>${revision.slice(0, 7)} · Desktop</small></span>${icon('ArrowUpRight', 14)}</a>`;
+ <a class="git" href="${repo}/tree/${revision}" target="_blank" rel="noreferrer">${icon('Github', 19)}<span title="${esc(dataset.baseline)}">${esc(dataset.baseline.replaceAll('_', ' '))}<small>${revision.slice(0, 7)} · Desktop</small></span>${icon('ArrowUpRight', 14)}</a>`;
 }
 function bar() {
   const current = get(s.node || s.focus);
@@ -230,7 +227,7 @@ function detail() {
     limit: n.kind === 'release' ? 'Next check' : 'Limits & trade-offs',
   };
   const about = () => `<p class="lead">${esc(n.summary)}</p>
- ${n.kind === 'journey' ? route('flow', 'Trace this journey', n.id) : n.kind === 'question' ? route('questions', 'Compare approaches', n.id) : n.status === 'proposed' ? route('garden', 'Explore impact', n.id) : ''}
+ ${n.kind === 'journey' ? route('flow', 'Trace this journey', n.id) : n.kind === 'question' ? route('questions', 'Compare approaches', n.id) : n.parent === 'garden' ? route('garden', 'Explore workspace', n.id) : ''}
  ${Object.entries(fields)
    .map(([k, v]) => (n[k] ? `<h4>${v}</h4><p>${esc(n[k])}</p>` : ''))
    .join('')}
@@ -246,7 +243,7 @@ function detail() {
      : ''
  }
  ${n.refs.length ? `<h4>${n.refs[0].via ? 'Related evidence' : 'Implementation evidence'}</h4><button data-do="tab:source" class="file">${icon('FileCode2')}<span>${esc(n.refs[0].symbol)}<small>${n.refs[0].file}:${n.refs[0].start}</small></span>${icon('ChevronRight', 14)}</button>` : ''}
- <h4>Classification</h4><p>${n.status === 'verified' ? 'Test coverage is recorded for this area. This does not establish every behavior on a live model.' : n.status === 'proposed' ? 'Planning hypothesis. No GlossaryGarden implementation is asserted.' : n.status === 'question' ? 'Open comparison. Neither option is a settled decision.' : n.status === 'unverified' ? 'Verified source location. Live deployment or model behavior still needs testing.' : tags[n.status]} ${n.basis === 'curated' ? 'Curated from source.' : 'Architectural interpretation.'}</p>`;
+ <h4>Classification</h4><p>${n.status === 'verified' ? 'Test coverage is recorded for this area. This does not establish every behavior on a live model.' : n.status === 'proposed' ? 'Planning hypothesis. No implementation is asserted for this proposal.' : n.status === 'question' ? 'Open comparison. Neither option is a settled decision.' : n.status === 'unverified' ? 'Verified source location. Live deployment or model behavior still needs testing.' : tags[n.status]} ${n.basis === 'curated' ? 'Curated from source.' : 'Architectural interpretation.'}</p>`;
   const source = () =>
     `<p>${n.refs.some((r) => r.via) ? 'Related implementation sites. These are evidence for the systems involved, not code for the idea.' : 'Excerpts from the pinned Desktop snapshot.'} <code>${revision.slice(0, 7)}</code></p>${n.refs
       .map(
@@ -422,7 +419,7 @@ function filters() {
        ([k]) =>
          s.view === 'near' ||
          ['verified', 'partial', 'unverified'].includes(k) ||
-         (s.gg && k === 'proposed'),
+         (s.gg && k === 'proposed' && nodes.some((n) => n.status === k)),
      ),
    ],
    ['rel', 'Relationship type', [...new Set(edges.map((e) => e.type))].sort().map((t) => [t, t])],
@@ -550,8 +547,7 @@ document.addEventListener('click', async (e) => {
       s.gg = !s.gg;
       if (!s.gg) {
         if (s.status === 'proposed') s.status = '';
-        if (s.view === 'garden' || [s.node, s.focus].some((k) => get(k)?.status === 'proposed'))
-          return move('map');
+        if (s.view === 'garden' || [s.node, s.focus].some((k) => inGarden(k))) return move('map');
       }
       if (!isGraph()) return move('map');
       render();

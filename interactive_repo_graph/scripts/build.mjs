@@ -9,7 +9,7 @@ import guide from '../data/guide.mjs';
 import reader from '../data/reader.mjs';
 import ai from '../data/ai.mjs';
 import study from '../data/study.mjs';
-import proposed from '../data/garden.mjs';
+import subjects from '../data/garden.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const path = resolve(root, 'interactive_repo_graph/graph.json');
@@ -162,7 +162,7 @@ function e(from, type, to, why, basis = 'observed') {
   if (!edges.some((x) => x.from === from && x.type === type && x.to === to))
     edges.push({ from, type, to, why, basis });
 }
-for (const add of [guide, reader, ai, study, proposed, release]) add(n, e);
+for (const add of [guide, reader, ai, study, subjects, release]) add(n, e);
 for (const node of nodes) {
   const { id, parent, status, kind } = node;
   if (
@@ -190,12 +190,10 @@ for (const node of nodes) {
     p = ids.get(p).parent;
   }
   // A schema named "proposal" exists in Desktop. Only the proposal *kind*
-  // denotes a hypothetical feature. Keep the entire Garden branch switchable.
+  // denotes a hypothetical feature. The optional subject layer is a separate grouping.
   assert((kind === 'proposal') === (status === 'proposed'), id + ' inconsistent proposal status');
-  assert(
-    !seen.has('garden') || status === 'proposed',
-    id + ' Garden feature marked as implemented',
-  );
+  if (parent === 'garden')
+    assert(node.phase && node.requires && node.targets, id + ' missing navigation metadata');
   if (id.startsWith('gg-')) assert(seen.has('garden'), id + ' outside the Garden branch');
   if (status === 'proposed') {
     assert(

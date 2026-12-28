@@ -1,4 +1,4 @@
-// Curated against Desktop 0e6c798. Literal anchors are resolved when the atlas is built.
+// Standalone textbook workflow. Literal anchors are resolved when the atlas is built.
 export default function readerAtlas(n, e) {
   const app = 'src/ui/App.tsx',
     tutor = 'src/ui/TutorPanel.tsx',
@@ -711,7 +711,7 @@ export default function readerAtlas(n, e) {
     'function',
     'The confirmed clear action empties the local book stores, removes the active snapshot and disposes of the PDF reader. A separate repository method can delete a single book by ID.',
     [
-      [app, 'Clear all local textbooks and learning state?', 'App · user confirmation', 8],
+      [app, 'Clear standalone textbooks and their learning state?', 'App · user confirmation', 8],
       [env, 'async clear()', 'Environment.clear', 13],
       [store, 'async clearAllWorkingState()', 'WorkingRepository.clearAllWorkingState', 9],
       [store, 'async deleteBook(bookId:', 'WorkingRepository.deleteBook', 12],
@@ -722,7 +722,7 @@ export default function readerAtlas(n, e) {
       state:
         'A read-write transaction clears every named object store, including the active-book pointer. The environment publishes an empty view after success.',
       limit:
-        'The command covers all local books on this origin. Files already downloaded remain outside IndexedDB. Provider connections have a separate lifecycle.',
+        'This command clears the standalone library. Subject snapshots are kept. Files already downloaded remain outside IndexedDB. Provider connections have a separate lifecycle.',
     },
   );
 

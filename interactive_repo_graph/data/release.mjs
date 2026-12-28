@@ -22,7 +22,7 @@ export default function release(n, e) {
 
   checkpoint(
     'checks',
-    'Desktop test record',
+    'Historical CF5 test record',
     'verified',
     'The final CF5 log records 209 unit and integration checks, 43 browser cases and one production smoke test passing. Fixture validation, type checking, lint and the Vite build also passed.',
     'These are recorded Desktop results from 19 December 2026. For a release candidate, run npm run check on the exact commit and retain the new counts, environment and failures separately.',
@@ -41,12 +41,47 @@ export default function release(n, e) {
   );
 
   checkpoint(
+    'subjects',
+    'Subject workflows',
+    'verified',
+    'Desktop includes opt-in subjects, article preparation, practice evidence and independent exports. Browser fixtures cover selected controls, permission changes, missing origins, unavailable analysis and clean restoration.',
+    'Repeat the five journeys after any change of scope or persistence. Live model accuracy, real input method coverage and third-party NLP services require separate evaluation.',
+    [
+      [
+        'src/subjects/SubjectSpace.tsx',
+        'refreshEditors((v)',
+        'Invalidate editors after a remote change',
+        8,
+      ],
+      ['src/subjects/evidence.ts', 'function reviewKey(', 'Unlinked exercise identity', 12],
+      ['src/subjects/erasure.ts', 'export function eraseHistory', 'History dependency removal', 16],
+    ],
+    [
+      'e2e/subjects.spec.ts',
+      'e2e/preparation.spec.ts',
+      'e2e/collection.spec.ts',
+      'e2e/transfer.spec.ts',
+      'e2e/continuity.spec.ts',
+      'e2e/subjectRecovery.spec.ts',
+      'tests/aiBudget.test.ts',
+      'tests/resilience.test.ts',
+    ],
+    {
+      'gg-storage': 'Subject commits check the active revision.',
+      'gg-tutor': 'A disabled context stays off during tab navigation.',
+      'gg-transfer': 'The import checks the manifest and archived files before publication.',
+      'gg-shared': 'Attempt history retains the tested skill and answer direction.',
+    },
+  );
+
+  checkpoint(
     'loopback',
     'Static hosting boundary',
     'verified',
     'The static guide can run on GitHub Pages. Live tutoring, search and separate extraction in Desktop need the local API. The CF5 production smoke exercised a built app served through Vite preview.',
     'Keep installation instructions separate from the guide URL. Verify that a fresh local preview answers the provider status request, rejects private file access and restores the offline study fixture.',
     [
+      ['vite.config.ts', "name: 'desktop-entry'", 'Desktop entry during Vite builds', 9],
       ['server/plugin.ts', 'configureServer(server)', 'Development and preview hooks', 8],
       ['server/plugin.ts', 'const host = request.headers.host', 'Loopback checks', 12],
       [smoke, "request.get('/api/provider/status')", 'Local API assertions', 7],
