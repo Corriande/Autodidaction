@@ -1,7 +1,9 @@
+import { libraryKey } from '../workspace/sourcesKey';
 import { strToU8, unzipSync, zipSync } from 'fflate';
 import { openDB, type DBSchema } from 'idb';
 import { z } from 'zod';
-import { importBundle, BUNDLE_LIMITS } from '../bundle/bundle';
+import { portableSubject, guardArticleCopies } from '../workspace/sourcesPolicy';
+import { importBundle, exportBook, verifyCrop, BUNDLE_LIMITS } from '../bundle/bundle';
 import { newId, type BundleData } from '../domain';
 import { sha256 } from '../reader/hash';
 import { SubjectSchema, type Subject, type Source } from './model';
@@ -19,8 +21,8 @@ interface SubjectsDB extends DBSchema {
   // accidentally authorize an outstanding editor from a previous lifetime.
   fences: { key: string; value: number };
 }
-const open = () =>
-  openDB<SubjectsDB>('autodidaction-subjects', 1, {
+const open = (name = libraryKey('autodidaction-subjects')) =>
+  openDB<SubjectsDB>(name, 1, {
     upgrade(db, _old, _new, tx) {
       // openDB reports failed upgrades. Also observe the transaction promise
       // so an abort does not create a second, unhandled rejection.
@@ -42,7 +44,7 @@ let changes: BroadcastChannel | undefined;
 function channel() {
   if (typeof window === 'undefined' || typeof BroadcastChannel === 'undefined') return;
   try {
-    return (changes ??= new BroadcastChannel('autodidaction-subject-changes'));
+    return (changes ??= new BroadcastChannel(libraryKey('autodidaction-subject-changes')));
   } catch {
     // An isolated origin may disable messaging. CAS still protects writes.
     return undefined;
@@ -68,6 +70,8 @@ export async function listSubjects(): Promise<Subject[]> {
 
 async function checkBook(source: Source, bytes: Uint8Array) {
   const data = await importBundle(bytes);
+  if (Boolean(data.pdf.length) === Boolean(source.detached))
+    throw Error('Mismatched material availability.');
   const book = data.state.book;
   if (source.version !== book.sha256 || source.pages !== book.pageCount)
     throw Error('The captured PDF does not match this source.');
@@ -93,6 +97,7 @@ async function prepare(next: Subject, assets: Assets) {
     if (
       source.kind === 'text' &&
       !source.removed &&
+      !source.detached &&
       (typeof source.text !== 'string' || source.version !== (await sha256(strToU8(source.text))))
     )
       throw Error('The text does not match the captured source.');
@@ -107,10 +112,11 @@ async function publish(
   expected: number,
   assets: Assets,
   mode: 'save' | 'import' | 'erase',
+  dbName?: string,
 ) {
   const { subject, digests, books } = await prepare(next, assets);
   const key = subject.id;
-  const db = await open();
+  const db = await open(dbName);
   try {
     const tx = db.transaction(['subjects', 'books', 'fences'], 'readwrite');
     const done = tx.done;
@@ -272,24 +278,53 @@ export async function readBook(s: Subject, sourceId: string): Promise<BundleData
 const Manifest = z
   .object({
     format: z.literal('autodidaction-subject'),
-    version: z.literal(1),
+    version: z.union([z.literal(1), z.literal(2)]),
     subject: SubjectSchema,
     digests: z.record(z.string().uuid(), z.string().regex(/^[a-f0-9]{64}$/)),
   })
   .strict();
 
-export async function exportSubject(s: Subject): Promise<Uint8Array> {
-  const { subject, assets, digests } = await snapshot(s);
-  return pack(subject, assets, digests);
+export async function exportSubject(s: Subject, omit = false): Promise<Uint8Array> {
+  const { subject, assets } = await snapshot(s);
+  return packPortable(subject, assets, omit);
+}
+export async function convertSubject(input: Uint8Array, omit = false) {
+  const { subject, assets } = await unpackSubject(input);
+  return packPortable(subject, assets, omit);
+}
+async function verifyPictures(s: Subject) {
+  const seen = new Set<string>();
+  const cards = [
+    ...s.cards,
+    ...s.attempts.flatMap((a) => (a.cardResult ? [a.cardResult.card] : [])),
+  ];
+  for (const card of cards)
+    for (const { image } of [card.front, card.back]) {
+      if (!image || seen.has(image)) continue;
+      seen.add(image);
+      const binary = atob(image.slice(image.indexOf(',') + 1));
+      const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+      await verifyCrop(bytes);
+    }
+}
+async function packPortable(subject: Subject, assets: Assets, omit: boolean) {
+  await verifyPictures(subject);
+  const digests: Snapshot['digests'] = {};
+  for (const [id, bytes] of Object.entries(assets)) {
+    assets[id] = await exportBook(await importBundle(bytes), omit);
+    digests[id] = await sha256(assets[id]);
+  }
+  return pack(portableSubject(subject, omit), assets, digests);
 }
 export async function exportBank(s: Subject, examples: string[] = []) {
   const { subject } = await snapshot(s, 'bank');
   const { bankCopy } = await import('./bankCopy');
   const copy = await bankCopy(subject, examples);
-  return pack(copy, {}, {});
+  guardArticleCopies(copy, [subject], true);
+  return pack(portableSubject(copy, false), {}, {});
 }
 function manifestBytes(subject: Subject, digests: Snapshot['digests']) {
-  return strToU8(JSON.stringify({ format: 'autodidaction-subject', version: 1, subject, digests }));
+  return strToU8(JSON.stringify({ format: 'autodidaction-subject', version: 2, subject, digests }));
 }
 function pack(subject: Subject, assets: Assets, digests: Snapshot['digests']) {
   const metadata = manifestBytes(subject, digests);
@@ -310,7 +345,7 @@ function pack(subject: Subject, assets: Assets, digests: Snapshot['digests']) {
   return zipped;
 }
 
-async function unpack(bytes: Uint8Array) {
+export async function unpackSubject(bytes: Uint8Array) {
   if (!bytes.length || bytes.length > BUNDLE_LIMITS.archiveBytes) throw tooLarge();
   const seen = new Set<string>();
   let total = 0;
@@ -339,10 +374,20 @@ async function unpack(bytes: Uint8Array) {
   const parsed = JSON.parse(
     new TextDecoder('utf-8', { fatal: true }).decode(archive['subject.json']),
   );
-  if (parsed?.version !== 1) throw Error('Unsupported subject archive version.');
+  if (![1, 2].includes(parsed?.version)) throw Error('Unsupported subject archive version.');
   const { subject, digests } = Manifest.parse(parsed);
   if (subject.sources.some((s) => !s.enabled && !s.removed))
     throw Error('Disabled source in subject archive.');
+  if (
+    subject.sources.some(
+      (s) => !s.removed && (!!s.detached !== (parsed.version === 2) || (s.detached && s.text)),
+    )
+  )
+    throw Error('Unexpected original in portable subject.');
+  for (const source of subject.sources)
+    if (source.text && (await sha256(strToU8(source.text))) !== source.version)
+      throw Error('The text does not match the captured source.');
+  await verifyPictures(subject);
   const sources = subject.sources.filter(pdf);
   if (sources.length !== Object.keys(digests).length || seen.size !== sources.length + 1)
     throw Error('Subject capture count does not match.');
@@ -356,14 +401,15 @@ async function unpack(bytes: Uint8Array) {
   return { subject, assets };
 }
 
-export async function importSubject(bytes: Uint8Array): Promise<Subject> {
-  const { subject, assets } = await unpack(bytes);
-  return publish(subject, 0, assets, 'import');
+export const importSubject = (bytes: Uint8Array) => stageSubject(bytes);
+export async function stageSubject(bytes: Uint8Array, dbName?: string): Promise<Subject> {
+  const { subject, assets } = await unpackSubject(bytes);
+  return publish(subject, 0, assets, 'import', dbName);
 }
 
 // Only an explicit learner choice opens a divergent incoming history under a new scope.
 export async function forkSubject(bytes: Uint8Array): Promise<Subject> {
-  const { subject, assets } = await unpack(bytes);
+  const { subject, assets } = await unpackSubject(bytes);
   return saveSubject(
     { ...subject, id: newId(), name: subject.name.slice(0, 100) + ' (copy)', rev: 0 },
     0,

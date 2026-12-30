@@ -1,6 +1,7 @@
+import { libraryKey } from '../workspace/sourcesKey';
 import { openDB, deleteDB } from 'idb';
 
-export const DATABASE_NAME = 'autodidaction';
+export const DATABASE_NAME = libraryKey('autodidaction');
 export const DATABASE_VERSION = 1;
 export const STORES = [
   'books',

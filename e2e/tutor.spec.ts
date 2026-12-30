@@ -34,11 +34,12 @@ async function persistedState(page: Page) {
   });
 }
 async function openCanonicalPage(page: Page) {
-  await page.goto('/');
+  await page.goto('/#reader');
   await page.getByTestId('pdf-input').setInputFiles(fixture);
   await page.getByTestId('source-map-input').setInputFiles(sourceMap);
   await page.getByLabel('Page number').fill('6');
   await expect(page.getByTestId('pdf-page')).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('.textLayer')).toContainText('linearly independent');
 }
 
 test('M5 tutor sends the current source context, image only on request, and safely retries provider failure', async ({

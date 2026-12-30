@@ -1,0 +1,29 @@
+{
+  "format": "autodidaction-tutor",
+  "version": 1,
+  "scope": "global",
+  "defaults": 1,
+  "edits": {
+    "P01": "Answer the learner within the supplied constraints.",
+    "P02": "Answer the learner within the supplied constraints.",
+    "P03": "Answer the learner within the supplied constraints.",
+    "P04": "Answer the learner within the supplied constraints.",
+    "P05": "Answer the learner within the supplied constraints.",
+    "P07": "Answer the learner within the supplied constraints.",
+    "P08": "Answer the learner within the supplied constraints.",
+    "P09": "Answer the learner within the supplied constraints.",
+    "P10": "Answer the learner within the supplied constraints.",
+    "P12": "Answer the learner within the supplied constraints.",
+    "P14": "Answer the learner within the supplied constraints.",
+    "P15": "Answer the learner within the supplied constraints.",
+    "P16": "Answer the learner within the supplied constraints.",
+    "P17": "Answer the learner within the supplied constraints.",
+    "P18": "Answer the learner within the supplied constraints.",
+    "P19": "Answer the learner within the supplied constraints.",
+    "P20": "Answer the learner within the supplied constraints.",
+    "P21": "Answer the learner within the supplied constraints.",
+    "P22": "Answer the learner within the supplied constraints.",
+    "P23": "Answer the learner within the supplied constraints.",
+    "P24": "Answer the learner within the supplied constraints."
+  }
+}

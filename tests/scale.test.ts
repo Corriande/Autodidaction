@@ -193,7 +193,14 @@ async function measure(dimension: string) {
   await clean();
   const reopened = await timed('restore', () => importSubject(archive));
   const json = JSON.stringify(stored);
-  expect(JSON.stringify(reopened) === json).toBe(true);
+  expect(reopened).toEqual({
+    ...stored,
+    sources: stored.sources.map(({ text, ...s }) => ({
+      ...s,
+      detached: true,
+      ...(text ? { units: text.length } : {}),
+    })),
+  });
   return {
     dimension,
     pdf: book.size,

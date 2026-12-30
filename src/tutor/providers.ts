@@ -29,6 +29,14 @@ export interface ProviderConfig {
   clientId?: string;
 }
 export interface ProviderSession {
+  /** Only a supported, scoped provider signal belongs here. No adapter fabricates one. */
+  allowance?: {
+    scope: string;
+    remaining: number;
+    unit: 'requests' | 'tokens';
+    observedAt: number;
+    resetsAt: number;
+  };
   id: LiveProviderId;
   model: string;
   baseUrl?: string;

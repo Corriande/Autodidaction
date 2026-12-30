@@ -1,5 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
+import { readFile } from 'node:fs/promises';
+import { strFromU8, unzipSync } from 'fflate';
 const click = (p: Page, name: string) =>
   p.getByRole('button', { name, exact: true }).first().click();
 test('AC03 corrected article and PDF cards share an offline deck, distinct evidence and an approved due reason', async ({
@@ -7,7 +9,7 @@ test('AC03 corrected article and PDF cards share an offline deck, distinct evide
   browser,
 }, info) => {
   p.setDefaultTimeout(8500);
-  await p.goto('/');
+  await p.goto('/#reader');
   await click(p, 'Subjects');
   await p.getByLabel('New subject name').fill('Connections');
   await click(p, 'Create subject');
@@ -102,9 +104,12 @@ test('AC03 corrected article and PDF cards share an offline deck, distinct evide
   await click(p, 'Export subject');
   const file = info.outputPath('all.subject');
   await (await download).saveAs(file);
-  const q = await browser.newPage({ baseURL: 'http://127.0.0.1:5173' });
+  const payload = strFromU8(unzipSync(await readFile(file))['subject.json']);
+  expect(rows.every((row) => payload.includes(row))).toBe(false);
+  expect(payload).toContain('"locatorOnly":true');
+  const q = await browser.newPage({ baseURL: new URL(p.url()).origin });
   try {
-    await q.goto('/');
+    await q.goto('/#reader');
     await click(q, 'Subjects');
     await q.getByLabel('Import subject').setInputFiles(file);
     await click(q, 'Review');
@@ -117,6 +122,11 @@ test('AC03 corrected article and PDF cards share an offline deck, distinct evide
     await click(q, 'Begin practice');
     await click(q, 'Reveal answer');
     await click(q, 'Open source');
+    await q.getByLabel('Reconnect original').setInputFiles({
+      name: 'moved.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from(rows.join(' ')),
+    });
     await expect(q.getByRole('button', { name: rows[0] })).toHaveAttribute('aria-pressed', 'true');
     await click(q, 'Return to practice');
     await expect(q.locator('.gg-stage')).toContainText('we used to speak');

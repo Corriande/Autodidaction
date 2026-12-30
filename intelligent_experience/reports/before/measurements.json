@@ -1,0 +1,470 @@
+[
+  {
+    "layout": "A",
+    "width": 1024,
+    "fixture": "EMPTY",
+    "id": "Ask",
+    "visible": true,
+    "ms": 160,
+    "posts": 0
+  },
+  {
+    "layout": "A",
+    "width": 1024,
+    "fixture": "RETURN",
+    "id": "Ask",
+    "visible": true,
+    "ms": 144,
+    "posts": 0
+  },
+  {
+    "layout": "A",
+    "width": 1024,
+    "fixture": "RETURN",
+    "id": "Resume independence proof",
+    "visible": true,
+    "ms": 135,
+    "posts": 0
+  },
+  {
+    "layout": "A",
+    "width": 1024,
+    "fixture": "RETURN",
+    "id": "Prepare Spanish",
+    "visible": true,
+    "ms": 132,
+    "posts": 0
+  },
+  {
+    "layout": "A",
+    "width": 1024,
+    "fixture": "DENSE",
+    "id": "Ask",
+    "visible": true,
+    "ms": 158,
+    "posts": 0
+  },
+  {
+    "layout": "A",
+    "width": 1024,
+    "fixture": "DENSE",
+    "id": "Resume independence proof",
+    "visible": true,
+    "ms": 133,
+    "posts": 0
+  },
+  {
+    "layout": "A",
+    "width": 1024,
+    "fixture": "DENSE",
+    "id": "Prepare Spanish",
+    "visible": true,
+    "ms": 134,
+    "posts": 0
+  },
+  {
+    "layout": "A",
+    "width": 1024,
+    "fixture": "MISSING",
+    "id": "Ask",
+    "visible": true,
+    "ms": 161,
+    "posts": 0
+  },
+  {
+    "layout": "A",
+    "width": 1024,
+    "fixture": "MISSING",
+    "id": "Resume independence proof",
+    "visible": true,
+    "ms": 135,
+    "posts": 0
+  },
+  {
+    "layout": "A",
+    "width": 1024,
+    "fixture": "MISSING",
+    "id": "Prepare Spanish",
+    "visible": true,
+    "ms": 133,
+    "posts": 0
+  },
+  {
+    "layout": "A",
+    "width": 1024,
+    "fixture": "PARTIAL",
+    "id": "Ask",
+    "visible": true,
+    "ms": 158,
+    "posts": 0
+  },
+  {
+    "layout": "A",
+    "width": 1024,
+    "fixture": "PARTIAL",
+    "id": "Resume independence proof",
+    "visible": true,
+    "ms": 133,
+    "posts": 0
+  },
+  {
+    "layout": "A",
+    "width": 1024,
+    "fixture": "PARTIAL",
+    "id": "Prepare Spanish",
+    "visible": true,
+    "ms": 133,
+    "posts": 0
+  },
+  {
+    "layout": "A",
+    "width": 1440,
+    "fixture": "EMPTY",
+    "id": "Ask",
+    "visible": true,
+    "ms": 144,
+    "posts": 0
+  },
+  {
+    "layout": "A",
+    "width": 1440,
+    "fixture": "RETURN",
+    "id": "Ask",
+    "visible": true,
+    "ms": 155,
+    "posts": 0
+  },
+  {
+    "layout": "A",
+    "width": 1440,
+    "fixture": "RETURN",
+    "id": "Resume independence proof",
+    "visible": true,
+    "ms": 135,
+    "posts": 0
+  },
+  {
+    "layout": "A",
+    "width": 1440,
+    "fixture": "RETURN",
+    "id": "Prepare Spanish",
+    "visible": true,
+    "ms": 133,
+    "posts": 0
+  },
+  {
+    "layout": "A",
+    "width": 1440,
+    "fixture": "DENSE",
+    "id": "Ask",
+    "visible": true,
+    "ms": 148,
+    "posts": 0
+  },
+  {
+    "layout": "A",
+    "width": 1440,
+    "fixture": "DENSE",
+    "id": "Resume independence proof",
+    "visible": true,
+    "ms": 135,
+    "posts": 0
+  },
+  {
+    "layout": "A",
+    "width": 1440,
+    "fixture": "DENSE",
+    "id": "Prepare Spanish",
+    "visible": true,
+    "ms": 133,
+    "posts": 0
+  },
+  {
+    "layout": "A",
+    "width": 1440,
+    "fixture": "MISSING",
+    "id": "Ask",
+    "visible": true,
+    "ms": 144,
+    "posts": 0
+  },
+  {
+    "layout": "A",
+    "width": 1440,
+    "fixture": "MISSING",
+    "id": "Resume independence proof",
+    "visible": true,
+    "ms": 136,
+    "posts": 0
+  },
+  {
+    "layout": "A",
+    "width": 1440,
+    "fixture": "MISSING",
+    "id": "Prepare Spanish",
+    "visible": true,
+    "ms": 132,
+    "posts": 0
+  },
+  {
+    "layout": "A",
+    "width": 1440,
+    "fixture": "PARTIAL",
+    "id": "Ask",
+    "visible": true,
+    "ms": 155,
+    "posts": 0
+  },
+  {
+    "layout": "A",
+    "width": 1440,
+    "fixture": "PARTIAL",
+    "id": "Resume independence proof",
+    "visible": true,
+    "ms": 134,
+    "posts": 0
+  },
+  {
+    "layout": "A",
+    "width": 1440,
+    "fixture": "PARTIAL",
+    "id": "Prepare Spanish",
+    "visible": true,
+    "ms": 133,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1024,
+    "fixture": "EMPTY",
+    "id": "Ask",
+    "visible": true,
+    "ms": 160,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1024,
+    "fixture": "RETURN",
+    "id": "Ask",
+    "visible": true,
+    "ms": 157,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1024,
+    "fixture": "RETURN",
+    "id": "Resume independence proof",
+    "visible": true,
+    "ms": 135,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1024,
+    "fixture": "RETURN",
+    "id": "Prepare Spanish",
+    "visible": true,
+    "ms": 133,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1024,
+    "fixture": "DENSE",
+    "id": "Ask",
+    "visible": true,
+    "ms": 158,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1024,
+    "fixture": "DENSE",
+    "id": "Resume independence proof",
+    "visible": true,
+    "ms": 134,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1024,
+    "fixture": "DENSE",
+    "id": "Prepare Spanish",
+    "visible": true,
+    "ms": 132,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1024,
+    "fixture": "MISSING",
+    "id": "Ask",
+    "visible": true,
+    "ms": 151,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1024,
+    "fixture": "MISSING",
+    "id": "Resume independence proof",
+    "visible": true,
+    "ms": 134,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1024,
+    "fixture": "MISSING",
+    "id": "Prepare Spanish",
+    "visible": true,
+    "ms": 134,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1024,
+    "fixture": "PARTIAL",
+    "id": "Ask",
+    "visible": true,
+    "ms": 145,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1024,
+    "fixture": "PARTIAL",
+    "id": "Resume independence proof",
+    "visible": true,
+    "ms": 133,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1024,
+    "fixture": "PARTIAL",
+    "id": "Prepare Spanish",
+    "visible": true,
+    "ms": 135,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1440,
+    "fixture": "EMPTY",
+    "id": "Ask",
+    "visible": true,
+    "ms": 155,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1440,
+    "fixture": "RETURN",
+    "id": "Ask",
+    "visible": true,
+    "ms": 149,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1440,
+    "fixture": "RETURN",
+    "id": "Resume independence proof",
+    "visible": true,
+    "ms": 132,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1440,
+    "fixture": "RETURN",
+    "id": "Prepare Spanish",
+    "visible": true,
+    "ms": 134,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1440,
+    "fixture": "DENSE",
+    "id": "Ask",
+    "visible": true,
+    "ms": 155,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1440,
+    "fixture": "DENSE",
+    "id": "Resume independence proof",
+    "visible": true,
+    "ms": 136,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1440,
+    "fixture": "DENSE",
+    "id": "Prepare Spanish",
+    "visible": true,
+    "ms": 133,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1440,
+    "fixture": "MISSING",
+    "id": "Ask",
+    "visible": true,
+    "ms": 157,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1440,
+    "fixture": "MISSING",
+    "id": "Resume independence proof",
+    "visible": true,
+    "ms": 133,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1440,
+    "fixture": "MISSING",
+    "id": "Prepare Spanish",
+    "visible": true,
+    "ms": 135,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1440,
+    "fixture": "PARTIAL",
+    "id": "Ask",
+    "visible": true,
+    "ms": 151,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1440,
+    "fixture": "PARTIAL",
+    "id": "Resume independence proof",
+    "visible": true,
+    "ms": 135,
+    "posts": 0
+  },
+  {
+    "layout": "B",
+    "width": 1440,
+    "fixture": "PARTIAL",
+    "id": "Prepare Spanish",
+    "visible": true,
+    "ms": 132,
+    "posts": 0
+  }
+]

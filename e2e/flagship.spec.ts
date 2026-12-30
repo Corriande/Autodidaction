@@ -1,3 +1,4 @@
+import { reconnect } from './reconnect';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
@@ -452,7 +453,7 @@ test('CF5 flagship study, appendix practice, interactive feedback, opt-in eviden
   };
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/');
+  await page.goto('/#reader');
   await expect(button(page, 'Open Learning State')).toBeEnabled();
   expect((await snapshot(page)).state).toBeUndefined();
   await date(page, 15);
@@ -518,8 +519,12 @@ test('CF5 flagship study, appendix practice, interactive feedback, opt-in eviden
   await (await pending).saveAs(path);
   const bundle = await readFile(path),
     entries = unzipSync(bundle);
-  expect(Buffer.from(entries['source/textbook.pdf'])).toEqual(bytes);
-  expect(JSON.parse(strFromU8(entries['metadata/history.json'])).reading).toEqual(s.reading);
+  expect(entries['source/textbook.pdf']).toBeUndefined();
+  const detached = structuredClone(before);
+  detached.state!.reading!.active.pages = [];
+  expect(JSON.parse(strFromU8(entries['metadata/history.json'])).reading).toEqual(
+    detached.state!.reading,
+  );
   const crops = Object.keys(entries).filter((k) => k.startsWith('highlights/assets/'));
   expect(crops).toHaveLength(3);
   for (const h of s.highlights)
@@ -542,11 +547,19 @@ test('CF5 flagship study, appendix practice, interactive feedback, opt-in eviden
   });
   mark('destroyAndReload');
   await page.getByTestId('bundle-input').setInputFiles(path);
+  await reconnect(page, false, [
+    { name: 'vectors.pdf', mimeType: 'application/pdf', buffer: bytes },
+    {
+      name: 'map.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(s.sourceMap)),
+    },
+  ]);
   await expect(messages(page)).toHaveCount(s.chat.length);
-  await expect(progress(page)).toContainText('6/7 prepared');
+  await expect(progress(page)).toContainText('0/7 prepared');
   await expect(page.getByLabel('Page number')).toHaveValue('2');
   await expect(page.locator('.textLayer')).toContainText(question);
-  expect(await snapshot(page)).toEqual(before);
+  expect(await snapshot(page)).toEqual(detached);
   mark('importAndCompare');
   await expect(page.locator('.web-evidence a')).toHaveAttribute('href', source.url);
   await expect(page.locator('.katex-display').first()).toBeVisible();
@@ -580,10 +593,14 @@ test('CF5 flagship study, appendix practice, interactive feedback, opt-in eviden
   last = performance.now();
   await chooseMock(page);
   await ask(page, 'Continue');
+  await ask(page, 'Continue');
+  await ask(page, 'Continue');
   await expect(progress(page)).toContainText('7/7 prepared');
   const restored = await state(page);
-  expect(restored.reading!.active.pages.slice(0, 6)).toEqual(s.reading!.active.pages);
-  expect((await metrics(page)).pages).toEqual([7]);
+  expect(restored.reading!.active.pages.slice(0, 6).map((p) => p.text)).toEqual(
+    s.reading!.active.pages.map((p) => p.text),
+  );
+  expect((await metrics(page)).pages).toEqual([1, 2, 8, 3, 3, 4, 5, 6, 7]);
   expect(restored.reading!.active.progress).toBe('reading');
   expect(restored.chat.slice(0, s.chat.length)).toEqual(s.chat);
   mark('prepareRemainingPage');

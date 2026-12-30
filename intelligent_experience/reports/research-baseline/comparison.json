@@ -1,0 +1,67 @@
+{
+  "before": {
+    "key": "clarify",
+    "scope": "single subject",
+    "guidance": {
+      "ids": [
+        "P01",
+        "P02"
+      ],
+      "revision": "1.1.cf735843",
+      "teaching": {
+        "P01": "Answer the learner’s immediate question first. Start with the smallest useful explanation and offer an example or further depth when helpful. Use their own terms when clear. Admit what the available evidence cannot establish.",
+        "P02": "Match the requested depth for this turn. If asked for a derivation, show the intermediate mathematical steps. If asked for a quick check, give the verdict and the decisive reason. Treat a one-off request as local."
+      }
+    },
+    "policyDigest": "58d24ea6ccc9e045138be2f770b73dbd476675cf42b8c02176ba4a1767ba611b",
+    "task": "Answer the current question in the supplied data. Use plain text inside the message field. Do not include proposals.",
+    "context": {
+      "question": "In one line, what is a basis?",
+      "context": [],
+      "preferences": [],
+      "omitted": 0
+    },
+    "result": "A basis is a linearly independent set that spans a vector space.",
+    "dispatches": 1,
+    "tools": 0,
+    "usage": "tokens unavailable",
+    "effects": {
+      "libraryWrites": 0,
+      "presetWrites": 0,
+      "approvals": 0
+    }
+  },
+  "after": {
+    "key": "clarify",
+    "scope": "single subject",
+    "guidance": {
+      "ids": [
+        "P01",
+        "P02"
+      ],
+      "revision": "1.1.191b2119",
+      "teaching": {
+        "P01": "Answer the learner’s immediate question first. Start with the smallest useful explanation and offer an example or further depth when helpful. Use their own terms when clear. Admit what the available evidence cannot establish.",
+        "P02": "Give one worked example where the request permits it."
+      }
+    },
+    "policyDigest": "58d24ea6ccc9e045138be2f770b73dbd476675cf42b8c02176ba4a1767ba611b",
+    "task": "Answer the current question in the supplied data. Use plain text inside the message field. Do not include proposals.",
+    "context": {
+      "question": "In one line, what is a basis?",
+      "context": [],
+      "preferences": [],
+      "omitted": 0
+    },
+    "result": "A basis is a linearly independent set that spans a vector space.",
+    "dispatches": 1,
+    "tools": 0,
+    "usage": "tokens unavailable",
+    "effects": {
+      "libraryWrites": 0,
+      "presetWrites": 0,
+      "approvals": 0
+    }
+  },
+  "rollback": "Exact match with prior active teaching and retained personal P15 override"
+}

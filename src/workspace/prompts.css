@@ -1,0 +1,64 @@
+.wi-tutor {
+  max-width: 52rem;
+  display: grid;
+  gap: 0.85rem;
+  line-height: 1.5;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: inherit;
+}
+.wi-tutor
+  :is(details, fieldset, select, textarea, input, label, pre, .wi-tutor-grid, .wi-tutor-row) {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.wi-tutor :is(p, h2, h3) {
+  margin: 0.2rem 0;
+}
+.wi-tutor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: 0.9rem;
+}
+.wi-tutor-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.wi-tutor summary {
+  cursor: pointer;
+  padding: 0.55rem 0;
+  font-weight: 600;
+}
+.wi-tutor details {
+  border-top: 1px solid #89988e66;
+  padding: 0.35rem 0;
+}
+.wi-tutor details > p {
+  margin: 0.7rem 0;
+}
+.wi-tutor label {
+  display: grid;
+  gap: 0.32rem;
+  font-weight: 500;
+}
+.wi-tutor :is(select, textarea) {
+  width: 100%;
+  padding: 0.55rem;
+  border-radius: 0.4rem;
+  border: 1px solid #89988e88;
+  background: var(--wi-paper, #fffef9);
+  color: #25352e;
+  font: inherit;
+}
+.wi-tutor :is(button, summary):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.wi-tutor pre {
+  white-space: pre-wrap;
+  max-height: 20rem;
+  overflow: auto;
+}

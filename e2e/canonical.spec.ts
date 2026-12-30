@@ -1,3 +1,4 @@
+import { reconnect } from './reconnect';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
@@ -96,7 +97,7 @@ test('M11 canonical clean-state study → export → destroy → restore → con
     if (/^https?:/.test(req.url()) && new URL(req.url()).hostname !== '127.0.0.1')
       externalRequests.push(req.url());
   });
-  await page.goto('/');
+  await page.goto('/#reader');
   await page.evaluate(async () => {
     const url = '/src/persistence/WorkingRepository.ts';
     const { WorkingRepository } = (await import(
@@ -247,7 +248,7 @@ test('M11 canonical clean-state study → export → destroy → restore → con
   const bundlePath = path.resolve('artifacts/m11-complete.autodidaction');
   const entries = await exportTo(page, bundlePath);
   const manifest = JSON.parse(strFromU8(entries['manifest.json'])) as Manifest;
-  expect(manifest).toMatchObject({ format: 'autodidaction', schemaVersion: '0.1.0' });
+  expect(manifest).toMatchObject({ format: 'autodidaction-history', schemaVersion: '0.1.0' });
   expect(Object.keys(entries).sort()).toEqual(
     [
       'manifest.json',
@@ -255,10 +256,10 @@ test('M11 canonical clean-state study → export → destroy → restore → con
       ...manifest.assets.map((a) => a.path),
     ].sort(),
   );
-  expect(Object.keys(entries)).toHaveLength(10);
+  expect(Object.keys(entries)).toHaveLength(8);
   expect(manifest.book.sha256).toBe(hash(await readFile(fixture)));
-  expect(Buffer.from(entries[manifest.files.pdf])).toEqual(await readFile(fixture));
-  expect(JSON.parse(strFromU8(entries[manifest.files.sourceMap]))).toEqual(before.state!.sourceMap);
+  expect(entries['source/textbook.pdf']).toBeUndefined();
+  expect(entries['source/source-map.json']).toBeUndefined();
   expect(
     strFromU8(entries[manifest.files.chat])
       .trim()
@@ -287,8 +288,9 @@ test('M11 canonical clean-state study → export → destroy → restore → con
   ).toBeVisible();
   expect(await snapshot(page)).toEqual(empty);
   await page.screenshot({ path: 'artifacts/m11-destroyed.png' });
-  // The exported file is the only input after every persisted record has been destroyed.
+  // Supply history, then independently reconnect the PDF and prepared map.
   await page.getByTestId('bundle-input').setInputFiles(bundlePath);
+  await reconnect(page);
   await expect(page.getByLabel('Page number')).toHaveValue('6');
   await expect(page.getByLabel('Zoom', { exact: true })).toHaveText('125%');
   await expect(page.locator('.textLayer')).toContainText('linearly independent');

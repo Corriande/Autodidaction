@@ -1,3 +1,4 @@
+import { reconnect } from './reconnect';
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { readFile as readBytes } from 'node:fs/promises';
@@ -11,10 +12,7 @@ const sourceMap = path.resolve(
   'phase2_harness/harness/fixtures/basic-book/expected-source-map.json',
 );
 const regions = JSON.parse(
-  readFileSync(
-    'phase2_harness/harness/fixtures/basic-book/highlight-regions.json',
-    'utf8',
-  ),
+  readFileSync('phase2_harness/harness/fixtures/basic-book/highlight-regions.json', 'utf8'),
 ) as {
   visualHighlight: { region: Region; canonicalUserNote: string };
   textHighlight: { region: Region; expectedTextFragments: string[] };
@@ -44,7 +42,7 @@ async function lastRequest(page: Page) {
   });
 }
 async function openBook(page: Page) {
-  await page.goto('/');
+  await page.goto('/#reader');
   await page.getByTestId('pdf-input').setInputFiles(fixture);
   await page.getByTestId('source-map-input').setInputFiles(sourceMap);
   await page.getByLabel('Page number').fill('6');
@@ -101,7 +99,10 @@ async function draw(page: Page, region: Region, touch = false) {
     await page.mouse.up();
   }
   await page.getByLabel('Highlight note (optional)').fill('From my selection');
-  await page.getByRole('dialog').getByRole('button', { name: 'Save highlight', exact: true }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Save highlight', exact: true })
+    .click();
   await expect.poll(async () => (await snapshot(page)).state!.highlights.length).toBe(count + 1);
   return (await snapshot(page)).state!.highlights.at(-1)!;
 }
@@ -217,13 +218,11 @@ test('M8 original crops, geometry, notes and selected context survive zoom, refr
     [manifest.assets[0].path]: truncated,
     'manifest.json': strToU8(JSON.stringify(malformedManifest)),
   });
-  await page
-    .getByTestId('bundle-input')
-    .setInputFiles({
-      name: 'bad-crop.autodidaction',
-      mimeType: 'application/zip',
-      buffer: Buffer.from(corrupted),
-    });
+  await page.getByTestId('bundle-input').setInputFiles({
+    name: 'bad-crop.autodidaction',
+    mimeType: 'application/zip',
+    buffer: Buffer.from(corrupted),
+  });
   await expect(page.getByRole('alert')).toBeVisible();
   expect(await snapshot(page)).toEqual(beforeExport);
   await page.getByRole('button', { name: 'Dismiss', exact: true }).click();
@@ -239,6 +238,7 @@ test('M8 original crops, geometry, notes and selected context survive zoom, refr
   expect(cleared.assets).toEqual({});
   expect(Object.values(cleared.counts).every((count) => count === 0)).toBe(true);
   await page.getByTestId('bundle-input').setInputFiles(bundlePath);
+  await reconnect(page);
   await assertOverlay(page, highlight.id, highlight.region);
   const restored = await snapshot(page);
   expect(restored.state).toEqual(beforeExport.state);

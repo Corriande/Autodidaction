@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 for (const width of [1440, 1024, 390])
   test('CF0 workspace at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 880 });
-    await page.goto('/');
+    await page.goto('/#reader');
     await page
       .getByTestId('pdf-input')
       .setInputFiles('phase2_harness/harness/fixtures/basic-book/fixture.pdf');
@@ -51,7 +51,7 @@ for (const width of [1440, 1024, 390])
   });
 
 test('finishing a slow response preserves a new composer draft', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#reader');
   await page
     .getByTestId('pdf-input')
     .setInputFiles('phase2_harness/harness/fixtures/basic-book/fixture.pdf');

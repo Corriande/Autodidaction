@@ -14,6 +14,8 @@ export const SourceSchema = z.strictObject({
   kind: z.enum(['pdf', 'text']),
   version: hash,
   enabled: z.boolean(),
+  detached: z.literal(true).optional(),
+  units: z.number().int().positive().max(1000000).optional(),
   omitted: z.literal(true).optional(),
   removed: z.boolean().optional(),
   author: title.optional(),
@@ -43,6 +45,7 @@ export const AnchorSchema = z.strictObject({
   start: z.number().int().nonnegative().optional(),
   end: z.number().int().positive().optional(),
   quote: z.string().min(1).max(12000).optional(),
+  locatorOnly: z.literal(true).optional(),
   region: RegionSchema.optional(),
 });
 const concept = z.strictObject({
@@ -55,6 +58,7 @@ const concept = z.strictObject({
 const memo = z.string().trim().min(1).max(8000);
 const note = z.strictObject({
   id,
+  evidenceIds: z.array(id).max(3).optional(),
   basis: z
     .array(z.strictObject({ note: id, revision: z.number().int().nonnegative() }))
     .max(6)
@@ -168,6 +172,18 @@ export function canonical(s: Subject, key: string) {
 export const current = (n: Observation) => n.corrections.at(-1) ?? n.text;
 export function validAnchor(source: Source | undefined, a: Anchor) {
   if (!source || source.version !== a.version || source.id !== a.source) return false;
+  if (a.locatorOnly)
+    return (
+      source.kind === 'text' &&
+      !!source.detached &&
+      a.quote === undefined &&
+      !a.page &&
+      !a.region &&
+      a.start !== undefined &&
+      a.end !== undefined &&
+      a.start < a.end &&
+      a.end <= (source.units ?? 0)
+    );
   if (source.kind === 'pdf')
     return !!a.page && a.page <= source.pages && a.start === undefined && a.end === undefined;
   return (
@@ -178,7 +194,9 @@ export function validAnchor(source: Source | undefined, a: Anchor) {
     a.start < a.end &&
     !!a.quote &&
     a.end - a.start === a.quote.length &&
-    (source.removed || source.text?.slice(a.start, a.end) === a.quote)
+    (source.removed ||
+      (source.detached && !source.text && a.end <= (source.units ?? 0)) ||
+      source.text?.slice(a.start, a.end) === a.quote)
   );
 }
 export function allowed(s: Subject, a?: Anchor): boolean {
@@ -206,7 +224,7 @@ export const SubjectSchema = shape.superRefine((s, ctx) => {
     if (
       (t.omitted && !t.removed) ||
       (t.removed && (t.enabled || t.text || t.url || t.author)) ||
-      (t.kind === 'text' && !t.removed && !t.text) ||
+      (t.kind === 'text' && !t.removed && !t.text && !(t.detached && t.units)) ||
       (t.kind === 'pdf' && t.text)
     )
       fail('Invalid source contents.');
@@ -232,6 +250,7 @@ export const SubjectSchema = shape.superRefine((s, ctx) => {
   const notes = new Set(s.notes.map((n) => n.id));
   for (const n of s.notes)
     if (
+      n.evidenceIds?.some((k) => !attempts.has(k)) ||
       n.links?.some((k) => !concepts.has(k)) ||
       n.basis?.some((b) => !notes.has(b.note) || b.note === n.id)
     )
@@ -296,6 +315,19 @@ export function readable(s: Subject, n: Observation): boolean {
     if (seen.has(record.id)) continue;
     seen.add(record.id);
     if (!record.enabled || !allowed(s, record.anchor)) return false;
+    if (
+      record.evidenceIds?.some((k) => {
+        const entry = s.attempts.find((a) => a.id === k);
+        return (
+          !entry ||
+          !allowed(s, entry.anchor) ||
+          entry.cardResult?.card.notes?.some(
+            (key) => !s.notes.some((n) => n.id === key && n.enabled && allowed(s, n.anchor)),
+          )
+        );
+      })
+    )
+      return false;
     if (record.attempt) {
       const a = s.attempts.find((x) => x.id === record.attempt);
       if (!a || !allowed(s, a.anchor)) return false;

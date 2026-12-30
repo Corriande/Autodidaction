@@ -1,3 +1,4 @@
+import { reconnect } from './reconnect';
 import { test, expect } from '@playwright/test';
 
 test('CF2 saved exercise, self-reported attempt and due reminder survive independent review and restoration', async ({
@@ -17,7 +18,7 @@ test('CF2 saved exercise, self-reported attempt and due reminder survive indepen
       const mod = (await import(url)) as typeof import('../src/learning/clock');
       mod.setTestTime('2026-01-' + n + 'T12:00:00.000Z');
     }, day);
-  await page.goto('/');
+  await page.goto('/#reader');
   await setTime(15);
   await page
     .getByTestId('pdf-input')
@@ -52,6 +53,7 @@ test('CF2 saved exercise, self-reported attempt and due reminder survive indepen
   await expect(button('Open a textbook')).toBeVisible();
   await page.reload();
   await page.getByTestId('bundle-input').setInputFiles(file);
+  await reconnect(page, false);
   await button('View due reviews').click();
   await expect(record).toBeVisible();
   await expect(record).toContainText('Attempt 1 · Difficulty 2/5');

@@ -1,0 +1,132 @@
+[
+  {
+    "order": 1,
+    "file": "AGENTS.md",
+    "review": "Checked precedence, safety, resume loop, autonomous WI-M04 and release boundaries."
+  },
+  {
+    "order": 2,
+    "file": "GOALS.md",
+    "review": "Mapped G01\u2013G14 to journeys, invariants and release evidence. Evaluation IDs reserved for authoring."
+  },
+  {
+    "order": 3,
+    "file": "PLANS.md",
+    "review": "Checked all 36 milestone assignments against the plan. Minimum dependencies allow work around blockers. Final checks require integration."
+  },
+  {
+    "order": 4,
+    "file": "DECISIONS.md",
+    "review": "Separated product constraints from auditable defaults and later revisit conditions."
+  },
+  {
+    "order": 5,
+    "file": "PROGRESS.md",
+    "review": "Checked initial 0/36 state, required evidence fields, recheck transitions and distinction from authoring."
+  },
+  {
+    "order": 6,
+    "file": "HANDOFF.md",
+    "review": "Confirmed WI-M00 is first, recovery handling and handoff to research."
+  },
+  {
+    "order": 7,
+    "file": "evaluation/00-learner-journeys.md",
+    "review": "Checked J01\u2013J11 with eight fixtures, write expectations and restricted controls."
+  },
+  {
+    "order": 8,
+    "file": "evaluation/01-migration-and-regression.md",
+    "review": "Included 71 historical cases, supersession policy, two migration paths and offline practice coverage."
+  },
+  {
+    "order": 9,
+    "file": "evaluation/02-intelligence-and-cost.md",
+    "review": "Checked all 24 catalog probes plus adverse and recovery cases. Isolated real dispatch evidence from mocks."
+  },
+  {
+    "order": 10,
+    "file": "evaluation/03-usability-and-accessibility.md",
+    "review": "Confirmed neutral task wording, selection rules, keyboard/zoom, evidence classes and explicit retest."
+  },
+  {
+    "order": 11,
+    "file": "architecture/00-product-principles.md",
+    "review": "Cross-checked action semantics, domain generalization and conflict priority against G01\u2013G08."
+  },
+  {
+    "order": 12,
+    "file": "architecture/01-workspace-and-actions.md",
+    "review": "Verified Home regions, action prerequisites, fallback order, effect review and nested restoration against J05."
+  },
+  {
+    "order": 13,
+    "file": "architecture/02-state-and-sources.md",
+    "review": "Checked four independent ownership boundaries, safe roots, legacy staging, omitted originals and truthful size metrics."
+  },
+  {
+    "order": 14,
+    "file": "architecture/03-conversations.md",
+    "review": "Verified branch cutoff, user-visible distinctions, switching, archive policy and parent removal."
+  },
+  {
+    "order": 15,
+    "file": "architecture/04-memory-and-context.md",
+    "review": "Checked event lineage, grammar consistency, restricted assembly and immediate invalidation."
+  },
+  {
+    "order": 16,
+    "file": "architecture/05-refresh-and-insights.md",
+    "review": "Verified no-op, review, cancellation, partial success, stale result and scoped reuse cases."
+  },
+  {
+    "order": 17,
+    "file": "architecture/06-providers-and-usage.md",
+    "review": "Confirmed route privacy, mixed operations, supported metrics, sample arithmetic and degraded behavior."
+  },
+  {
+    "order": 18,
+    "file": "architecture/07-prompt-components.md",
+    "review": "Validated class boundaries, 24 outputs, composability, runtime checks and teaching edit isolation."
+  },
+  {
+    "order": 19,
+    "file": "architecture/08-explorer-and-traces.md",
+    "review": "Checked one shared index, layered graph behavior, code references, synthetic and live trace separation."
+  },
+  {
+    "order": 20,
+    "file": "development/00-investigation-and-prototypes.md",
+    "review": "Checked M00\u201304 findings, fixture realism, layout comparison, provisional risk handling and budget freeze."
+  },
+  {
+    "order": 21,
+    "file": "development/01-state-and-sources.md",
+    "review": "Checked source independence, hidden save options, two access backends, rollback and recovery rehearsals."
+  },
+  {
+    "order": 22,
+    "file": "development/02-conversations-and-context.md",
+    "review": "Verified milestone order, early branch protection and P18/P19 migration to consolidated registry."
+  },
+  {
+    "order": 23,
+    "file": "development/03-intelligence.md",
+    "review": "Cross-checked integration owners, registered versus working status, staged interview, all module tests and job replay."
+  },
+  {
+    "order": 24,
+    "file": "development/04-workspace.md",
+    "review": "Checked eight seeded states across guides, real workspace entry, restored task and usage semantics."
+  },
+  {
+    "order": 25,
+    "file": "development/05-architecture-explorer.md",
+    "review": "Checked experience, knowledge and intelligence build steps, negative reference tests and linked traces."
+  },
+  {
+    "order": 26,
+    "file": "development/06-validation-and-handoff.md",
+    "review": "Verified upstream rerun requirements, release hold, documented recovery and reproducible research handoff."
+  }
+]

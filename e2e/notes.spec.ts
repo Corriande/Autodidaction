@@ -1,3 +1,4 @@
+import { reconnect } from './reconnect';
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -32,7 +33,7 @@ async function request(page: Page) {
   });
 }
 async function openBook(page: Page) {
-  await page.goto('/');
+  await page.goto('/#reader');
   await page.getByTestId('pdf-input').setInputFiles(fixture);
   await page.getByTestId('source-map-input').setInputFiles(sourceMap);
   await page.getByLabel('Page number').fill('6');
@@ -177,6 +178,7 @@ test('M9 editable AI drafts, provenance, manual fallback and clean restoration p
   expect(empty.state).toBeUndefined();
   expect(Object.values(empty.counts).every((count) => count === 0)).toBe(true);
   await page.getByTestId('bundle-input').setInputFiles(bundlePath);
+  await reconnect(page);
   await page.getByRole('button', { name: 'Notes', exact: true }).click();
   await expect(card.locator('.note-body')).toHaveText(editedBody);
   expect((await stored(page)).state!.notes).toEqual([saved]);

@@ -65,3 +65,27 @@ export function selectCards(
         )),
   );
 }
+
+/** Picture equality follows the immutable data URL stored on each card face.
+ * Unlink edits only one revision. Erasure also redacts past attempt snapshots.
+ */
+export function pictureReferences(s: Subject, picture: string, erase = false) {
+  let cards = 0,
+    attempts = 0;
+  const visit = (c: Card) => {
+    let found = false;
+    for (const face of [c.front, c.back])
+      if (face.image === picture) {
+        found = true;
+        if (erase) delete face.image;
+      }
+    return found;
+  };
+  for (const a of s.attempts) if (a.cardResult && visit(a.cardResult.card)) attempts++;
+  for (const c of s.cards)
+    if (visit(c)) {
+      cards++;
+      if (erase) c.revision++;
+    }
+  return { cards, attempts };
+}

@@ -1,3 +1,4 @@
+import { reconnect } from './reconnect';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
@@ -53,7 +54,7 @@ async function observeMock(page: Page) {
 const calls = (page: Page) => page.evaluate(() => Reflect.get(window, 'mockDispatches') as number);
 
 async function openBook(page: Page) {
-  await page.goto('/');
+  await page.goto('/#reader');
   await observeMock(page);
   await page.getByTestId('pdf-input').setInputFiles(fixture + 'fixture.pdf');
   await page.getByTestId('source-map-input').setInputFiles(fixture + 'expected-source-map.json');
@@ -321,6 +322,10 @@ test('CF4 interactive practice, explicit visual feedback and consent restore wit
     await route.abort();
   });
   await page.getByTestId('bundle-input').setInputFiles(path);
+  await reconnect(page);
+  const savedReading = structuredClone(reading)!;
+  savedReading.active.pages = [];
+  prior.reading = savedReading;
   await expect(messages(page)).toHaveCount(prior.chat.length);
   expect(await state(page)).toEqual(prior);
   await expect(page.locator('.proposal-card[data-status=saved]')).toHaveCount(1);
@@ -350,12 +355,13 @@ test('CF4 interactive practice, explicit visual feedback and consent restore wit
   await expect(page.locator('.textLayer')).toContainText('A Dependent Pair');
   await button(component(page, 'quiz'), 'Open source page 9').click();
   await expect(page.getByLabel('Page number')).toHaveValue('9');
-  expect((await state(page)).reading).toEqual(reading);
+  expect((await state(page)).reading).toEqual(savedReading);
   expect(await calls(page)).toBe(0);
   expect(requests).toEqual([]);
   expect(remote).toEqual([]);
   await clear(page);
   await page.getByTestId('bundle-input').setInputFiles(legacy);
+  await reconnect(page);
   await expect(messages(page)).toHaveCount(2);
   expect(await state(page)).toEqual(legacyState);
 });

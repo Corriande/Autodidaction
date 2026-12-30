@@ -1,3 +1,4 @@
+import { reconnect } from './reconnect';
 import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { unzipSync } from 'fflate';
@@ -104,7 +105,7 @@ async function setup(page: Page) {
       },
     });
   });
-  await page.goto('/');
+  await page.goto('/#reader');
   await page
     .getByTestId('pdf-input')
     .setInputFiles('phase2_harness/harness/fixtures/basic-book/fixture.pdf');
@@ -279,6 +280,7 @@ test('CF5 search preview protects learning data, sends one bounded query and res
   await expect(button(page, 'Open a textbook')).toBeVisible();
   await page.reload();
   await page.getByTestId('bundle-input').setInputFiles(path);
+  await reconnect(page, false);
   await expect(link).toHaveAttribute('href', external);
   await settings(page);
   await expect(mode(page)).toHaveValue('off');

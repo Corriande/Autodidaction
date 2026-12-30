@@ -33,14 +33,19 @@ export class WorkingRepository {
 
   async save(data: BundleData): Promise<void> {
     const state = BundleStateSchema.parse(data.state);
-    if (!(data.pdf instanceof Uint8Array) || data.pdf.byteLength !== state.book.byteSize) {
+    if (
+      !(data.pdf instanceof Uint8Array) ||
+      (data.pdf.byteLength !== state.book.byteSize && !(data.detached && data.pdf.length === 0))
+    ) {
       throw new Error('PDF bytes do not match the book metadata.');
     }
     // Create binaries before opening the transaction: no non-IDB awaits may expire it.
     const assets = binaryAssets({ ...data, state });
     const book: StoredBook = {
       metadata: state.book,
-      pdf: new Blob([new Uint8Array(data.pdf)], { type: 'application/pdf' }),
+      pdf: new Blob([data.detached ? new Uint8Array() : new Uint8Array(data.pdf)], {
+        type: 'application/pdf',
+      }),
     };
     const metadata: StoredMetadata = {
       schemaVersion: state.schemaVersion,
@@ -145,6 +150,7 @@ export class WorkingRepository {
       );
       const result = {
         state,
+        ...(book.pdf.size ? {} : { detached: true }),
         pdf: new Uint8Array(await book.pdf.arrayBuffer()),
         assets: decodedAssets,
       };

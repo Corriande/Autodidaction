@@ -1,3 +1,4 @@
+import { reconnect } from './reconnect';
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -10,10 +11,7 @@ const sourceMap = path.resolve(
   'phase2_harness/harness/fixtures/basic-book/expected-source-map.json',
 );
 const region = JSON.parse(
-  readFileSync(
-    'phase2_harness/harness/fixtures/basic-book/highlight-regions.json',
-    'utf8',
-  ),
+  readFileSync('phase2_harness/harness/fixtures/basic-book/highlight-regions.json', 'utf8'),
 ).visualHighlight.region as Region;
 const initialTime = '2026-01-15T12:00:00.000Z',
   dueTime = '2026-01-16T12:00:00.000Z',
@@ -52,7 +50,7 @@ async function request(page: Page) {
   });
 }
 async function openBook(page: Page) {
-  await page.goto('/');
+  await page.goto('/#reader');
   await setTime(page, initialTime);
   await page.getByTestId('pdf-input').setInputFiles(fixture);
   await page.getByTestId('source-map-input').setInputFiles(sourceMap);
@@ -71,7 +69,10 @@ async function createEvidence(page: Page) {
     { steps: 8 },
   );
   await page.mouse.up();
-  await page.getByRole('dialog').getByRole('button', { name: 'Save highlight', exact: true }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Save highlight', exact: true })
+    .click();
   await expect.poll(async () => (await stored(page)).state!.highlights.length).toBe(1);
   await page.getByLabel('Highlight note').fill('The definition that needed another look.');
   await page.getByRole('button', { name: 'Save highlight note', exact: true }).click();
@@ -144,6 +145,7 @@ test('M10 restored review retrieves original evidence, accepts reassessment and 
   expect(empty.state).toBeUndefined();
   expect(Object.values(empty.counts).every((count) => count === 0)).toBe(true);
   await page.getByTestId('bundle-input').setInputFiles(bundlePath);
+  await reconnect(page);
   await page.getByRole('button', { name: 'Review', exact: true }).click();
   await expect(card.getByTestId('next-review')).toHaveAttribute('datetime', dueTime);
   expect((await stored(page)).state).toEqual(beforeExport.state);

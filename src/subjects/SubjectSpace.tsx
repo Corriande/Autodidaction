@@ -1,7 +1,10 @@
+import { libraryKey } from '../workspace/sourcesKey';
 import { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import { ArrowLeft, LibraryBig, BookOpen, MessageSquareText } from 'lucide-react';
 import { createEmptyState, newId, type BundleData } from '../domain';
-import { exportBundle, importBundle } from '../bundle/bundle';
+import { connectFile, connected, resolveBook } from '../workspace/sourcesSession';
+import { withOmission } from '../workspace/sourcesPolicy';
+import { exportBook, exportBundle, importBundle } from '../bundle/bundle';
 import { downloadFile } from '../bundle/download';
 import { ArticleInput, ArticleReader } from './ArticlePanel';
 import { PdfReader } from '../reader/PdfReader';
@@ -66,7 +69,7 @@ type Location = {
   start?: number;
   end?: number;
 };
-const positionKey = 'autodidaction:subject:position';
+const positionKey = libraryKey('autodidaction:subject:position');
 function lastLocation(): Location {
   try {
     return JSON.parse(localStorage.getItem(positionKey) || 'null') || { id: '' };
@@ -95,12 +98,24 @@ async function bookFile(file: File) {
 export function SubjectSpace({
   standalone,
   close,
+  target,
+  onActivity,
 }: {
+  onActivity?: (label: string) => void;
+  target?: { id: string; tab: string; source?: string; page?: number };
   standalone?: BundleData;
   close: () => void;
 }) {
   const [library, setLibrary] = useState<Subject[]>([]),
-    [loc, setLoc] = useState<Location>(lastLocation),
+    [loc, setLoc] = useState<Location>(() =>
+      target
+        ? {
+            ...(lastLocation().id === target.id && !target.source ? lastLocation() : {}),
+            id: target.id,
+            ...(target.source ? { source: target.source, page: target.page } : {}),
+          }
+        : lastLocation(),
+    ),
     [ready, setReady] = useState(false);
   const [notice, notify] = useState(''),
     [error, warn] = useState(''),
@@ -111,7 +126,8 @@ export function SubjectSpace({
   const [request, prepare] = useState<{ filter: string }>();
   const [conversation, draft] = useState<{ scope: string; text: string; notes: string[] }>();
   const [remoteRevision, refreshEditors] = useState(0);
-  const [tab, setTab] = useState<Tab>('Sources'),
+  const [expanded, expand] = useState(false);
+  const [tab, setTab] = useState<Tab>(() => tabs.find((t) => t === target?.tab) ?? 'Sources'),
     [pane, setPane] = useState('Library');
   const [annotations, annotate] = useState<Record<number, string>>({});
   const [newName, setNewName] = useState(''),
@@ -121,9 +137,13 @@ export function SubjectSpace({
   const [pdfText, setPdfText] = useState<{ key: string; text: string }>();
   const session = useSyncExternalStore(tutorRuntime.subscribe, tutorRuntime.getSession);
   const subject = library.find((s) => s.id === loc.id);
-  const source = subject?.sources.find((t) => t.id === loc.source && t.enabled && !t.removed);
+  const [access, changeAccess] = useState(0);
+  const raw = subject?.sources.find((t) => t.id === loc.source && t.enabled && !t.removed);
+  const attached = raw?.detached ? connected(raw.version) : undefined;
+  const source = raw && attached?.text ? { ...raw, text: attached.text } : raw;
+  const disconnected = source?.detached && !attached;
   const page = source && loc.page && loc.page <= source.pages ? loc.page : 1;
-  const sourceKey = loc.id + '/' + (source?.id ?? ''),
+  const sourceKey = loc.id + '/' + (source?.id ?? '') + '/' + access,
     viewKey = sourceKey + '/' + page;
   const reader = loaded?.key === sourceKey ? loaded.reader : undefined;
   const book = loaded?.key === sourceKey ? loaded.book : undefined;
@@ -140,6 +160,18 @@ export function SubjectSpace({
     )
       ? play
       : undefined;
+  const activityLabel = subject
+    ? [
+        subject.name,
+        active ? 'Card practice · ' + active.mode : tab,
+        source && !active ? source.title + (source.kind === 'pdf' ? ' · p. ' + page : '') : '',
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : '';
+  useEffect(() => {
+    onActivity?.(activityLabel);
+  }, [activityLabel, onActivity]);
   useEffect(() => {
     if (play && !active) {
       start(undefined);
@@ -147,6 +179,21 @@ export function SubjectSpace({
     }
   }, [active, play]);
   const locked = useRef(false);
+  useEffect(() => {
+    const update = (e: Event) => {
+      if ((e as CustomEvent).detail === loc.id) {
+        scope.current = '';
+        clearAnalysisCache();
+        refreshEditors((v) => v + 1);
+        setPrompt(undefined);
+      }
+      void listSubjects()
+        .then(setLibrary)
+        .catch((e) => warn(message(e)));
+    };
+    window.addEventListener('wi:subject-edit', update);
+    return () => window.removeEventListener('wi:subject-edit', update);
+  }, [loc.id]);
   useEffect(() => {
     let mounted = true;
     void listSubjects()
@@ -216,9 +263,10 @@ export function SubjectSpace({
     let gone = false,
       opened: PdfReader | undefined;
     setLoaded(undefined);
-    if (subject && source?.kind === 'pdf') {
+    if (subject && source?.kind === 'pdf' && !disconnected) {
       void readBook(subject, source.id)
-        .then(async (data) => {
+        .then(async (loaded) => {
+          const data = resolveBook(loaded);
           if (gone) return;
           opened = await PdfReader.open(data.pdf, data.state.book.fileName);
           if (gone) await opened.destroy();
@@ -233,7 +281,7 @@ export function SubjectSpace({
       void opened?.destroy();
     };
     // Capture bytes are immutable. Ordinary metadata changes must not reopen the reader.
-  }, [sourceKey]);
+  }, [sourceKey, disconnected]);
   useEffect(() => {
     let gone = false;
     if (reader)
@@ -273,6 +321,7 @@ export function SubjectSpace({
   }
   function publish(s: Subject) {
     setLibrary((prev) => [s, ...prev.filter((x) => x.id !== s.id)]);
+    window.dispatchEvent(new Event('wi:subjects'));
   }
   async function guarded<T>(fn: () => Promise<T>) {
     try {
@@ -309,13 +358,16 @@ export function SubjectSpace({
     setTab('Sources');
   }
   async function attach(data: BundleData) {
-    const bytes = await exportBundle(data),
+    const bytes = data.detached
+        ? await withOmission((omit) => exportBook(data, omit))
+        : await exportBundle(data),
       b = data.state.book;
     const item: Source = {
       id: newId(),
       title: b.title.slice(0, 300),
       kind: 'pdf',
       version: b.sha256,
+      detached: data.detached ? true : undefined,
       enabled: true,
       pages: b.pageCount,
     };
@@ -363,7 +415,7 @@ export function SubjectSpace({
           quote: source.text.slice(loc.start, loc.end),
         }
       : undefined;
-  const chosen = selection ?? restored;
+  const chosen = selection?.locatorOnly && restored ? restored : (selection ?? restored);
   const anchor: Anchor | undefined =
     (subject && chosen && chosen.source === source?.id && allowed(subject, chosen)
       ? chosen
@@ -408,40 +460,43 @@ export function SubjectSpace({
           required
           placeholder="New subject name"
           aria-label="New subject name"
+          disabled={!ready || busy}
           maxLength={300}
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
         />
         <button disabled={busy || !ready || !newName.trim()}>Create subject</button>
       </form>
-      <label className="gg-file">
-        Import subject
-        <input
-          aria-label="Import subject"
-          disabled={busy || !ready}
-          type="file"
-          accept=".subject"
-          onChange={(e) => {
-            const f = e.currentTarget.files?.[0];
-            e.currentTarget.value = '';
-            if (f)
-              run(async () => {
-                const bytes = new Uint8Array(await f.arrayBuffer());
-                try {
-                  openSubject(await importSubject(bytes));
-                } catch (e) {
-                  if (!message(e).includes('different history')) throw e;
-                  if (
-                    confirm(
-                      'Different subject history. Keep both by importing an independent copy?',
+      {ready && (
+        <label className="gg-file">
+          Import subject
+          <input
+            aria-label="Import subject"
+            disabled={busy || !ready}
+            type="file"
+            accept=".subject"
+            onChange={(e) => {
+              const f = e.currentTarget.files?.[0];
+              e.currentTarget.value = '';
+              if (f)
+                run(async () => {
+                  const bytes = new Uint8Array(await f.arrayBuffer());
+                  try {
+                    openSubject(await importSubject(bytes));
+                  } catch (e) {
+                    if (!message(e).includes('different history')) throw e;
+                    if (
+                      confirm(
+                        'Different subject history. Keep both by importing an independent copy?',
+                      )
                     )
-                  )
-                    openSubject(await forkSubject(bytes));
-                }
-              });
-          }}
-        />
-      </label>
+                      openSubject(await forkSubject(bytes));
+                  }
+                });
+            }}
+          />
+        </label>
+      )}
       {subject && (
         <>
           <nav aria-label="Study tools" className="gg-row">
@@ -514,13 +569,16 @@ export function SubjectSpace({
               )}
               {t.enabled && t.kind === 'pdf' && (
                 <button
-                  title="Only the captured textbook and its original history. Subject records are excluded."
+                  title="Textbook history only. The original PDF and subject records are excluded."
                   onClick={() =>
                     run(async () => {
                       const captured = await readBook(subject, t.id);
-                      downloadFile(await exportBundle(captured), 'textbook.autodidaction');
+                      downloadFile(
+                        await withOmission((omit) => exportBook(captured, omit)),
+                        'textbook.autodidaction',
+                      );
                       notify(
-                        'Exported the captured textbook and its original history. Shared subject records are excluded.',
+                        'Exported the textbook history without original material or subject records.',
                       );
                     })
                   }
@@ -563,7 +621,12 @@ export function SubjectSpace({
         </button>
         <button
           onClick={() =>
-            run(async () => downloadFile(await exportSubject(subject), 'study.subject'))
+            run(async () =>
+              downloadFile(
+                await withOmission((omit) => exportSubject(subject, omit)),
+                'study.subject',
+              ),
+            )
           }
         >
           Export subject
@@ -686,7 +749,38 @@ export function SubjectSpace({
               <button onClick={() => select(undefined)}>Clear selection</button>
             </div>
           )}
-          {source.kind === 'text' && (
+          {disconnected && (
+            <div className="gg-stack">
+              <p>
+                Original disconnected. Your notes, vocabulary and practice remain available. Choose
+                the matching file for this tab. No model receives it when connected.
+              </p>
+              <label>
+                Reconnect original
+                <input
+                  aria-label="Reconnect original"
+                  type="file"
+                  accept={source.kind === 'pdf' ? '.pdf' : '.txt'}
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = '';
+                    if (f)
+                      run(async () => {
+                        await connectFile(
+                          f,
+                          [source.version],
+                          true,
+                          undefined,
+                          subject ? [subject] : [],
+                        );
+                        if (scope.current === token) changeAccess((v) => v + 1);
+                      });
+                  }}
+                />
+              </label>
+            </div>
+          )}
+          {!disconnected && source.kind === 'text' && (
             <ArticleReader
               key={sourceKey}
               source={source}
@@ -758,7 +852,7 @@ export function SubjectSpace({
     </div>
   );
   return (
-    <div className="gg" data-pane={pane}>
+    <div className={'gg' + (active && !reading && expanded ? ' wi-expanded' : '')} data-pane={pane}>
       <div className="gg-top">
         <button onClick={close} disabled={busy}>
           <ArrowLeft size={16} /> Textbooks
@@ -781,6 +875,11 @@ export function SubjectSpace({
             }}
           >
             Return to practice
+          </button>
+        )}
+        {active && !reading && (
+          <button aria-pressed={expanded} onClick={() => expand(!expanded)}>
+            {expanded ? 'Show study panels' : 'Focus on practice'}
           </button>
         )}
         <b>{subject?.name || 'Subjects'}</b>

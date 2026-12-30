@@ -32,7 +32,7 @@ function expectedHistory(chat: TutorRequest['recentChat']) {
   });
 }
 async function study(page: Page) {
-  await page.goto('/');
+  await page.goto('/#reader');
   await page.getByTestId('pdf-input').setInputFiles(fixture + 'fixture.pdf');
   await expect(page.getByLabel('Page number')).toHaveValue('1');
   await page.getByTestId('source-map-input').setInputFiles(fixture + 'expected-source-map.json');
@@ -272,7 +272,7 @@ test('provider settings isolate keys, report local errors safely and keep the ac
     const address = server.address();
     if (!address || typeof address === 'string') throw Error('No test port');
     const origin = 'http://127.0.0.1:' + address.port;
-    await page.goto('/');
+    await page.goto('/#reader');
     await page.getByTestId('pdf-input').setInputFiles(fixture + 'fixture.pdf');
     await page.getByRole('button', { name: 'Models', exact: true }).click();
     await page.getByText('Choose tutor connection').click();

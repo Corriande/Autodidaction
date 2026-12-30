@@ -1,0 +1,2624 @@
+{
+  "revision": "working-e4f6f365a47001",
+  "signature": "e4f6f365a47001cee992c3927af3df5ad97b1c211a373fe5502c75e72c730e60",
+  "views": {
+    "experience": [
+      "Experience",
+      "What can I do next?"
+    ],
+    "knowledge": [
+      "Knowledge",
+      "What does this change?"
+    ],
+    "intelligence": [
+      "Intelligence",
+      "What can the tutor use?"
+    ]
+  },
+  "stories": {
+    "ES": {
+      "name": "Spanish reading",
+      "question": "Why was “tuve” highlighted?",
+      "event": "ES · one assisted recall",
+      "steps": [
+        "home",
+        "prepare",
+        "source",
+        "analysis",
+        "compare",
+        "ranking",
+        "sentence",
+        "card",
+        "typing",
+        "attempt",
+        "refresh",
+        "correction"
+      ]
+    },
+    "LA": {
+      "name": "Linear algebra",
+      "question": "Can I try the proof before the hint?",
+      "event": "LA · one written attempt",
+      "steps": [
+        "home",
+        "resume",
+        "question",
+        "branch",
+        "scope",
+        "coach",
+        "diagram",
+        "submit",
+        "review",
+        "correction",
+        "next"
+      ]
+    },
+    "LIB": {
+      "name": "Library",
+      "question": "How do I restore a book without its PDF?",
+      "event": "Library · one matching edition",
+      "steps": [
+        "home",
+        "openPdf",
+        "save",
+        "recover",
+        "activate",
+        "connect",
+        "inspect"
+      ]
+    },
+    "RT": {
+      "name": "Tutor & recovery",
+      "question": "How does a change reach the next turn?",
+      "event": "Refresh · one eligible subject",
+      "steps": [
+        "ask",
+        "scope",
+        "policy",
+        "adapter",
+        "tool",
+        "summary",
+        "refresh",
+        "partial",
+        "correction",
+        "resumeJob",
+        "next"
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "home",
+      "name": "Home",
+      "ref": "w/Workspace:Home",
+      "test": "e2e/wiChats.spec.ts",
+      "experience": "Open a PDF, ask without a subject or continue a prepared task. No interview required.",
+      "knowledge": "Counts and recent work come from existing records. Opening Home creates no practice evidence.",
+      "intelligence": "No inference on launch. Pins and eligibility are resolved locally.",
+      "recovery": "Browse all subjects when a recommendation is missing. Return Home to choose another path.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [
+        "prepare",
+        "resume",
+        "openPdf"
+      ],
+      "paths": [
+        "ES",
+        "LA",
+        "LIB"
+      ]
+    },
+    {
+      "id": "openPdf",
+      "name": "Open a PDF",
+      "ref": "w/Workspace:Workspace",
+      "test": "e2e/reader.spec.ts",
+      "experience": "Choose Open PDF and select a file. You can start reading before choosing a subject or tutor.",
+      "knowledge": "A book has its own identity and content digest. A reading position is independent of a study result.",
+      "intelligence": "Local parsing supports initial navigation. Uploading a page for interpretation is a separate choice.",
+      "recovery": "Return Home from the reader. If the PDF cannot be read, check the file and reopen it.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [
+        "save"
+      ],
+      "paths": [
+        "LIB"
+      ]
+    },
+    {
+      "id": "save",
+      "name": "Save learning state",
+      "ref": "w/sources:exportLibrary",
+      "test": "e2e/wiSources.spec.ts",
+      "experience": "Open Learning state to inspect the library before saving it.",
+      "knowledge": "The archive preserves portable learning records, references and explicit study examples. Original books and raw articles stay outside it.",
+      "intelligence": "No provider is involved. Archive checks guard against source copies and changed records.",
+      "recovery": "Resolve flagged content or select a smaller scope. Keep the originals separately.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [
+        "recover"
+      ],
+      "paths": [
+        "LIB"
+      ]
+    },
+    {
+      "id": "recover",
+      "name": "Preview a restore",
+      "ref": "w/sources:stageImport",
+      "test": "e2e/wiSources.spec.ts",
+      "experience": "Choose a supported learning file and inspect the proposed contents before accepting.",
+      "knowledge": "The preview checks identities, versions and member digests before any switch.",
+      "intelligence": "Import never runs embedded instructions or replays a prior approval.",
+      "recovery": "Cancel without switching. If the input is incompatible, keep the file for recovery.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [
+        "activate"
+      ],
+      "paths": [
+        "LIB"
+      ]
+    },
+    {
+      "id": "activate",
+      "name": "Switch libraries",
+      "ref": "w/sources:activate",
+      "test": "e2e/wiSources.spec.ts",
+      "experience": "Confirm the reviewed library. Return to Learning state to inspect the result.",
+      "knowledge": "A staged generation becomes current. The previous generation remains available for recovery.",
+      "intelligence": "The active library pointer changes only after validation. No automatic tutor requests are needed.",
+      "recovery": "Roll back from Learning state when a previous generation is available.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [
+        "connect"
+      ],
+      "paths": [
+        "LIB"
+      ]
+    },
+    {
+      "id": "connect",
+      "name": "Reconnect a book",
+      "ref": "w/sourcesSession:connectFile",
+      "test": "tests/wiSources.test.ts",
+      "experience": "Choose the missing book in Sources and select its PDF.",
+      "knowledge": "Edition A and edition B can share a title. Different digests keep the same page number in two editions distinct.",
+      "intelligence": "Reconnection checks the bytes locally before the reader can use the original.",
+      "recovery": "A wrong edition cannot replace the requested one. Continue with a saved example or choose the correct PDF.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [
+        "inspect"
+      ],
+      "paths": [
+        "LIB"
+      ]
+    },
+    {
+      "id": "inspect",
+      "name": "Inspect saved work",
+      "ref": "w/Reflection:Inspector",
+      "test": "tests/wiSources.test.ts",
+      "experience": "Inspect records, connections and storage in Learning state. Return to Practice to use saved material.",
+      "knowledge": "A disconnected source is distinct from a removed reference. A self-contained saved example can still support recall.",
+      "intelligence": "A local inventory needs no model call. Detailed diagnostic traces remain separate from saved work.",
+      "recovery": "Reconnect the source to inspect a page. Removing access must also exclude the source from future context.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [],
+      "paths": [
+        "LIB"
+      ]
+    },
+    {
+      "id": "prepare",
+      "name": "Prepare reading",
+      "ref": "w/actions:resolve",
+      "test": "tests/preparation.test.ts",
+      "experience": "Choose Prepare reading from the Spanish card or in an assigned chat. Both resolve article.prepare.",
+      "knowledge": "The current subject and its available sources determine eligibility. A shortcut does not create an entry.",
+      "intelligence": "Eligibility is checked in the app, even for a model recommendation.",
+      "recovery": "Without a usable source, open Sources to add or reconnect it, then return to Prepare.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [
+        "source"
+      ],
+      "paths": [
+        "ES"
+      ]
+    },
+    {
+      "id": "source",
+      "name": "Connect Article B",
+      "ref": "w/sourcesSession:connectFile",
+      "test": "tests/wiSources.test.ts",
+      "experience": "Select the article “Ayer tuve tiempo para leer.” Reconnect an original only for work that needs it.",
+      "knowledge": "An occurrence records source ID, version and text offsets. A changed edition is a new version even under the same filename.",
+      "intelligence": "Digest comparison is local. Choosing a file does not send it to a model.",
+      "recovery": "A mismatch is rejected. Select the correct edition. A saved example can still support practice.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [
+        "analysis"
+      ],
+      "paths": [
+        "ES"
+      ]
+    },
+    {
+      "id": "analysis",
+      "name": "Analyze the passage",
+      "ref": "s/analysis:analyze",
+      "test": "tests/analysis.test.ts",
+      "experience": "Check the route and language, then request analysis.",
+      "knowledge": "The segment and its spans describe the text. They say nothing about mastery.",
+      "intelligence": "P13 uses bounded source segments. A compatible warm result skips extraction. A configured NLP endpoint receives the text and language separately.",
+      "recovery": "Retry failed segments. Corrections change the comparison without requiring unchanged text to be extracted again.",
+      "modules": [
+        "P13"
+      ],
+      "status": "Implemented",
+      "children": [
+        "compare",
+        "P13"
+      ],
+      "paths": [
+        "ES"
+      ]
+    },
+    {
+      "id": "compare",
+      "name": "Recognize a new form",
+      "ref": "s/preparation:findings",
+      "test": "tests/preparation.test.ts",
+      "experience": "Inspect tuve in its sentence. Tener was marked familiar earlier.",
+      "knowledge": "The lemma can be familiar while the form has no record. Hablamos can have several readings. No automatic merge.",
+      "intelligence": "The application matches form, sense, grammar and expression locally. The complete bank stays local.",
+      "recovery": "Correct a single occurrence, then repeat the preview. A different sentence may have a different reading.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [
+        "ranking"
+      ],
+      "paths": [
+        "ES"
+      ]
+    },
+    {
+      "id": "ranking",
+      "name": "Choose priorities",
+      "ref": "s/Prepare:rankReading",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "Optionally ask the tutor to prioritize the preview.",
+      "knowledge": "The preview is temporary. Ignoring a form and marking it familiar have different effects. Neither makes a card.",
+      "intelligence": "P14 sees filtered candidates. Only valid distinct indexes can reorder the preview.",
+      "recovery": "Keep local ordering after an unavailable or malformed response.",
+      "modules": [
+        "P14"
+      ],
+      "status": "Implemented",
+      "children": [
+        "sentence",
+        "P14"
+      ],
+      "paths": [
+        "ES"
+      ]
+    },
+    {
+      "id": "sentence",
+      "name": "Approve an example",
+      "ref": "s/preparation:approveBatch",
+      "test": "tests/preparation.test.ts",
+      "experience": "Select a sentence and inspect the proposed changes before approving.",
+      "knowledge": "An approved sentence retains a locator. It is a saved example, separate from a completed recall.",
+      "intelligence": "Revision and selection checks guard the batch. Replaying an accepted operation cannot publish it twice.",
+      "recovery": "If the source or target changed, reopen the preview before approving again.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [
+        "card"
+      ],
+      "paths": [
+        "ES"
+      ]
+    },
+    {
+      "id": "card",
+      "name": "Create a card",
+      "ref": "s/generation:approveCards",
+      "test": "tests/generation.test.ts",
+      "experience": "Draft a card from selected material. Check prompt, answer and evidence before saving.",
+      "knowledge": "A revisioned card may belong to several decks. The source link can remain unresolved after disconnection.",
+      "intelligence": "P15 drafts when requested. Only the reviewed pair can become a card.",
+      "recovery": "Decline or edit a proposal. With no tutor, write both sides directly.",
+      "modules": [
+        "P15"
+      ],
+      "status": "Implemented",
+      "children": [
+        "typing",
+        "P15"
+      ],
+      "paths": [
+        "ES"
+      ]
+    },
+    {
+      "id": "typing",
+      "name": "Use a hint in reverse",
+      "ref": "s/Play:Typed",
+      "test": "e2e/play.spec.ts",
+      "experience": "Choose Typed recall, show the back and request a hint.",
+      "knowledge": "The prompt direction and help flag belong to this trial. Recognition, matching and production remain separate skills.",
+      "intelligence": "Letter validation, composition and ordinary hints run locally. A key press makes no model call.",
+      "recovery": "An incorrect letter preserves the prefix. Stop or try another side.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [
+        "attempt"
+      ],
+      "paths": [
+        "ES"
+      ]
+    },
+    {
+      "id": "attempt",
+      "name": "Record assisted recall",
+      "ref": "s/evidence:recordResult",
+      "test": "tests/evidence.test.ts",
+      "experience": "Inspect the result in Evidence.",
+      "knowledge": "ES-01 is one assisted production event. A second deck and two chats can reference the same result. Refresh counts one distinct origin, keeping the direction, help and prompt revision.",
+      "intelligence": "A recorded result is evidence, never permission to update the schedule.",
+      "recovery": "Check the review proposal separately. Retrying the same submission cannot add another event.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [
+        "refresh"
+      ],
+      "paths": [
+        "ES"
+      ]
+    },
+    {
+      "id": "refresh",
+      "name": "Review changes",
+      "ref": "w/refresh:evidence",
+      "test": "tests/wiLearning.test.ts",
+      "experience": "Preview Quick or Standard Refresh for selected subjects.",
+      "knowledge": "Only readable statements and distinct eligible events qualify. An inference about a weakness remains tentative.",
+      "intelligence": "Standard can request one analysis per changed subject. Local counts and unchanged compatible results need no model request.",
+      "recovery": "Reject a suggestion or stop the job. No teaching proposal can approve itself.",
+      "modules": [
+        "P17",
+        "P20",
+        "P21",
+        "P22",
+        "P23"
+      ],
+      "status": "Implemented",
+      "children": [
+        "correction",
+        "partial",
+        "P17",
+        "P20",
+        "P21",
+        "P22",
+        "P23"
+      ],
+      "paths": [
+        "ES",
+        "RT"
+      ]
+    },
+    {
+      "id": "correction",
+      "name": "Correct or withdraw",
+      "ref": "s/concepts:updateNote",
+      "test": "tests/knowledge.test.ts",
+      "experience": "Correct a statement in Notes or disable it for future use.",
+      "knowledge": "Current wording supersedes old evidence. Withdrawing a conclusion preserves the underlying event.",
+      "intelligence": "A prior summary cannot authorize a revoked claim. Refresh checks the current evidence before display.",
+      "recovery": "Inspect the remaining review reason. Correcting an observation does not silently reschedule it.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [
+        "next",
+        "resumeJob"
+      ],
+      "paths": [
+        "ES",
+        "LA",
+        "RT"
+      ]
+    },
+    {
+      "id": "resume",
+      "name": "Continue the proof",
+      "ref": "w/Workspace:Continue",
+      "test": "tests/wiLearning.test.ts",
+      "experience": "Use the unfinished problem in Continue studying.",
+      "knowledge": "The active problem links a subject, concept and saved question. One problem ID identifies the attempt.",
+      "intelligence": "The resume action is local. A draft is working state on this device.",
+      "recovery": "Find the item under Practice when it is not among the first suggestions.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [
+        "question"
+      ],
+      "paths": [
+        "LA"
+      ]
+    },
+    {
+      "id": "question",
+      "name": "Discuss the attempt",
+      "ref": "w/Interview:Proof",
+      "test": "tests/wiLearning.test.ts",
+      "experience": "Enter reasoning and choose Discuss this attempt. Ask for a hint in the parent conversation.",
+      "knowledge": "The problem and visible work reference the same attempt. Discussion alone adds no score.",
+      "intelligence": "A discussion starts with local messages. Only submitting a question asks the tutor.",
+      "recovery": "Return to attempt to keep working on the original draft.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [
+        "branch"
+      ],
+      "paths": [
+        "LA"
+      ]
+    },
+    {
+      "id": "branch",
+      "name": "Branch before the hint",
+      "ref": "w/chatModel:branchAt",
+      "test": "tests/wiChats.test.ts",
+      "experience": "Choose Branch here on the question or your first step, before the hint.",
+      "knowledge": "The child inherits IDs only through the cutoff. Four projected chats can still point at one attempt.",
+      "intelligence": "No tool call or approval is replayed. Later parent turns are excluded.",
+      "recovery": "A hint already visible cannot be unseen. Choose an earlier message or start fresh.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [
+        "scope"
+      ],
+      "paths": [
+        "LA"
+      ]
+    },
+    {
+      "id": "scope",
+      "name": "Inspect prior learning",
+      "ref": "w/chatContext:projectChat",
+      "test": "tests/wiChats.test.ts",
+      "experience": "Choose Independent attempt. Inspect the allowed records under Context details.",
+      "knowledge": "The selected question and permitted work remain distinct from later coaching. An explicit excerpt is independent of the prior learning switch.",
+      "intelligence": "At most six context records and 4,000 characters of personal context. No inherited provider session, images or tools on this route.",
+      "recovery": "If material becomes unavailable, change the selection before trying again.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [
+        "coach",
+        "policy"
+      ],
+      "paths": [
+        "LA",
+        "RT"
+      ]
+    },
+    {
+      "id": "coach",
+      "name": "Explain a geometric idea",
+      "ref": "w/chatTutor:tutorTurn",
+      "test": "tests/wiChats.test.ts",
+      "experience": "Describe your geometric approach in the branch.",
+      "knowledge": "A discussion about a diagram is not evidence that the proof is complete.",
+      "intelligence": "P04 or P05 selects a permitted hint or feedback option. The app verifies the attempt ID and rejects unsupported output.",
+      "recovery": "A failed response leaves the draft. No solution is supplied to this route.",
+      "modules": [
+        "P01",
+        "P02",
+        "P04",
+        "P05"
+      ],
+      "status": "Implemented",
+      "children": [
+        "diagram",
+        "P01",
+        "P02",
+        "P04",
+        "P05"
+      ],
+      "paths": [
+        "LA"
+      ]
+    },
+    {
+      "id": "diagram",
+      "name": "Link Book B",
+      "ref": "s/concepts:attach",
+      "test": "tests/knowledge.test.ts",
+      "experience": "Return to the attempt and link a diagram through Concepts.",
+      "knowledge": "The diagram in Book B and problem in Book A can share a concept while retaining distinct source versions.",
+      "intelligence": "An approved association changes retrieval scope. Name similarity alone is insufficient.",
+      "recovery": "Check the location before linking. Return to the saved reasoning after this detour.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [
+        "submit"
+      ],
+      "paths": [
+        "LA"
+      ]
+    },
+    {
+      "id": "submit",
+      "name": "Submit reasoning",
+      "ref": "w/learning:submitWork",
+      "test": "tests/wiLearning.test.ts",
+      "experience": "Indicate help used. Submit once, with an optional reason to schedule review.",
+      "knowledge": "LA-01 is one written attempt keyed by the original problem ID. A second branch is not another independent result.",
+      "intelligence": "The app validates the concept, result and replay before committing. The optional review records its reason separately.",
+      "recovery": "Reopen the completed record. Choose a new attempt deliberately to produce another event.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [
+        "review"
+      ],
+      "paths": [
+        "LA"
+      ]
+    },
+    {
+      "id": "review",
+      "name": "Inspect the next review",
+      "ref": "s/concepts:agenda",
+      "test": "tests/knowledge.test.ts",
+      "experience": "Open Review to check the date and reason, without consuming the item.",
+      "knowledge": "The schedule identifies the skill. A self-contained question remains useful with disconnected originals.",
+      "intelligence": "Scheduling and inspection are deterministic. No inference is required.",
+      "recovery": "Reconnect a book to revisit the original diagram. A new attempt receives a distinct ID.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [
+        "correction"
+      ],
+      "paths": [
+        "LA"
+      ]
+    },
+    {
+      "id": "next",
+      "name": "Ask again",
+      "ref": "w/chatContext:projectChat",
+      "test": "tests/wiChats.test.ts",
+      "experience": "Ask the same question with relevant shared learning enabled.",
+      "knowledge": "Only eligible current corrections can inform the next turn. A withdrawn claim is unavailable.",
+      "intelligence": "Rebuild from allowed originals. A fresh question omits earlier learning and preferences.",
+      "recovery": "Compare the selection under Context details before sending.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [],
+      "paths": [
+        "LA",
+        "RT"
+      ]
+    },
+    {
+      "id": "ask",
+      "name": "Ask from Home",
+      "ref": "w/chatStore:startThread",
+      "test": "e2e/wiChats.spec.ts",
+      "experience": "Type a question without a file. Submit once to open its own chat.",
+      "knowledge": "A new thread can remain unclassified. Drafts belong to that conversation.",
+      "intelligence": "P01 and P02 share one response. A request for brevity applies to this turn.",
+      "recovery": "After cancellation, reopen the draft. Reloading never resubmits it.",
+      "modules": [
+        "P01",
+        "P02"
+      ],
+      "status": "Implemented",
+      "children": [
+        "scope",
+        "P01",
+        "P02"
+      ],
+      "paths": [
+        "RT"
+      ]
+    },
+    {
+      "id": "policy",
+      "name": "Compose the request",
+      "ref": "w/promptPreferences:compose",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "Review global and subject teaching settings.",
+      "knowledge": "Settings revisions are distinct from accepted learning preferences.",
+      "intelligence": "Fixed operational controls surround versioned teaching text. A subject override takes priority over the global setting.",
+      "recovery": "Preview edits locally. Restore a previous version if needed.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [
+        "adapter"
+      ],
+      "paths": [
+        "RT"
+      ]
+    },
+    {
+      "id": "adapter",
+      "name": "Route to a tutor",
+      "ref": "server/adapters:createAdapter",
+      "test": "tests/adapters.test.ts",
+      "experience": "Choose a tested connection or use offline examples.",
+      "knowledge": "A change of provider never changes the subject or grants another scope.",
+      "intelligence": "Usage counts describe observed requests. Unavailable allowance and reset signals stay unknown. Credentials are excluded.",
+      "recovery": "An unavailable connection does not silently substitute another service.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [
+        "tool"
+      ],
+      "paths": [
+        "RT"
+      ]
+    },
+    {
+      "id": "tool",
+      "name": "Check a tool request",
+      "ref": "server/provider:runTutorLoop",
+      "test": "tests/tools.test.ts",
+      "experience": "In textbook tutoring a supported model may request a typed operation. Workspace summaries have no such tool authority.",
+      "knowledge": "A proposed action has no effect until the required checks and approvals succeed.",
+      "intelligence": "P06 validates tools. The loop permits up to four passes, three tool rounds and six requests. Every follow-up counts.",
+      "recovery": "Refuse unknown operations. A retry must not replay an accepted effect.",
+      "modules": [
+        "P06"
+      ],
+      "status": "Implemented",
+      "children": [
+        "summary",
+        "P06"
+      ],
+      "paths": [
+        "RT"
+      ]
+    },
+    {
+      "id": "summary",
+      "name": "Select prior statements",
+      "ref": "w/chatTutor:summarize",
+      "test": "tests/wiChats.test.ts",
+      "experience": "Request a bounded selection in Context details.",
+      "knowledge": "Extracts resolve to original message IDs. A repeated attempt is one origin. No practice record is added.",
+      "intelligence": "P18 selects through a cutoff. P19 checks other eligible chats, archive policy and subject membership.",
+      "recovery": "Discard the context. A scope change or correction invalidates it.",
+      "modules": [
+        "P18",
+        "P19"
+      ],
+      "status": "Implemented",
+      "children": [
+        "refresh",
+        "P18",
+        "P19"
+      ],
+      "paths": [
+        "RT"
+      ]
+    },
+    {
+      "id": "partial",
+      "name": "Handle a partial run",
+      "ref": "w/refresh:execute",
+      "test": "tests/wiLearning.test.ts",
+      "experience": "One selected subject failed while another finished. Stop or resume deliberately.",
+      "knowledge": "The successful subject keeps its own result. Each unfinished unit has a separate status.",
+      "intelligence": "The runner rechecks the active scope. Stale responses cannot replace corrected evidence.",
+      "recovery": "Correct the mistaken statement first. Inspect coverage before retry.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [
+        "correction"
+      ],
+      "paths": [
+        "RT"
+      ]
+    },
+    {
+      "id": "resumeJob",
+      "name": "Resume eligible work",
+      "ref": "w/refresh:confirmed",
+      "test": "tests/wiLearning.test.ts",
+      "experience": "Preview the changed scope and retry incomplete work.",
+      "knowledge": "Each result must match current evidence. Reuse only compatible results.",
+      "intelligence": "An unchanged confirmed unit does not need another dispatch.",
+      "recovery": "Keep local counts when a provider is unavailable.",
+      "modules": [],
+      "status": "Implemented",
+      "children": [
+        "next"
+      ],
+      "paths": [
+        "RT"
+      ]
+    },
+    {
+      "id": "surface.home",
+      "name": "Home",
+      "ref": "w/Workspace:links",
+      "test": "e2e/wiChats.spec.ts",
+      "experience": "From the main navigation choose Home. Open a PDF, ask without a subject or continue a prepared task. No interview required.",
+      "knowledge": "Counts and recent work come from existing records. Opening Home creates no practice evidence.",
+      "intelligence": "No inference on launch. Pins and eligibility are resolved locally.",
+      "recovery": "Browse all subjects when a recommendation is missing. Return Home to choose another path.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "home",
+      "children": [
+        "home"
+      ],
+      "paths": [
+        "ES",
+        "LA",
+        "LIB"
+      ]
+    },
+    {
+      "id": "surface.chats",
+      "name": "Chats",
+      "ref": "w/Workspace:links",
+      "test": "e2e/wiChats.spec.ts",
+      "experience": "From the main navigation choose Chats. Type a question without a file. Submit once to open its own chat.",
+      "knowledge": "A new thread can remain unclassified. Drafts belong to that conversation.",
+      "intelligence": "P01 and P02 share one response. A request for brevity applies to this turn.",
+      "recovery": "After cancellation, reopen the draft. Reloading never resubmits it.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "ask",
+      "children": [
+        "ask"
+      ],
+      "paths": [
+        "RT"
+      ]
+    },
+    {
+      "id": "surface.sources",
+      "name": "Sources",
+      "ref": "w/Workspace:links",
+      "test": "e2e/wiChats.spec.ts",
+      "experience": "From the main navigation choose Sources. Choose the missing book in Sources and select its PDF.",
+      "knowledge": "Edition A and edition B can share a title. Different digests keep the same page number in two editions distinct.",
+      "intelligence": "Reconnection checks the bytes locally before the reader can use the original.",
+      "recovery": "A wrong edition cannot replace the requested one. Continue with a saved example or choose the correct PDF.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "connect",
+      "children": [
+        "connect"
+      ],
+      "paths": [
+        "LIB"
+      ]
+    },
+    {
+      "id": "surface.reader",
+      "name": "Textbooks",
+      "ref": "w/Workspace:links",
+      "test": "e2e/wiChats.spec.ts",
+      "experience": "From the main navigation choose Textbooks. Choose Open PDF and select a file. You can start reading before choosing a subject or tutor.",
+      "knowledge": "A book has its own identity and content digest. A reading position is independent of a study result.",
+      "intelligence": "Local parsing supports initial navigation. Uploading a page for interpretation is a separate choice.",
+      "recovery": "Return Home from the reader. If the PDF cannot be read, check the file and reopen it.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "openPdf",
+      "children": [
+        "openPdf"
+      ],
+      "paths": [
+        "LIB"
+      ]
+    },
+    {
+      "id": "surface.subjects",
+      "name": "Subjects",
+      "ref": "w/Workspace:links",
+      "test": "e2e/wiChats.spec.ts",
+      "experience": "From the main navigation choose Subjects. Choose Prepare reading from the Spanish card or in an assigned chat. Both resolve article.prepare.",
+      "knowledge": "The current subject and its available sources determine eligibility. A shortcut does not create an entry.",
+      "intelligence": "Eligibility is checked in the app, even for a model recommendation.",
+      "recovery": "Without a usable source, open Sources to add or reconnect it, then return to Prepare.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "prepare",
+      "children": [
+        "prepare"
+      ],
+      "paths": [
+        "ES"
+      ]
+    },
+    {
+      "id": "surface.knowledge",
+      "name": "Knowledge",
+      "ref": "w/Workspace:links",
+      "test": "e2e/wiChats.spec.ts",
+      "experience": "From the main navigation choose Knowledge. Inspect tuve in its sentence. Tener was marked familiar earlier.",
+      "knowledge": "The lemma can be familiar while the form has no record. Hablamos can have several readings. No automatic merge.",
+      "intelligence": "The application matches form, sense, grammar and expression locally. The complete bank stays local.",
+      "recovery": "Correct a single occurrence, then repeat the preview. A different sentence may have a different reading.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "compare",
+      "children": [
+        "compare"
+      ],
+      "paths": [
+        "ES"
+      ]
+    },
+    {
+      "id": "surface.practice",
+      "name": "Practice",
+      "ref": "w/Workspace:links",
+      "test": "e2e/wiChats.spec.ts",
+      "experience": "From the main navigation choose Practice. Choose Typed recall, show the back and request a hint.",
+      "knowledge": "The prompt direction and help flag belong to this trial. Recognition, matching and production remain separate skills.",
+      "intelligence": "Letter validation, composition and ordinary hints run locally. A key press makes no model call.",
+      "recovery": "An incorrect letter preserves the prefix. Stop or try another side.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "typing",
+      "children": [
+        "typing"
+      ],
+      "paths": [
+        "ES"
+      ]
+    },
+    {
+      "id": "surface.review",
+      "name": "Review",
+      "ref": "w/Workspace:links",
+      "test": "e2e/wiChats.spec.ts",
+      "experience": "From the main navigation choose Review. Open Review to check the date and reason, without consuming the item.",
+      "knowledge": "The schedule identifies the skill. A self-contained question remains useful with disconnected originals.",
+      "intelligence": "Scheduling and inspection are deterministic. No inference is required.",
+      "recovery": "Reconnect a book to revisit the original diagram. A new attempt receives a distinct ID.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "review",
+      "children": [
+        "review"
+      ],
+      "paths": [
+        "LA"
+      ]
+    },
+    {
+      "id": "surface.state",
+      "name": "Learning state",
+      "ref": "w/Workspace:links",
+      "test": "e2e/wiChats.spec.ts",
+      "experience": "From the main navigation choose Learning state. Inspect records, connections and storage in Learning state. Return to Practice to use saved material.",
+      "knowledge": "A disconnected source is distinct from a removed reference. A self-contained saved example can still support recall.",
+      "intelligence": "A local inventory needs no model call. Detailed diagnostic traces remain separate from saved work.",
+      "recovery": "Reconnect the source to inspect a page. Removing access must also exclude the source from future context.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "inspect",
+      "children": [
+        "inspect"
+      ],
+      "paths": [
+        "LIB"
+      ]
+    },
+    {
+      "id": "surface.refresh",
+      "name": "Refresh",
+      "ref": "w/Workspace:links",
+      "test": "e2e/wiChats.spec.ts",
+      "experience": "From the main navigation choose Refresh. Preview Quick or Standard Refresh for selected subjects.",
+      "knowledge": "Only readable statements and distinct eligible events qualify. An inference about a weakness remains tentative.",
+      "intelligence": "Standard can request one analysis per changed subject. Local counts and unchanged compatible results need no model request.",
+      "recovery": "Reject a suggestion or stop the job. No teaching proposal can approve itself.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "refresh",
+      "children": [
+        "refresh"
+      ],
+      "paths": [
+        "ES",
+        "RT"
+      ]
+    },
+    {
+      "id": "surface.settings",
+      "name": "Settings",
+      "ref": "w/Workspace:links",
+      "test": "e2e/wiChats.spec.ts",
+      "experience": "From the main navigation choose Settings. Review global and subject teaching settings.",
+      "knowledge": "Settings revisions are distinct from accepted learning preferences.",
+      "intelligence": "Fixed operational controls surround versioned teaching text. A subject override takes priority over the global setting.",
+      "recovery": "Preview edits locally. Restore a previous version if needed.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "policy",
+      "children": [
+        "policy"
+      ],
+      "paths": [
+        "RT"
+      ]
+    },
+    {
+      "id": "action.article.prepare",
+      "name": "Prepare reading",
+      "ref": "w/actions:resolve",
+      "test": "tests/wiLearning.test.ts",
+      "experience": "Open Prepare reading from a subject’s All tools. Pins affect placement, not access.",
+      "knowledge": "The destination belongs to the chosen subject. Opening it does not grade or approve work.",
+      "intelligence": "Local resolution checks the current subject before navigating.",
+      "recovery": "Return to Home or open Sources if the material needs reconnecting.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "prepare",
+      "action": "article.prepare",
+      "children": [
+        "prepare"
+      ],
+      "paths": [
+        "ES"
+      ]
+    },
+    {
+      "id": "action.practice.cards",
+      "name": "Flashcards",
+      "ref": "w/actions:resolve",
+      "test": "tests/wiLearning.test.ts",
+      "experience": "Open Flashcards from a subject’s All tools. Pins affect placement, not access.",
+      "knowledge": "The destination belongs to the chosen subject. Opening it does not grade or approve work.",
+      "intelligence": "Local resolution checks the current subject before navigating.",
+      "recovery": "Return to Home or open Sources if the material needs reconnecting.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "card",
+      "action": "practice.cards",
+      "children": [
+        "card"
+      ],
+      "paths": [
+        "ES"
+      ]
+    },
+    {
+      "id": "action.review.inspect",
+      "name": "Review schedule",
+      "ref": "w/actions:resolve",
+      "test": "tests/wiLearning.test.ts",
+      "experience": "Open Review schedule from a subject’s All tools. Pins affect placement, not access.",
+      "knowledge": "The destination belongs to the chosen subject. Opening it does not grade or approve work.",
+      "intelligence": "Local resolution checks the current subject before navigating.",
+      "recovery": "Return to Home or open Sources if the material needs reconnecting.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "review",
+      "action": "review.inspect",
+      "children": [
+        "review"
+      ],
+      "paths": [
+        "LA"
+      ]
+    },
+    {
+      "id": "action.knowledge.bank",
+      "name": "Vocabulary",
+      "ref": "w/actions:resolve",
+      "test": "tests/wiLearning.test.ts",
+      "experience": "Open Vocabulary from a subject’s All tools. Pins affect placement, not access.",
+      "knowledge": "The destination belongs to the chosen subject. Opening it does not grade or approve work.",
+      "intelligence": "Local resolution checks the current subject before navigating.",
+      "recovery": "Return to Home or open Sources if the material needs reconnecting.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "compare",
+      "action": "knowledge.bank",
+      "children": [
+        "compare"
+      ],
+      "paths": [
+        "ES"
+      ]
+    },
+    {
+      "id": "action.knowledge.inspect",
+      "name": "Concepts",
+      "ref": "w/actions:resolve",
+      "test": "tests/wiLearning.test.ts",
+      "experience": "Open Concepts from a subject’s All tools. Pins affect placement, not access.",
+      "knowledge": "The destination belongs to the chosen subject. Opening it does not grade or approve work.",
+      "intelligence": "Local resolution checks the current subject before navigating.",
+      "recovery": "Return to Home or open Sources if the material needs reconnecting.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "diagram",
+      "action": "knowledge.inspect",
+      "children": [
+        "diagram"
+      ],
+      "paths": [
+        "LA"
+      ]
+    },
+    {
+      "id": "action.evidence.inspect",
+      "name": "Practice history",
+      "ref": "w/actions:resolve",
+      "test": "tests/wiLearning.test.ts",
+      "experience": "Open Practice history from a subject’s All tools. Pins affect placement, not access.",
+      "knowledge": "The destination belongs to the chosen subject. Opening it does not grade or approve work.",
+      "intelligence": "Local resolution checks the current subject before navigating.",
+      "recovery": "Return to Home or open Sources if the material needs reconnecting.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "attempt",
+      "action": "evidence.inspect",
+      "children": [
+        "attempt"
+      ],
+      "paths": [
+        "ES"
+      ]
+    },
+    {
+      "id": "action.goal.inspect",
+      "name": "Study goals",
+      "ref": "w/actions:resolve",
+      "test": "tests/wiLearning.test.ts",
+      "experience": "Open Study goals from a subject’s All tools. Pins affect placement, not access.",
+      "knowledge": "The destination belongs to the chosen subject. Opening it does not grade or approve work.",
+      "intelligence": "Local resolution checks the current subject before navigating.",
+      "recovery": "Return to Home or open Sources if the material needs reconnecting.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "home",
+      "action": "goal.inspect",
+      "children": [
+        "home"
+      ],
+      "paths": [
+        "ES",
+        "LA",
+        "LIB"
+      ]
+    },
+    {
+      "id": "action.memory.inspect",
+      "name": "Learning notes",
+      "ref": "w/actions:resolve",
+      "test": "tests/wiLearning.test.ts",
+      "experience": "Open Learning notes from a subject’s All tools. Pins affect placement, not access.",
+      "knowledge": "The destination belongs to the chosen subject. Opening it does not grade or approve work.",
+      "intelligence": "Local resolution checks the current subject before navigating.",
+      "recovery": "Return to Home or open Sources if the material needs reconnecting.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "correction",
+      "action": "memory.inspect",
+      "children": [
+        "correction"
+      ],
+      "paths": [
+        "ES",
+        "LA",
+        "RT"
+      ]
+    },
+    {
+      "id": "action.card.draft",
+      "name": "Generate cards",
+      "ref": "w/actions:resolve",
+      "test": "tests/wiLearning.test.ts",
+      "experience": "Open Generate cards from a subject’s All tools. Pins affect placement, not access.",
+      "knowledge": "The destination belongs to the chosen subject. Opening it does not grade or approve work.",
+      "intelligence": "Local resolution checks the current subject before navigating.",
+      "recovery": "Return to Home or open Sources if the material needs reconnecting.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "card",
+      "action": "card.draft",
+      "children": [
+        "card"
+      ],
+      "paths": [
+        "ES"
+      ]
+    },
+    {
+      "id": "action.source.browse",
+      "name": "Reading materials",
+      "ref": "w/actions:resolve",
+      "test": "tests/wiLearning.test.ts",
+      "experience": "Open Reading materials from a subject’s All tools. Pins affect placement, not access.",
+      "knowledge": "The destination belongs to the chosen subject. Opening it does not grade or approve work.",
+      "intelligence": "Local resolution checks the current subject before navigating.",
+      "recovery": "Return to Home or open Sources if the material needs reconnecting.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "source",
+      "action": "source.browse",
+      "children": [
+        "source"
+      ],
+      "paths": [
+        "ES"
+      ]
+    },
+    {
+      "id": "action.curriculum.draft",
+      "name": "Plan study",
+      "ref": "w/actions:resolve",
+      "test": "tests/wiLearning.test.ts",
+      "experience": "Open Plan study from a subject’s All tools. Pins affect placement, not access.",
+      "knowledge": "The destination belongs to the chosen subject. Opening it does not grade or approve work.",
+      "intelligence": "Local resolution checks the current subject before navigating.",
+      "recovery": "Return to Home or open Sources if the material needs reconnecting.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "home",
+      "action": "curriculum.draft",
+      "children": [
+        "home"
+      ],
+      "paths": [
+        "ES",
+        "LA",
+        "LIB"
+      ]
+    },
+    {
+      "id": "action.practice.problem",
+      "name": "Work a problem",
+      "ref": "w/actions:resolve",
+      "test": "tests/wiLearning.test.ts",
+      "experience": "Open Work a problem from a subject’s All tools. Pins affect placement, not access.",
+      "knowledge": "The destination belongs to the chosen subject. Opening it does not grade or approve work.",
+      "intelligence": "Local resolution checks the current subject before navigating.",
+      "recovery": "Return to Home or open Sources if the material needs reconnecting.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "question",
+      "action": "practice.problem",
+      "children": [
+        "question"
+      ],
+      "paths": [
+        "LA"
+      ]
+    },
+    {
+      "id": "action.chat.new",
+      "name": "New conversation",
+      "ref": "w/actions:resolve",
+      "test": "tests/wiLearning.test.ts",
+      "experience": "Open New conversation from a subject’s All tools. Pins affect placement, not access.",
+      "knowledge": "The destination belongs to the chosen subject. Opening it does not grade or approve work.",
+      "intelligence": "Local resolution checks the current subject before navigating.",
+      "recovery": "Return to Home or open Sources if the material needs reconnecting.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "ask",
+      "action": "chat.new",
+      "children": [
+        "ask"
+      ],
+      "paths": [
+        "RT"
+      ]
+    },
+    {
+      "id": "P01",
+      "name": "P01 · Tutor",
+      "ref": "w/promptRegistry:registry",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "Ordinary tutor turn",
+      "knowledge": "Tutor reply",
+      "intelligence": "Pedagogical · question. Allowed inputs include current turn, selected evidence. Validation uses validateTutorResponse.",
+      "recovery": "Unavailable or invalid output stays outside accepted learning. Inspect the route before retrying.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "coach",
+      "editable": true,
+      "category": "Pedagogical",
+      "validation": "validateTutorResponse",
+      "scope": "current turn, selected evidence",
+      "children": [
+        "coach"
+      ],
+      "paths": [
+        "LA"
+      ]
+    },
+    {
+      "id": "P02",
+      "name": "P02 · Depth and approach",
+      "ref": "w/promptRegistry:registry",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "Learner requests a different depth or style",
+      "knowledge": "Adjustment to the current reply",
+      "intelligence": "Pedagogical · style. Allowed inputs include request and preferences. Validation uses validateTutorResponse.",
+      "recovery": "Unavailable or invalid output stays outside accepted learning. Inspect the route before retrying.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "coach",
+      "editable": true,
+      "category": "Pedagogical",
+      "validation": "validateTutorResponse",
+      "scope": "request and preferences",
+      "children": [
+        "coach"
+      ],
+      "paths": [
+        "LA"
+      ]
+    },
+    {
+      "id": "P03",
+      "name": "P03 · Source explanation",
+      "ref": "w/promptRegistry:registry",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "Question about a selected passage",
+      "knowledge": "Explanation with source references",
+      "intelligence": "Hybrid · source. Allowed inputs include allowed excerpts, page references. Validation uses samePassage, protectAnswers.",
+      "recovery": "Unavailable or invalid output stays outside accepted learning. Inspect the route before retrying.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "scope",
+      "editable": true,
+      "category": "Hybrid",
+      "validation": "samePassage, protectAnswers",
+      "scope": "allowed excerpts, page references",
+      "children": [
+        "scope"
+      ],
+      "paths": [
+        "LA",
+        "RT"
+      ]
+    },
+    {
+      "id": "P04",
+      "name": "P04 · Hints",
+      "ref": "w/promptRegistry:registry",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "Request for help during an attempt",
+      "knowledge": "Hint at the permitted level",
+      "intelligence": "Hybrid · hint. Allowed inputs include current problem and safe hint options. Validation uses protectAnswers, permitted choices.",
+      "recovery": "Unavailable or invalid output stays outside accepted learning. Inspect the route before retrying.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "coach",
+      "editable": true,
+      "category": "Hybrid",
+      "validation": "protectAnswers, permitted choices",
+      "scope": "current problem and safe hint options",
+      "children": [
+        "coach"
+      ],
+      "paths": [
+        "LA"
+      ]
+    },
+    {
+      "id": "P05",
+      "name": "P05 · Reasoning feedback",
+      "ref": "w/promptRegistry:registry",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "Learner submits an open response",
+      "knowledge": "Feedback and proposed assessment",
+      "intelligence": "Hybrid · feedback. Allowed inputs include latest learner attempt. Validation uses attempt identity and no completion effect.",
+      "recovery": "Unavailable or invalid output stays outside accepted learning. Inspect the route before retrying.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "coach",
+      "editable": true,
+      "category": "Hybrid",
+      "validation": "attempt identity and no completion effect",
+      "scope": "latest learner attempt",
+      "children": [
+        "coach"
+      ],
+      "paths": [
+        "LA"
+      ]
+    },
+    {
+      "id": "P06",
+      "name": "P06 · Tools",
+      "ref": "w/promptRegistry:registry",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "A request may need an application action",
+      "knowledge": "Typed tool request or clarification",
+      "intelligence": "Functional · tools. Allowed inputs include approved operations and arguments. Validation uses runToolLoop, defineTool.",
+      "recovery": "Unavailable or invalid output stays outside accepted learning. Inspect the route before retrying.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "tool",
+      "editable": false,
+      "category": "Functional",
+      "validation": "runToolLoop, defineTool",
+      "scope": "approved operations and arguments",
+      "children": [
+        "tool"
+      ],
+      "paths": [
+        "RT"
+      ]
+    },
+    {
+      "id": "P07",
+      "name": "P07 · Welcome",
+      "ref": "w/promptRegistry:registry",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "Learner opts into Welcome",
+      "knowledge": "One interview turn or transition to study",
+      "intelligence": "Pedagogical · welcome. Allowed inputs include current answer. Validation uses single conversation turn.",
+      "recovery": "Unavailable or invalid output stays outside accepted learning. Inspect the route before retrying.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "ask",
+      "editable": true,
+      "category": "Pedagogical",
+      "validation": "single conversation turn",
+      "scope": "current answer",
+      "children": [
+        "ask"
+      ],
+      "paths": [
+        "RT"
+      ]
+    },
+    {
+      "id": "P08",
+      "name": "P08 · Profile proposals",
+      "ref": "w/promptRegistry:registry",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "Interview pauses or finishes",
+      "knowledge": "Reviewable field changes",
+      "intelligence": "Hybrid · profile. Allowed inputs include reviewed statements. Validation uses supported field IDs.",
+      "recovery": "Unavailable or invalid output stays outside accepted learning. Inspect the route before retrying.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "policy",
+      "editable": true,
+      "category": "Hybrid",
+      "validation": "supported field IDs",
+      "scope": "reviewed statements",
+      "children": [
+        "policy"
+      ],
+      "paths": [
+        "RT"
+      ]
+    },
+    {
+      "id": "P09",
+      "name": "P09 · Subject setup",
+      "ref": "w/promptRegistry:registry",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "Learner asks to set up a subject",
+      "knowledge": "Subject, objective and starting action proposal",
+      "intelligence": "Hybrid · subject. Allowed inputs include goal and eligible operations. Validation uses existing subject and action IDs.",
+      "recovery": "Unavailable or invalid output stays outside accepted learning. Inspect the route before retrying.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "home",
+      "editable": true,
+      "category": "Hybrid",
+      "validation": "existing subject and action IDs",
+      "scope": "goal and eligible operations",
+      "children": [
+        "home"
+      ],
+      "paths": [
+        "ES",
+        "LA",
+        "LIB"
+      ]
+    },
+    {
+      "id": "P10",
+      "name": "P10 · Learning Interview",
+      "ref": "w/promptRegistry:registry",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "Learner reopens their interview",
+      "knowledge": "Revision dialogue",
+      "intelligence": "Pedagogical · interview. Allowed inputs include current preferences and corrections. Validation uses single conversation turn.",
+      "recovery": "Unavailable or invalid output stays outside accepted learning. Inspect the route before retrying.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "ask",
+      "editable": true,
+      "category": "Pedagogical",
+      "validation": "single conversation turn",
+      "scope": "current preferences and corrections",
+      "children": [
+        "ask"
+      ],
+      "paths": [
+        "RT"
+      ]
+    },
+    {
+      "id": "P11",
+      "name": "P11 · Source structure",
+      "ref": "w/promptRegistry:registry",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "Explicit preparation needs model assistance",
+      "knowledge": "Bounded structural candidates",
+      "intelligence": "Functional · structure. Allowed inputs include one authorized page. Validation uses MapToolSchema, originalExcerpt.",
+      "recovery": "Unavailable or invalid output stays outside accepted learning. Inspect the route before retrying.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "source",
+      "editable": false,
+      "category": "Functional",
+      "validation": "MapToolSchema, originalExcerpt",
+      "scope": "one authorized page",
+      "children": [
+        "source"
+      ],
+      "paths": [
+        "ES"
+      ]
+    },
+    {
+      "id": "P12",
+      "name": "P12 · Knowledge linking",
+      "ref": "w/promptRegistry:registry",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "Encounter a concept in a new context",
+      "knowledge": "Possible links or proposed entry",
+      "intelligence": "Hybrid · link. Allowed inputs include candidate concept and origin IDs. Validation uses current eligible candidates.",
+      "recovery": "Unavailable or invalid output stays outside accepted learning. Inspect the route before retrying.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "diagram",
+      "editable": true,
+      "category": "Hybrid",
+      "validation": "current eligible candidates",
+      "scope": "candidate concept and origin IDs",
+      "children": [
+        "diagram"
+      ],
+      "paths": [
+        "LA"
+      ]
+    },
+    {
+      "id": "P13",
+      "name": "P13 · Language analysis",
+      "ref": "w/promptRegistry:registry",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "Preparation needs linguistic analysis",
+      "knowledge": "Normalized linguistic candidates",
+      "intelligence": "Functional · language. Allowed inputs include bounded text and language. Validation uses responseSchema, exact UTF16 span.",
+      "recovery": "Unavailable or invalid output stays outside accepted learning. Inspect the route before retrying.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "analysis",
+      "editable": false,
+      "category": "Functional",
+      "validation": "responseSchema, exact UTF16 span",
+      "scope": "bounded text and language",
+      "children": [
+        "analysis"
+      ],
+      "paths": [
+        "ES"
+      ]
+    },
+    {
+      "id": "P14",
+      "name": "P14 · Reading preparation",
+      "ref": "w/promptRegistry:registry",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "Learner requests a reading preview",
+      "knowledge": "Ranked preview",
+      "intelligence": "Hybrid · ranking. Allowed inputs include filtered reading candidates. Validation uses unique eligible index and result length.",
+      "recovery": "Unavailable or invalid output stays outside accepted learning. Inspect the route before retrying.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "ranking",
+      "editable": true,
+      "category": "Hybrid",
+      "validation": "unique eligible index and result length",
+      "scope": "filtered reading candidates",
+      "children": [
+        "ranking"
+      ],
+      "paths": [
+        "ES"
+      ]
+    },
+    {
+      "id": "P15",
+      "name": "P15 · Practice generation",
+      "ref": "w/promptRegistry:registry",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "Request for cards or problems",
+      "knowledge": "Draft cards or problems",
+      "intelligence": "Hybrid · generation. Allowed inputs include authorized excerpt or page. Validation uses output.safeParse, supporting quote, safe.",
+      "recovery": "Unavailable or invalid output stays outside accepted learning. Inspect the route before retrying.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "card",
+      "editable": true,
+      "category": "Hybrid",
+      "validation": "output.safeParse, supporting quote, safe",
+      "scope": "authorized excerpt or page",
+      "children": [
+        "card"
+      ],
+      "paths": [
+        "ES"
+      ]
+    },
+    {
+      "id": "P16",
+      "name": "P16 · Curriculum",
+      "ref": "w/promptRegistry:registry",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "Explicit planning request",
+      "knowledge": "Editable study sequence",
+      "intelligence": "Pedagogical · curriculum. Allowed inputs include available goals and activities. Validation uses eligible activity IDs.",
+      "recovery": "Unavailable or invalid output stays outside accepted learning. Inspect the route before retrying.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "home",
+      "editable": true,
+      "category": "Pedagogical",
+      "validation": "eligible activity IDs",
+      "scope": "available goals and activities",
+      "children": [
+        "home"
+      ],
+      "paths": [
+        "ES",
+        "LA",
+        "LIB"
+      ]
+    },
+    {
+      "id": "P17",
+      "name": "P17 · Observation proposals",
+      "ref": "w/promptRegistry:registry",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "Eligible study interaction selected for reflection",
+      "knowledge": "Proposed learning observation or abstention",
+      "intelligence": "Hybrid · observation. Allowed inputs include selected interaction. Validation uses origin IDs and assistance.",
+      "recovery": "Unavailable or invalid output stays outside accepted learning. Inspect the route before retrying.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "refresh",
+      "editable": true,
+      "category": "Hybrid",
+      "validation": "origin IDs and assistance",
+      "scope": "selected interaction",
+      "children": [
+        "refresh"
+      ],
+      "paths": [
+        "ES",
+        "RT"
+      ]
+    },
+    {
+      "id": "P18",
+      "name": "P18 · Thread summary",
+      "ref": "w/promptRegistry:registry",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "Long thread or selected refresh",
+      "knowledge": "Scoped summary with lineage",
+      "intelligence": "Hybrid · summary. Allowed inputs include permitted thread prefix. Validation uses visible origin IDs.",
+      "recovery": "Unavailable or invalid output stays outside accepted learning. Inspect the route before retrying.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "summary",
+      "editable": true,
+      "category": "Hybrid",
+      "validation": "visible origin IDs",
+      "scope": "permitted thread prefix",
+      "children": [
+        "summary"
+      ],
+      "paths": [
+        "RT"
+      ]
+    },
+    {
+      "id": "P19",
+      "name": "P19 · Across-chat context",
+      "ref": "w/promptRegistry:registry",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "Selected threads contribute to continuity",
+      "knowledge": "Bounded cross-conversation context",
+      "intelligence": "Hybrid · continuity. Allowed inputs include scoped cross-thread excerpts. Validation uses distinct eligible origins.",
+      "recovery": "Unavailable or invalid output stays outside accepted learning. Inspect the route before retrying.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "summary",
+      "editable": true,
+      "category": "Hybrid",
+      "validation": "distinct eligible origins",
+      "scope": "scoped cross-thread excerpts",
+      "children": [
+        "summary"
+      ],
+      "paths": [
+        "RT"
+      ]
+    },
+    {
+      "id": "P20",
+      "name": "P20 · Reconciliation",
+      "ref": "w/promptRegistry:registry",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "A correction or conflicting evidence arrives",
+      "knowledge": "Revision or conflict proposal",
+      "intelligence": "Hybrid · conflict. Allowed inputs include current claim versions. Validation uses current revision and corrections.",
+      "recovery": "Unavailable or invalid output stays outside accepted learning. Inspect the route before retrying.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "refresh",
+      "editable": true,
+      "category": "Hybrid",
+      "validation": "current revision and corrections",
+      "scope": "current claim versions",
+      "children": [
+        "refresh"
+      ],
+      "paths": [
+        "ES",
+        "RT"
+      ]
+    },
+    {
+      "id": "P21",
+      "name": "P21 · Evidence patterns",
+      "ref": "w/promptRegistry:registry",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "Standard refresh includes changed evidence",
+      "knowledge": "Supported patterns or abstention",
+      "intelligence": "Hybrid · pattern. Allowed inputs include distinct authorized events. Validation uses independent evidence count.",
+      "recovery": "Unavailable or invalid output stays outside accepted learning. Inspect the route before retrying.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "refresh",
+      "editable": true,
+      "category": "Hybrid",
+      "validation": "independent evidence count",
+      "scope": "distinct authorized events",
+      "children": [
+        "refresh"
+      ],
+      "paths": [
+        "ES",
+        "RT"
+      ]
+    },
+    {
+      "id": "P22",
+      "name": "P22 · Subject shortcuts",
+      "ref": "w/promptRegistry:registry",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "Subject setup or refresh requests suggestions",
+      "knowledge": "Ranked action IDs with reasons",
+      "intelligence": "Hybrid · shortcuts. Allowed inputs include eligible actions. Validation uses eligible action IDs and pins.",
+      "recovery": "Unavailable or invalid output stays outside accepted learning. Inspect the route before retrying.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "refresh",
+      "editable": true,
+      "category": "Hybrid",
+      "validation": "eligible action IDs and pins",
+      "scope": "eligible actions",
+      "children": [
+        "refresh"
+      ],
+      "paths": [
+        "ES",
+        "RT"
+      ]
+    },
+    {
+      "id": "P23",
+      "name": "P23 · Home insights",
+      "ref": "w/promptRegistry:registry",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "Refresh requests an interpretation",
+      "knowledge": "Short insight with supporting references",
+      "intelligence": "Pedagogical · insight. Allowed inputs include observations and local counts. Validation uses local metric and origin comparison.",
+      "recovery": "Unavailable or invalid output stays outside accepted learning. Inspect the route before retrying.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "refresh",
+      "editable": true,
+      "category": "Pedagogical",
+      "validation": "local metric and origin comparison",
+      "scope": "observations and local counts",
+      "children": [
+        "refresh"
+      ],
+      "paths": [
+        "ES",
+        "RT"
+      ]
+    },
+    {
+      "id": "P24",
+      "name": "P24 · Discovery",
+      "ref": "w/promptRegistry:registry",
+      "test": "tests/wiPrompts.test.ts",
+      "experience": "Learner opts into exploring connections",
+      "knowledge": "Optional invitation to explore",
+      "intelligence": "Pedagogical · discovery. Allowed inputs include two opted-in subjects. Validation uses verified eligible pair.",
+      "recovery": "Unavailable or invalid output stays outside accepted learning. Inspect the route before retrying.",
+      "modules": [],
+      "status": "Implemented",
+      "target": "refresh",
+      "editable": true,
+      "category": "Pedagogical",
+      "validation": "verified eligible pair",
+      "scope": "two opted-in subjects",
+      "children": [
+        "refresh"
+      ],
+      "paths": [
+        "ES",
+        "RT"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "home",
+      "to": "prepare",
+      "relation": "opens",
+      "story": "ES"
+    },
+    {
+      "from": "prepare",
+      "to": "source",
+      "relation": "requires",
+      "story": "ES"
+    },
+    {
+      "from": "source",
+      "to": "analysis",
+      "relation": "reads",
+      "story": "ES"
+    },
+    {
+      "from": "analysis",
+      "to": "compare",
+      "relation": "reads",
+      "story": "ES"
+    },
+    {
+      "from": "compare",
+      "to": "ranking",
+      "relation": "proposes",
+      "story": "ES"
+    },
+    {
+      "from": "ranking",
+      "to": "sentence",
+      "relation": "authorizes",
+      "story": "ES"
+    },
+    {
+      "from": "sentence",
+      "to": "card",
+      "relation": "writes",
+      "story": "ES"
+    },
+    {
+      "from": "card",
+      "to": "typing",
+      "relation": "opens",
+      "story": "ES"
+    },
+    {
+      "from": "typing",
+      "to": "attempt",
+      "relation": "writes",
+      "story": "ES"
+    },
+    {
+      "from": "attempt",
+      "to": "refresh",
+      "relation": "reads",
+      "story": "ES"
+    },
+    {
+      "from": "refresh",
+      "to": "correction",
+      "relation": "invalidates",
+      "story": "ES"
+    },
+    {
+      "from": "home",
+      "to": "resume",
+      "relation": "resumes",
+      "story": "LA"
+    },
+    {
+      "from": "resume",
+      "to": "question",
+      "relation": "opens",
+      "story": "LA"
+    },
+    {
+      "from": "question",
+      "to": "branch",
+      "relation": "reads",
+      "story": "LA"
+    },
+    {
+      "from": "branch",
+      "to": "scope",
+      "relation": "excludes",
+      "story": "LA"
+    },
+    {
+      "from": "scope",
+      "to": "coach",
+      "relation": "proposes",
+      "story": "LA"
+    },
+    {
+      "from": "coach",
+      "to": "diagram",
+      "relation": "writes",
+      "story": "LA"
+    },
+    {
+      "from": "diagram",
+      "to": "submit",
+      "relation": "writes",
+      "story": "LA"
+    },
+    {
+      "from": "submit",
+      "to": "review",
+      "relation": "reads",
+      "story": "LA"
+    },
+    {
+      "from": "review",
+      "to": "correction",
+      "relation": "invalidates",
+      "story": "LA"
+    },
+    {
+      "from": "correction",
+      "to": "next",
+      "relation": "reads",
+      "story": "LA"
+    },
+    {
+      "from": "home",
+      "to": "openPdf",
+      "relation": "opens",
+      "story": "LIB"
+    },
+    {
+      "from": "openPdf",
+      "to": "save",
+      "relation": "reads",
+      "story": "LIB"
+    },
+    {
+      "from": "save",
+      "to": "recover",
+      "relation": "verifies",
+      "story": "LIB"
+    },
+    {
+      "from": "recover",
+      "to": "activate",
+      "relation": "writes",
+      "story": "LIB"
+    },
+    {
+      "from": "activate",
+      "to": "connect",
+      "relation": "requires",
+      "story": "LIB"
+    },
+    {
+      "from": "connect",
+      "to": "inspect",
+      "relation": "reads",
+      "story": "LIB"
+    },
+    {
+      "from": "ask",
+      "to": "scope",
+      "relation": "excludes",
+      "story": "RT"
+    },
+    {
+      "from": "scope",
+      "to": "policy",
+      "relation": "requires",
+      "story": "RT"
+    },
+    {
+      "from": "policy",
+      "to": "adapter",
+      "relation": "requires",
+      "story": "RT"
+    },
+    {
+      "from": "adapter",
+      "to": "tool",
+      "relation": "authorizes",
+      "story": "RT"
+    },
+    {
+      "from": "tool",
+      "to": "summary",
+      "relation": "reads",
+      "story": "RT"
+    },
+    {
+      "from": "summary",
+      "to": "refresh",
+      "relation": "reads",
+      "story": "RT"
+    },
+    {
+      "from": "refresh",
+      "to": "partial",
+      "relation": "invalidates",
+      "story": "RT"
+    },
+    {
+      "from": "partial",
+      "to": "correction",
+      "relation": "invalidates",
+      "story": "RT"
+    },
+    {
+      "from": "correction",
+      "to": "resumeJob",
+      "relation": "resumes",
+      "story": "RT"
+    },
+    {
+      "from": "resumeJob",
+      "to": "next",
+      "relation": "reads",
+      "story": "RT"
+    },
+    {
+      "from": "analysis",
+      "to": "P13",
+      "relation": "requires"
+    },
+    {
+      "from": "ranking",
+      "to": "P14",
+      "relation": "requires"
+    },
+    {
+      "from": "card",
+      "to": "P15",
+      "relation": "requires"
+    },
+    {
+      "from": "refresh",
+      "to": "P17",
+      "relation": "requires"
+    },
+    {
+      "from": "refresh",
+      "to": "P20",
+      "relation": "requires"
+    },
+    {
+      "from": "refresh",
+      "to": "P21",
+      "relation": "requires"
+    },
+    {
+      "from": "refresh",
+      "to": "P22",
+      "relation": "requires"
+    },
+    {
+      "from": "refresh",
+      "to": "P23",
+      "relation": "requires"
+    },
+    {
+      "from": "coach",
+      "to": "P01",
+      "relation": "requires"
+    },
+    {
+      "from": "coach",
+      "to": "P02",
+      "relation": "requires"
+    },
+    {
+      "from": "coach",
+      "to": "P04",
+      "relation": "requires"
+    },
+    {
+      "from": "coach",
+      "to": "P05",
+      "relation": "requires"
+    },
+    {
+      "from": "ask",
+      "to": "P01",
+      "relation": "requires"
+    },
+    {
+      "from": "ask",
+      "to": "P02",
+      "relation": "requires"
+    },
+    {
+      "from": "tool",
+      "to": "P06",
+      "relation": "requires"
+    },
+    {
+      "from": "summary",
+      "to": "P18",
+      "relation": "requires"
+    },
+    {
+      "from": "summary",
+      "to": "P19",
+      "relation": "requires"
+    },
+    {
+      "from": "surface.home",
+      "to": "home",
+      "relation": "opens"
+    },
+    {
+      "from": "surface.chats",
+      "to": "ask",
+      "relation": "opens"
+    },
+    {
+      "from": "surface.sources",
+      "to": "connect",
+      "relation": "opens"
+    },
+    {
+      "from": "surface.reader",
+      "to": "openPdf",
+      "relation": "opens"
+    },
+    {
+      "from": "surface.subjects",
+      "to": "prepare",
+      "relation": "opens"
+    },
+    {
+      "from": "surface.knowledge",
+      "to": "compare",
+      "relation": "opens"
+    },
+    {
+      "from": "surface.practice",
+      "to": "typing",
+      "relation": "opens"
+    },
+    {
+      "from": "surface.review",
+      "to": "review",
+      "relation": "opens"
+    },
+    {
+      "from": "surface.state",
+      "to": "inspect",
+      "relation": "opens"
+    },
+    {
+      "from": "surface.refresh",
+      "to": "refresh",
+      "relation": "opens"
+    },
+    {
+      "from": "surface.settings",
+      "to": "policy",
+      "relation": "opens"
+    },
+    {
+      "from": "action.article.prepare",
+      "to": "prepare",
+      "relation": "opens"
+    },
+    {
+      "from": "action.practice.cards",
+      "to": "card",
+      "relation": "opens"
+    },
+    {
+      "from": "action.review.inspect",
+      "to": "review",
+      "relation": "opens"
+    },
+    {
+      "from": "action.knowledge.bank",
+      "to": "compare",
+      "relation": "opens"
+    },
+    {
+      "from": "action.knowledge.inspect",
+      "to": "diagram",
+      "relation": "opens"
+    },
+    {
+      "from": "action.evidence.inspect",
+      "to": "attempt",
+      "relation": "opens"
+    },
+    {
+      "from": "action.goal.inspect",
+      "to": "home",
+      "relation": "opens"
+    },
+    {
+      "from": "action.memory.inspect",
+      "to": "correction",
+      "relation": "opens"
+    },
+    {
+      "from": "action.card.draft",
+      "to": "card",
+      "relation": "opens"
+    },
+    {
+      "from": "action.source.browse",
+      "to": "source",
+      "relation": "opens"
+    },
+    {
+      "from": "action.curriculum.draft",
+      "to": "home",
+      "relation": "opens"
+    },
+    {
+      "from": "action.practice.problem",
+      "to": "question",
+      "relation": "opens"
+    },
+    {
+      "from": "action.chat.new",
+      "to": "ask",
+      "relation": "opens"
+    },
+    {
+      "from": "P01",
+      "to": "coach",
+      "relation": "opens"
+    },
+    {
+      "from": "P02",
+      "to": "coach",
+      "relation": "opens"
+    },
+    {
+      "from": "P03",
+      "to": "scope",
+      "relation": "opens"
+    },
+    {
+      "from": "P04",
+      "to": "coach",
+      "relation": "opens"
+    },
+    {
+      "from": "P05",
+      "to": "coach",
+      "relation": "opens"
+    },
+    {
+      "from": "P06",
+      "to": "tool",
+      "relation": "opens"
+    },
+    {
+      "from": "P07",
+      "to": "ask",
+      "relation": "opens"
+    },
+    {
+      "from": "P08",
+      "to": "policy",
+      "relation": "opens"
+    },
+    {
+      "from": "P09",
+      "to": "home",
+      "relation": "opens"
+    },
+    {
+      "from": "P10",
+      "to": "ask",
+      "relation": "opens"
+    },
+    {
+      "from": "P11",
+      "to": "source",
+      "relation": "opens"
+    },
+    {
+      "from": "P12",
+      "to": "diagram",
+      "relation": "opens"
+    },
+    {
+      "from": "P13",
+      "to": "analysis",
+      "relation": "opens"
+    },
+    {
+      "from": "P14",
+      "to": "ranking",
+      "relation": "opens"
+    },
+    {
+      "from": "P15",
+      "to": "card",
+      "relation": "opens"
+    },
+    {
+      "from": "P16",
+      "to": "home",
+      "relation": "opens"
+    },
+    {
+      "from": "P17",
+      "to": "refresh",
+      "relation": "opens"
+    },
+    {
+      "from": "P18",
+      "to": "summary",
+      "relation": "opens"
+    },
+    {
+      "from": "P19",
+      "to": "summary",
+      "relation": "opens"
+    },
+    {
+      "from": "P20",
+      "to": "refresh",
+      "relation": "opens"
+    },
+    {
+      "from": "P21",
+      "to": "refresh",
+      "relation": "opens"
+    },
+    {
+      "from": "P22",
+      "to": "refresh",
+      "relation": "opens"
+    },
+    {
+      "from": "P23",
+      "to": "refresh",
+      "relation": "opens"
+    },
+    {
+      "from": "P24",
+      "to": "refresh",
+      "relation": "opens"
+    }
+  ],
+  "refs": {
+    "w/Workspace:Home": {
+      "file": "src/workspace/Workspace.tsx",
+      "symbol": "Home",
+      "line": 309
+    },
+    "w/Workspace:Workspace": {
+      "file": "src/workspace/Workspace.tsx",
+      "symbol": "Workspace",
+      "line": 560
+    },
+    "w/sources:exportLibrary": {
+      "file": "src/workspace/sources.ts",
+      "symbol": "exportLibrary",
+      "line": 63
+    },
+    "w/sources:stageImport": {
+      "file": "src/workspace/sources.ts",
+      "symbol": "stageImport",
+      "line": 111
+    },
+    "w/sources:activate": {
+      "file": "src/workspace/sources.ts",
+      "symbol": "activate",
+      "line": 178
+    },
+    "w/sourcesSession:connectFile": {
+      "file": "src/workspace/sourcesSession.ts",
+      "symbol": "connectFile",
+      "line": 11
+    },
+    "w/Reflection:Inspector": {
+      "file": "src/workspace/Reflection.tsx",
+      "symbol": "Inspector",
+      "line": 540
+    },
+    "w/actions:resolve": {
+      "file": "src/workspace/actions.ts",
+      "symbol": "resolve",
+      "line": 68
+    },
+    "s/analysis:analyze": {
+      "file": "src/subjects/analysis.ts",
+      "symbol": "analyze",
+      "line": 323
+    },
+    "s/preparation:findings": {
+      "file": "src/subjects/preparation.ts",
+      "symbol": "findings",
+      "line": 23
+    },
+    "s/Prepare:rankReading": {
+      "file": "src/subjects/Prepare.tsx",
+      "symbol": "rankReading",
+      "line": 500
+    },
+    "s/preparation:approveBatch": {
+      "file": "src/subjects/preparation.ts",
+      "symbol": "approveBatch",
+      "line": 209
+    },
+    "s/generation:approveCards": {
+      "file": "src/subjects/generation.ts",
+      "symbol": "approveCards",
+      "line": 301
+    },
+    "s/Play:Typed": {
+      "file": "src/subjects/Play.tsx",
+      "symbol": "Typed",
+      "line": 297
+    },
+    "s/evidence:recordResult": {
+      "file": "src/subjects/evidence.ts",
+      "symbol": "recordResult",
+      "line": 18
+    },
+    "w/refresh:evidence": {
+      "file": "src/workspace/refresh.ts",
+      "symbol": "evidence",
+      "line": 15
+    },
+    "s/concepts:updateNote": {
+      "file": "src/subjects/concepts.ts",
+      "symbol": "updateNote",
+      "line": 107
+    },
+    "w/Workspace:Continue": {
+      "file": "src/workspace/Workspace.tsx",
+      "symbol": "Continue",
+      "line": 259
+    },
+    "w/Interview:Proof": {
+      "file": "src/workspace/Interview.tsx",
+      "symbol": "Proof",
+      "line": 327
+    },
+    "w/chatModel:branchAt": {
+      "file": "src/workspace/chatModel.ts",
+      "symbol": "branchAt",
+      "line": 183
+    },
+    "w/chatContext:projectChat": {
+      "file": "src/workspace/chatContext.ts",
+      "symbol": "projectChat",
+      "line": 94
+    },
+    "w/chatTutor:tutorTurn": {
+      "file": "src/workspace/chatTutor.ts",
+      "symbol": "tutorTurn",
+      "line": 26
+    },
+    "s/concepts:attach": {
+      "file": "src/subjects/concepts.ts",
+      "symbol": "attach",
+      "line": 59
+    },
+    "w/learning:submitWork": {
+      "file": "src/workspace/learning.ts",
+      "symbol": "submitWork",
+      "line": 207
+    },
+    "s/concepts:agenda": {
+      "file": "src/subjects/concepts.ts",
+      "symbol": "agenda",
+      "line": 150
+    },
+    "w/chatStore:startThread": {
+      "file": "src/workspace/chatStore.ts",
+      "symbol": "startThread",
+      "line": 62
+    },
+    "w/promptPreferences:compose": {
+      "file": "src/workspace/promptPreferences.ts",
+      "symbol": "compose",
+      "line": 70
+    },
+    "server/adapters:createAdapter": {
+      "file": "server/adapters.ts",
+      "symbol": "createAdapter",
+      "line": 138
+    },
+    "server/provider:runTutorLoop": {
+      "file": "server/provider.ts",
+      "symbol": "runTutorLoop",
+      "line": 798
+    },
+    "w/chatTutor:summarize": {
+      "file": "src/workspace/chatTutor.ts",
+      "symbol": "summarize",
+      "line": 89
+    },
+    "w/refresh:execute": {
+      "file": "src/workspace/refresh.ts",
+      "symbol": "execute",
+      "line": 164
+    },
+    "w/refresh:confirmed": {
+      "file": "src/workspace/refresh.ts",
+      "symbol": "confirmed",
+      "line": 145
+    },
+    "w/Workspace:links": {
+      "file": "src/workspace/Workspace.tsx",
+      "symbol": "links",
+      "line": 57
+    },
+    "w/promptRegistry:registry": {
+      "file": "src/workspace/promptRegistry.ts",
+      "symbol": "registry",
+      "line": 55
+    },
+    "w/meter:recordUsage": {
+      "file": "src/workspace/meter.ts",
+      "symbol": "recordUsage",
+      "line": 141
+    },
+    "w/refresh:interpret": {
+      "file": "src/workspace/refresh.ts",
+      "symbol": "interpret",
+      "line": 81
+    },
+    "w/meter:traceEvent": {
+      "file": "src/workspace/meter.ts",
+      "symbol": "traceEvent",
+      "line": 81
+    },
+    "s/store:saveSubject": {
+      "file": "src/subjects/store.ts",
+      "symbol": "saveSubject",
+      "line": 224
+    },
+    "w/prompts:runPrompt": {
+      "file": "src/workspace/prompts.ts",
+      "symbol": "runPrompt",
+      "line": 39
+    },
+    "w/refresh:cancel": {
+      "file": "src/workspace/refresh.ts",
+      "symbol": "cancel",
+      "line": 161
+    },
+    "w/Workspace:launch": {
+      "file": "src/workspace/Workspace.tsx",
+      "symbol": "launch",
+      "line": 112
+    },
+    "w/Workspace:SubjectTile": {
+      "file": "src/workspace/Workspace.tsx",
+      "symbol": "SubjectTile",
+      "line": 129
+    },
+    "w/learning:plan": {
+      "file": "src/workspace/learning.ts",
+      "symbol": "plan",
+      "line": 94
+    },
+    "w/learning:setup": {
+      "file": "src/workspace/learning.ts",
+      "symbol": "setup",
+      "line": 69
+    },
+    "w/learning:interview": {
+      "file": "src/workspace/learning.ts",
+      "symbol": "interview",
+      "line": 27
+    },
+    "w/learning:profile": {
+      "file": "src/workspace/learning.ts",
+      "symbol": "profile",
+      "line": 40
+    },
+    "w/learning:discovery": {
+      "file": "src/workspace/learning.ts",
+      "symbol": "discovery",
+      "line": 178
+    },
+    "w/learning:suggestLink": {
+      "file": "src/workspace/learning.ts",
+      "symbol": "suggestLink",
+      "line": 145
+    },
+    "w/promptPreferences:promptRevision": {
+      "file": "src/workspace/promptPreferences.ts",
+      "symbol": "promptRevision",
+      "line": 92
+    },
+    "w/refresh:analyzeScope": {
+      "file": "src/workspace/refresh.ts",
+      "symbol": "analyzeScope",
+      "line": 97
+    },
+    "w/chatModel:removeThread": {
+      "file": "src/workspace/chatModel.ts",
+      "symbol": "removeThread",
+      "line": 239
+    },
+    "w/PromptSettings:TracePanel": {
+      "file": "src/workspace/PromptSettings.tsx",
+      "symbol": "TracePanel",
+      "line": 314
+    }
+  },
+  "events": {
+    "dispatch": "w/meter:recordUsage",
+    "lookup": "w/chatContext:projectChat",
+    "proposal": "w/refresh:interpret",
+    "refusal": "w/meter:traceEvent",
+    "approval": "s/preparation:approveBatch",
+    "write": "s/store:saveSubject",
+    "retry": "w/refresh:execute",
+    "invalidation": "w/refresh:confirmed",
+    "tool": "server/provider:runTutorLoop",
+    "local": "w/actions:resolve",
+    "response": "w/prompts:runPrompt",
+    "cancel": "w/refresh:cancel",
+    "failure": "w/prompts:runPrompt"
+  },
+  "versions": {
+    "defaultVersion": 1,
+    "operationsVersion": 1
+  }
+}

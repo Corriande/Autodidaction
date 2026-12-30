@@ -4,7 +4,7 @@ import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate';
 import { readFile } from 'node:fs/promises';
 import { exportBundle, importBundle } from '../src/bundle/bundle';
 import { WorkingRepository } from '../src/persistence/WorkingRepository';
-import { newId } from '../src/domain';
+import { newId, createEmptyState } from '../src/domain';
 import { sha256 } from '../src/reader/hash';
 import { scheduleReview } from '../src/learning/scheduler';
 import { newSubject, type Source } from '../src/subjects/model';
@@ -20,6 +20,14 @@ import {
 } from '../src/subjects/store';
 import { FIXED_TIME, sampleBundle } from './sampleBundle';
 
+function offline(b: Awaited<ReturnType<typeof sampleBundle>>) {
+  return {
+    ...b,
+    detached: true,
+    pdf: new Uint8Array(),
+    state: { ...b.state, sourceMap: createEmptyState(b.state.book).sourceMap },
+  };
+}
 const dbName = 'autodidaction-subjects';
 const bookName = 'test-legacy-' + newId();
 afterEach(async () => {
@@ -116,13 +124,14 @@ it('RM-04/07/09/10 preserves same-byte histories, references, crops and one rece
   await saveSubject(newSubject('PRIVATE OTHER SUBJECT'), 0);
   let archive = await exportSubject(saved);
   expect(strFromU8(unzipSync(archive)['subject.json'])).not.toContain('PRIVATE OTHER SUBJECT');
+  const portable = { ...saved, sources: saved.sources.map((t) => ({ ...t, detached: true })) };
   for (let round = 0; round < 2; round++) {
     await deleteDB(dbName);
-    expect(await importSubject(archive)).toEqual(saved);
-    expect(await importSubject(archive)).toEqual(saved);
-    expect(await listSubjects()).toEqual([saved]);
-    expect(await readBook(saved, s.sources[0].id)).toEqual(one);
-    expect(await readBook(saved, s.sources[1].id)).toEqual(two);
+    expect(await importSubject(archive)).toEqual(portable);
+    expect(await importSubject(archive)).toEqual(portable);
+    expect(await listSubjects()).toEqual([portable]);
+    expect(await readBook(saved, s.sources[0].id)).toEqual(offline(one));
+    expect(await readBook(saved, s.sources[1].id)).toEqual(offline(two));
     expect(await assetCount()).toBe(2);
     archive = await exportSubject(saved);
   }
@@ -208,7 +217,7 @@ it('RM-08/21 rejects unsupported versions, foreign fields, bad links, duplicate 
   await deleteDB(dbName);
   const prior = await saveSubject(newSubject('Independent'), 0);
   for (const candidate of [
-    { ...raw, version: 2 },
+    { ...raw, version: 3 },
     { ...raw, session: 'forbidden' },
     { ...raw, subject: { ...raw.subject, sources: [s.sources[0], s.sources[0]] } },
     { ...raw, subject: { ...raw.subject, notes: [{ ...s.notes[0], attempt: newId() }] } },
@@ -284,11 +293,15 @@ it('RM-21 validates capture hash and exact repeated UTF16 spans on add and reimp
   const stored = await saveSubject(s, 0);
   const archive = await exportSubject(stored);
   await deleteDB(dbName);
-  expect(await importSubject(archive)).toEqual(stored);
+  const restored = await importSubject(archive);
+  expect(restored).toEqual({
+    ...stored,
+    sources: [{ ...source, text: undefined, units: text.length, detached: true }],
+  });
   const wrong = structuredClone(stored);
   wrong.concepts[0].anchors[0].start = 0;
   await expect(saveSubject(wrong, stored.rev)).rejects.toThrow(/location/);
-  expect(await listSubjects()).toEqual([stored]);
+  expect(await listSubjects()).toEqual([restored]);
 });
 it('RM-22 distinguishes disable, remove, erase and independent archived copies', async () => {
   const { s, assets, one } = await fixture();
@@ -313,7 +326,7 @@ it('RM-22 distinguishes disable, remove, erase and independent archived copies',
   const restored = await importSubject(archive);
   expect(restored.rev).toBeGreaterThan(removed.rev);
   await expect(saveSubject(saved, saved.rev)).rejects.toThrow(/changed/);
-  expect(await readBook(restored, id)).toEqual(one);
+  expect(await readBook(restored, id)).toEqual(offline(one));
 });
 it('announces only committed IDs and invalidates other subscribers without echoing a local save', async () => {
   vi.stubGlobal('window', {});

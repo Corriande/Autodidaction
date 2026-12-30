@@ -232,7 +232,7 @@ function Discussion(
         });
       } else {
         const projection = buildSubjectRequest(props, q, selected, memory);
-        const result = await tutorRuntime.respond(projection.request, control.signal);
+        const result = await tutorRuntime.respond(projection.request, control.signal, subject.id);
         control.signal.throwIfAborted();
         if (result.mapping || result.proposals?.length || result.parts?.length)
           throw Error('The tutor returned an unexpected action. Nothing was saved. Please retry.');

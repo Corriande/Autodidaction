@@ -56,7 +56,7 @@ test('CF1 independent image tests and page/crop extraction for a text-only tutor
       await expect(page.locator('.chat-message')).toHaveCount(n + 2);
       await expect(page.locator('.chat-message').last()).toContainText('Grounded answer.');
     };
-    await page.goto('/');
+    await page.goto('/#reader');
     await page
       .getByTestId('pdf-input')
       .setInputFiles('phase2_harness/harness/fixtures/basic-book/fixture.pdf');

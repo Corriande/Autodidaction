@@ -1,7 +1,9 @@
+import { beginDispatch, toolOutcome } from './usage';
 import { RetrievalSchema } from '../src/search/contracts';
 import { FeedbackSchema, type Part } from '../src/interactive/contracts';
 import { withParts } from '../src/interactive/presentation';
 import { SectionContextSchema } from '../src/reading/contracts';
+import { fixedRules, guidanceSchema } from '../src/workspace/promptRegistry';
 import { INSTRUCTIONS } from '../src/tutor/policy';
 export { INSTRUCTIONS };
 import { randomBytes, randomUUID, createHash } from 'node:crypto';
@@ -49,6 +51,7 @@ const selectedSchema = z
   .strict();
 export const TransportRequestSchema = z
   .object({
+    guidance: guidanceSchema.optional(),
     subjectContext: SubjectContextSchema.optional(),
     bookId: z.string().uuid().optional(),
     requestId: z.string().uuid().optional(),
@@ -595,6 +598,7 @@ export class ProviderService {
       true,
       async (body, signal, observe) => {
         this.assertConnection(epoch);
+        beginDispatch();
         const response = await this.http(`${RESOURCE}/responses`, {
           method: 'POST',
           headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -641,6 +645,9 @@ export function tutorContent(request: TutorRequest, vision = true) {
   return { text, images };
 }
 
+export const policyFor = (request: TutorRequest) =>
+  request.guidance ? INSTRUCTIONS + '\n' + fixedRules(request.guidance) : INSTRUCTIONS;
+
 export function buildOpenAIInput(request: TutorRequest, model: string, vision = true) {
   const content = tutorContent(request, vision);
   const text = content.text;
@@ -653,7 +660,7 @@ export function buildOpenAIInput(request: TutorRequest, model: string, vision = 
     model,
     store: false,
     stream: true,
-    instructions: INSTRUCTIONS,
+    instructions: policyFor(request),
     input: [{ role: 'user', content: [{ type: 'input_text', text }, ...images] }],
   };
 }
@@ -806,6 +813,7 @@ export async function runTutorLoop(
       op === 'retrieval',
     onPart: (p) => parts.push(p),
     onResult: (r) => {
+      toolOutcome(r.ok);
       if (r.ok && r.name === 'map_source_page') mapping = r.output;
       if (r.ok && r.name === 'propose_memory') previews.push(r.output.preview);
     },

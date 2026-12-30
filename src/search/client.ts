@@ -1,3 +1,4 @@
+import { measuredFetch } from '../workspace/meter';
 import { z } from 'zod';
 import { tutorRuntime } from '../tutor/runtime';
 import { SearchArgs, SearchResultSchema, type SearchResult } from './contracts';
@@ -41,14 +42,25 @@ async function post(
 ): Promise<unknown> {
   const timeout = AbortSignal.timeout(25_000);
   const abort = signal ? AbortSignal.any([signal, timeout]) : timeout;
-  const response = await fetch('/api/provider/search/' + action, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-    redirect: 'error',
-    cache: 'no-store',
-    signal: abort,
-  }).catch(() => {
+  const response = await measuredFetch(
+    action === 'test' || action === 'run'
+      ? {
+          route: 'search',
+          location: 'network',
+          surface: 'chat',
+          feature: action === 'test' ? 'Search test' : 'Authorized search',
+        }
+      : undefined,
+    '/api/provider/search/' + action,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      redirect: 'error',
+      cache: 'no-store',
+      signal: abort,
+    },
+  ).catch(() => {
     throw new Error(signal?.aborted ? cancelled : timeout.aborted ? failure(504) : failure(503));
   });
   if (!response.ok) throw new Error(failure(response.status));

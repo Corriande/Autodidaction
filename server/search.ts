@@ -7,6 +7,7 @@ import {
 } from '../src/search/contracts';
 import { nativeCapability } from '../src/search/native';
 import { ProviderError } from './provider';
+import { beginDispatch, observeUsage } from './usage';
 import { readBoundedText } from './toolTransport';
 
 interface SearchInput {
@@ -309,7 +310,9 @@ async function run(
   signal: AbortSignal,
   http: typeof fetch,
 ): Promise<SearchResult> {
-  const response = await http(...request(input, signal));
+  const args = request(input, signal);
+  beginDispatch();
+  const response = await http(...args);
   signal.throwIfAborted();
   if (
     !response.ok ||
@@ -322,7 +325,7 @@ async function run(
   }
   let data: RecordData;
   try {
-    data = record(JSON.parse(await readBoundedText(response, MAX_BYTES)));
+    data = record(observeUsage(JSON.parse(await readBoundedText(response, MAX_BYTES))));
   } catch {
     invalid();
   }

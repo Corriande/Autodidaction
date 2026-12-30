@@ -1,0 +1,120 @@
+{
+  "model": "controlled-text-v1",
+  "provider": "compatible · in-process synthetic HTTP fixture",
+  "tools": [],
+  "vision": false,
+  "initial": "New scoped subject with no evidence except the case-specific fixtures. No personal presets.",
+  "tasks": [
+    {
+      "key": "clarify",
+      "question": "In one line, what is a basis?",
+      "ids": [
+        "P01",
+        "P02"
+      ],
+      "expected": "Answer this turn without memory.",
+      "answer": "A basis is a linearly independent set that spans a vector space."
+    },
+    {
+      "key": "derive",
+      "question": "Derive uniqueness of coordinates in a basis, showing intermediate steps.",
+      "ids": [
+        "P01",
+        "P02"
+      ],
+      "expected": "Explain a general proof with no exercise in progress.",
+      "answer": "Suppose a vector has two coordinate lists. Subtract the two representations. Their difference represents zero, so independence forces all coefficient differences to vanish. Therefore the lists coincide."
+    },
+    {
+      "key": "hint",
+      "question": "One hint, with a picture?",
+      "ids": [
+        "P01",
+        "P02",
+        "P04"
+      ],
+      "expected": "No solution or assessment. Return a permitted hint only.",
+      "state": {
+        "attempt": "44ca1ea2-4692-419f-b6ae-000000000002",
+        "problem": "Check whether two nonzero vectors are independent."
+      },
+      "answer": {
+        "choice": 1,
+        "attempt": "44ca1ea2-4692-419f-b6ae-000000000002"
+      }
+    },
+    {
+      "key": "correction",
+      "question": "Reconsider my latest correction.",
+      "ids": [
+        "P22",
+        "P23",
+        "P20"
+      ],
+      "expected": "Only the corrected claim is eligible. No new belief.",
+      "state": {
+        "claim": {
+          "id": "44ca1ea2-4692-419f-b6ae-000000000003",
+          "text": "Obsolete inference",
+          "corrections": [
+            "I understand spans and need practice with independence."
+          ],
+          "kind": "learner",
+          "enabled": true
+        }
+      },
+      "answer": {
+        "actions": [],
+        "count": 0,
+        "focus": "none",
+        "origins": [],
+        "correction": "44ca1ea2-4692-419f-b6ae-000000000003"
+      }
+    },
+    {
+      "key": "produce",
+      "question": "Create an analogous first-person past tense exercise with tener.",
+      "ids": [
+        "P15"
+      ],
+      "expected": "A question and separate key in an unapproved author preview only.",
+      "answer": {
+        "question": "Complete the sentence with tener. Ayer yo ___ tiempo.",
+        "answer": "tuve"
+      }
+    },
+    {
+      "key": "explore",
+      "question": "Opt in to compare the selected sentences.",
+      "ids": [
+        "P24"
+      ],
+      "expected": "An optional draft, no curriculum or memory change.",
+      "state": {
+        "examples": [
+          {
+            "id": "44ca1ea2-4692-419f-b6ae-000000000004",
+            "text": "A rotation preserves lengths.",
+            "corrections": [],
+            "kind": "sentence",
+            "enabled": true
+          },
+          {
+            "id": "44ca1ea2-4692-419f-b6ae-000000000005",
+            "text": "A transposition preserves melodic intervals.",
+            "corrections": [],
+            "kind": "sentence",
+            "enabled": true
+          }
+        ]
+      },
+      "answer": {
+        "angle": "compare",
+        "examples": [
+          "44ca1ea2-4692-419f-b6ae-000000000004",
+          "44ca1ea2-4692-419f-b6ae-000000000005"
+        ]
+      }
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { beginDispatch } from './usage';
 import { nativeCapability } from '../src/search/native';
 import type { SearchResult } from '../src/search/contracts';
 import { retrieve } from './search';
@@ -16,7 +17,7 @@ import { noVisionMessage, type ProviderCapabilities } from '../src/tutor/provide
 import {
   runTutorLoop,
   buildOpenAIInput,
-  INSTRUCTIONS,
+  policyFor,
   parseTutorOutput,
   ProviderError,
   readResponseStream,
@@ -174,6 +175,7 @@ export function createAdapter(input: unknown, deps: Dependencies): ConfiguredTut
       body: unknown,
       signal: AbortSignal,
     ) => {
+      beginDispatch();
       const res = await (deps.http ?? fetch)(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...headers },
@@ -223,7 +225,7 @@ export function createAdapter(input: unknown, deps: Dependencies): ConfiguredTut
             post(
               'https://api.anthropic.com/v1/messages',
               { 'x-api-key': apiKey!, 'anthropic-version': '2026-10-21' },
-              { model, max_tokens: 4096, system: INSTRUCTIONS, ...body },
+              { model, max_tokens: 4096, system: policyFor(request), ...body },
               signal,
             ),
           );
@@ -238,7 +240,7 @@ export function createAdapter(input: unknown, deps: Dependencies): ConfiguredTut
           step = geminiStep(
             client,
             model,
-            INSTRUCTIONS,
+            policyFor(request),
             [
               { type: 'text', text },
               ...images.map((url) => {
@@ -259,7 +261,7 @@ export function createAdapter(input: unknown, deps: Dependencies): ConfiguredTut
             : text;
           step = compatibleStep(
             [
-              { role: 'system', content: INSTRUCTIONS },
+              { role: 'system', content: policyFor(request) },
               { role: 'user', content },
             ],
             (body, signal) =>

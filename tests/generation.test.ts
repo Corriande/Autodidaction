@@ -7,7 +7,7 @@ import { captureText } from '../src/subjects/article';
 import { approveNote, previewNote, nameConcept } from '../src/subjects/concepts';
 import { register } from '../src/subjects/lexicon';
 import { newSubject, SubjectSchema, type Source } from '../src/subjects/model';
-import { exportSubject, importSubject, saveSubject } from '../src/subjects/store';
+import { exportSubject, importSubject, listSubjects, saveSubject } from '../src/subjects/store';
 import {
   approveCards,
   checkpoint,
@@ -276,8 +276,14 @@ it('AI-18 persists PDF progress, scopes overlapping support and resumes failed o
   approveCards(p.subject, draft, [approved]);
   p.subject = await saveSubject(p.subject, p.subject.rev);
   const archive = await exportSubject(p.subject);
+  const [local] = await listSubjects();
+  expect(local.jobs).toEqual(p.subject.jobs);
   await deleteDB(db);
-  p.subject = await importSubject(archive);
+  const portable = await importSubject(archive);
+  expect(portable.jobs).toEqual([]);
+  expect(portable.cards).toEqual(local.cards);
+  // Resume against private working storage only. Portable files omit unfinished jobs.
+  p.subject = local;
   expect(sent).toHaveBeenCalledTimes(3);
   approveCards(p.subject, draft, [approved]);
   expect(p.subject.cards).toEqual([approved]);

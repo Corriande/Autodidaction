@@ -1,8 +1,9 @@
+import { reconnect } from './reconnect';
 import { expect, test, type Page } from '@playwright/test';
 
 const fixture = 'phase2_harness/harness/fixtures/basic-book/';
 async function openBook(page: Page) {
-  await page.goto('/');
+  await page.goto('/#reader');
   await page.getByTestId('pdf-input').setInputFiles(fixture + 'fixture.pdf');
   await page.getByTestId('source-map-input').setInputFiles(fixture + 'expected-source-map.json');
   await page.getByRole('button', { name: 'Linear Independence 6', exact: true }).click();
@@ -99,6 +100,7 @@ test('CF2 revisions, deferral, dismissal, literal saves and receipts survive a c
   await page.reload();
   expect(Object.values((await snapshot(page)).counts).every((n) => n === 0)).toBe(true);
   await page.getByTestId('bundle-input').setInputFiles(file);
+  await reconnect(page);
   await expect(review).toHaveAttribute('data-status', 'deferred');
   expect(await snapshot(page)).toEqual(prior);
   await expect(page.locator('.proposal-card[data-status=dismissed]')).toHaveCount(1);

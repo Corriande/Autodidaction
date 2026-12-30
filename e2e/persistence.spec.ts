@@ -41,7 +41,7 @@ test('M2 refresh reconstructs actual PDF and reader state, clear removes all sto
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/');
+  await page.goto('/#reader');
   const initialCounts = await readStoreCounts(page);
   expect(Object.keys(initialCounts).sort()).toEqual(storeNames);
   expect(Object.values(initialCounts).every((count) => count === 0)).toBe(true);

@@ -17,7 +17,11 @@ import type { Region } from '../domain';
 import { ReviewPanel } from './ReviewPanel';
 import { NotesPanel } from './NotesPanel';
 import { PreferencesPanel } from './PreferencesPanel';
-import { exportBundle, importBundle } from '../bundle/bundle';
+import {attachPreparedSourceMap} from '../source/sourceMap'
+import {withOmission} from '../workspace/sourcesPolicy'
+import {ingestBook} from '../workspace/chatStore'
+import {connectFile,resolveBook} from '../workspace/sourcesSession'
+import { exportBook, importBundle } from '../bundle/bundle';
 import { downloadFile } from '../bundle/download';
 export function App() {
   const snapshot = useSyncExternalStore(environment.subscribe, environment.getSnapshot);
@@ -52,6 +56,7 @@ export function App() {
     sessionStorage.setItem('autodidaction.subject.open', open ? 'yes' : 'no');
     setSubjects(open);
   }
+  const [keepOriginal,keep]=useState(false)
   const [fileBusy, setFileBusy] = useState(false);
   const [focusedMessage, setFocusedMessage] = useState<string>();
   function showTutor(messageId?: string) {
@@ -110,7 +115,7 @@ export function App() {
     setFileBusy(true);
     try {
       const data = await environment.snapshotForExport();
-      const bytes = await exportBundle(data);
+      const bytes = await withOmission(omit=>exportBook(data,omit));
       downloadFile(bytes, `${data.state.book.fileName.replace(/\.pdf$/i, '')}.autodidaction`);
     } catch (e) {
       environment.error(e);
@@ -124,19 +129,24 @@ export function App() {
     try {
       const candidate = await importBundle(new Uint8Array(await file.arrayBuffer()));
       await environment.replace(candidate, async (previous) => {
-        const backup = await exportBundle(previous);
-        const incoming = await exportBundle(candidate);
+        const backup = await withOmission(omit=>exportBook(previous,omit));
+        const incoming = await withOmission(omit=>exportBook(candidate,omit));
+        if(!candidate.pdf.length&&previous.pdf.length) {
+          candidate.pdf=previous.pdf
+          candidate.detached=previous.detached
+        }
         if (backup.length === incoming.length && backup.every((b, i) => incoming[i] === b))
-          return true;
+          return false;
         if (
           !confirm(
-            'Another study history for this PDF is already saved. Download its backup and replace it with the imported history? Cancel to keep the current book. You can also add the file separately under Subjects.',
+            'Another study history for this PDF is already saved. Download a learning-only backup and replace it with the imported history? This backup excludes the PDF, page maps and prepared pages. Keep your original separately. Cancel to keep the current book. You can also add the file separately under Subjects.',
           )
         )
           return false;
         downloadFile(backup, 'previous-history.autodidaction');
         return true;
       });
+      if(environment.getSnapshot().data===candidate)ingestBook(candidate)
       setSelectedText('');
     } catch (e) {
       environment.error(e);
@@ -328,6 +338,28 @@ export function App() {
         </div>
       )}
 
+      {snapshot.data&&state&&!reader&&snapshot.data.detached&&<section className="wi-offline">
+      <h2>{state.book.title} · page {state.reader.pageNumber}</h2>
+      <p>Disconnected. Your learning history is available. Choose the matching PDF to resume reading in this tab. No upload or model request.</p>
+      <label><input type="checkbox" checked={keepOriginal} onChange={e=>keep(e.target.checked)}/>Keep a private PDF copy for offline reading</label>
+      <label>Reconnect PDF (optional JSON Source Map alongside it)<input type="file" multiple accept=".pdf,.json" aria-label="Reconnect PDF" onChange={e=>{
+      const selected=Array.from(e.target.files??[]),file=selected.find(f=>/\.pdf$/i.test(f.name)),map=selected.find(f=>/\.json$/i.test(f.name)),d=snapshot.data
+      e.target.value=''
+      if(!file)return environment.error(Error('Select the matching PDF.'))
+      if(d)void connectFile(file,[d.state.book.sha256],true).then(async()=>{
+       const next=resolveBook(d)
+       if(map) next.state={...d.state,sourceMap:attachPreparedSourceMap(JSON.parse(await map.text()),d.state.book)}
+       if(keepOriginal)delete next.detached
+       if(environment.getSnapshot().data!==d)throw Error('Book changed. Reopen its history.')
+       keep(false);return environment.replace(next)
+      }).catch(environment.error)
+      }}/></label>
+      <details><summary>Saved study material · {state.chat.length} messages</summary>
+      {state.notes.map(n=><p key={n.id}>{n.body}</p>)}
+      {state.reviews.map(r=><p key={r.id}>{r.topic} · {r.reason}</p>)}
+      {state.practice?.map(a=><p key={a.id}>{a.question} · {a.attempts.length} attempts</p>)}
+      {state.chat.map(m=><p key={m.id}>{m.role} · {m.content}</p>)}</details>
+      </section>}
       {snapshot.data && reader && state ? (
         <Workspace
           panel={panel}

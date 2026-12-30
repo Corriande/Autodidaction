@@ -6,7 +6,7 @@ test('a keyboard-authored formula survives a clean transfer, attempted revision 
   browser,
 }, info) => {
   p.setDefaultTimeout(7000);
-  await p.goto('/');
+  await p.goto('/#reader');
   await click(p, 'Subjects');
   await p.getByLabel('New subject name').fill('Algebra');
   await p.getByLabel('New subject name').press('Enter');
@@ -39,9 +39,9 @@ test('a keyboard-authored formula survives a clean transfer, attempted revision 
   await click(p, 'Export subject');
   const file = info.outputPath('cards.subject');
   await (await download).saveAs(file);
-  const second = await browser.newPage({ baseURL: 'http://127.0.0.1:5173' });
+  const second = await browser.newPage({ baseURL: new URL(p.url()).origin });
   try {
-    await second.goto('/');
+    await second.goto('/#reader');
     await click(second, 'Subjects');
     await second.getByLabel('Import subject').setInputFiles(file);
     await click(second, 'Cards');

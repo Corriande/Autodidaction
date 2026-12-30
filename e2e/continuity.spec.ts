@@ -111,7 +111,8 @@ async function plan(p: Page) {
   await p.getByLabel('Review concept').selectOption({ label: 'Independence' });
   await p.getByLabel('Review reason').fill(reason);
   await click(p, 'Add review');
-  await expect(p.locator('.gg-library')).toContainText(reason);
+  // The editable textarea already contains the reason. Wait for the committed schedule.
+  await expect(p.locator('.gg-library article').filter({ hasText: reason })).toBeVisible();
   const [state] = (await inventory(p)).subjects;
   expect(state.sources).toEqual([]);
   expect(state.goals).toEqual([]);
@@ -147,7 +148,7 @@ async function inspectAndStop(p: Page) {
 test('AC-05 a fresh standalone book needs neither a subject nor a provider', async ({
   page: p,
 }) => {
-  await p.goto('/');
+  await p.goto('/#reader');
   await standalone(p);
   expect((await inventory(p)).subjects).toEqual([]);
 });
@@ -177,7 +178,7 @@ for (const online of [true, false]) {
             : { error: 'offline' },
         });
       });
-      await p.goto('/');
+      await p.goto('/#reader');
       await p.evaluate(() =>
         sessionStorage.setItem('autodidaction:test-clock', '2025-01-01T00:00:00.000Z'),
       );

@@ -1,0 +1,357 @@
+.wi-shell {
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  grid-template-rows: 54px minmax(0, 1fr);
+  background: #f7f7f2;
+  color: #213e32;
+  --wi-line: #d9dfd6;
+  --wi-ink: #204e3d;
+}
+.wi-shell [hidden] {
+  display: none !important;
+}
+.wi-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+.wi-main,
+.wi-nav {
+  overflow: auto;
+  min-width: 0;
+}
+.wi-main:focus {
+  outline: none;
+}
+.wi-nav {
+  padding: 19px 12px;
+  background: #f1f3ec;
+  border-right: 1px solid var(--wi-line);
+}
+.wi-nav a,
+.wi-bar a {
+  display: flex;
+  align-items: center;
+  color: inherit;
+  gap: 11px;
+  text-decoration: none;
+}
+.wi-nav a {
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+.wi-nav [aria-current],
+.wi-nav a:hover {
+  color: #1b4936;
+  background: #dbe7d9;
+  font-weight: 600;
+}
+.wi-bar {
+  display: flex;
+  align-items: center;
+  grid-column: 1/-1;
+  padding: 0 20px;
+  gap: 12px;
+  background: #fffefa;
+  border-bottom: 1px solid var(--wi-line);
+  min-width: 0;
+}
+.wi-brand {
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.6px;
+}
+.wi-model {
+  margin-left: auto;
+  max-width: 52%;
+  font-size: 13px;
+  min-width: 0;
+}
+.wi-model span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.wi-shell .wi-plain {
+  background: none;
+  border: 0;
+  padding: 5px;
+  color: inherit;
+  font: inherit;
+}
+.wi-link,
+.wi-page a {
+  color: #225943;
+  text-underline-offset: 3px;
+}
+.wi-page {
+  max-width: 1100px;
+  margin: auto;
+  padding: clamp(18px, 3.4vw, 54px);
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.wi-short {
+  max-width: 850px;
+}
+.wi-page :is(h1, h2, h3) {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.wi-page h1 {
+  font-size: clamp(30px, 3vw, 43px);
+  letter-spacing: -1px;
+  margin: 10px 0 24px;
+}
+.wi-page h2 {
+  font-size: 25px;
+  margin: 26px 0 14px;
+}
+.wi-page h3 {
+  margin: 0 0 10px;
+  font-size: 21px;
+}
+.wi-kicker,
+.wi-resume small {
+  display: block;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #50705f;
+  font-size: 11px;
+  font-weight: 650;
+}
+.wi-sheet,
+.wi-resume {
+  border: 1px solid var(--wi-line);
+  border-radius: 15px;
+  background: #fffefa;
+  padding: clamp(15px, 2vw, 24px);
+  margin-bottom: 14px;
+  min-width: 0;
+}
+.wi-sheet h2 {
+  margin-top: 6px;
+}
+.wi-page p {
+  margin: 6px 0 15px;
+}
+.wi-page button {
+  padding: 9px 12px;
+  font-size: 14px;
+  line-height: 1.35;
+  white-space: normal;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.wi-page button[aria-pressed='true'] {
+  background: #dce9de;
+  border-color: #40755a;
+}
+.wi-row,
+.wi-between {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.wi-between {
+  justify-content: space-between;
+}
+.wi-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  column-gap: 14px;
+}
+.wi-page .wi-resume {
+  text-align: left;
+  justify-content: space-between;
+  font-size: 16px;
+  line-height: 1.45;
+  padding: 16px 20px;
+}
+.wi-resume small {
+  margin-bottom: 5px;
+}
+.wi-page :is(input:not([type='checkbox'], [type='radio']), textarea, select) {
+  width: auto;
+  max-width: 100%;
+  border: 1px solid #c9d4cb;
+  border-radius: 8px;
+  background: white;
+  color: #223e30;
+  padding: 10px;
+  font: inherit;
+  min-width: 0;
+}
+.wi-page :is(label, summary) {
+  cursor: pointer;
+  font-size: 14px;
+  display: block;
+  margin: 12px 0 6px;
+}
+.wi-page summary {
+  display: list-item;
+  color: #326349;
+}
+.wi-page :is(label input:not([type='checkbox'], [type='radio']), label select, textarea) {
+  display: block;
+  width: 100%;
+  margin: 6px 0 14px;
+}
+.wi-main .wi-composer {
+  box-shadow: 0 6px 22px #143b2609;
+  padding: 17px;
+}
+.wi-page .wi-composer textarea {
+  border: 0;
+  padding: 4px 6px;
+  background: none;
+  margin: 0 0 14px;
+  resize: vertical;
+  font-size: 18px;
+}
+.wi-composer select {
+  font-size: 14px;
+}
+.wi-composer .primary {
+  margin-left: auto;
+  min-width: 97px;
+}
+.wi-quick {
+  margin: 16px 0 26px;
+}
+.wi-quick button {
+  background: none;
+}
+.wi-quick button:first-child {
+  color: white;
+  background: var(--wi-ink);
+}
+.wi-sheet .wi-due {
+  border: 0;
+  color: #784512;
+  background: #faf0dc;
+}
+.wi-create {
+  background: transparent;
+  border-style: dashed;
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  align-self: start;
+  flex-wrap: wrap;
+}
+.wi-create label {
+  margin: 0;
+  flex: 1 1 140px;
+}
+.wi-create label input:not([type='checkbox']) {
+  margin-bottom: 0;
+}
+.wi-status {
+  margin-top: 8px;
+}
+.wi-status section {
+  background: #eaf0e7;
+  border-color: #dce6d9;
+}
+.wi-muted,
+.wi-page small {
+  font-size: 13px;
+  color: #52695e;
+}
+.wi-error {
+  display: block;
+  padding: 12px;
+  color: #75291b;
+  background: #fff0e7;
+}
+.wi-item {
+  padding: 12px 0;
+  border-top: 1px solid var(--wi-line);
+}
+.wi-held > .gg,
+.wi-held .studying {
+  height: calc(100dvh - 54px);
+}
+.wi-expanded .gg-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+.wi-expanded .gg-layout > aside,
+.wi-expanded .gg-switch {
+  display: none;
+}
+.wi-expanded .gg-layout .gg-stage {
+  display: block;
+  max-width: 1100px;
+  width: 100%;
+  margin: auto;
+}
+.wi-stage:focus-visible,
+.wi-shell summary:focus-visible,
+.wi-shell select:focus-visible {
+  outline: 3px solid #537862;
+}
+.wi-chat header {
+  height: auto;
+}
+@media (max-width: 879px) {
+  .wi-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wi-nav {
+    position: absolute;
+    z-index: 30;
+    top: 54px;
+    bottom: 0;
+    width: 220px;
+    box-shadow: 5px 0 22px #203d2a21;
+  }
+  .wi-bar {
+    padding: 0 9px;
+    gap: 7px;
+  }
+  .wi-model {
+    font-size: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .wi-brand span {
+    display: none;
+  }
+  .wi-home h1 {
+    margin-bottom: 16px;
+  }
+  .wi-page .wi-composer select {
+    font-size: 13px;
+    max-width: 100%;
+  }
+  .wi-page .wi-composer {
+    padding: 12px;
+  }
+  .wi-page .wi-composer .primary {
+    flex-grow: 1;
+  }
+  .wi-bar .wi-model {
+    max-width: 55%;
+  }
+}
+.wi-resume > span {
+  min-width: 0;
+}
+.wi-resume svg {
+  flex-shrink: 0;
+}
+.wi-resume-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.wi-home .wi-composer select {
+  max-width: min(100%, 18rem);
+}

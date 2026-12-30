@@ -1,3 +1,4 @@
+import { reconnect } from './reconnect';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -26,7 +27,7 @@ async function requestPreferences(page: Page) {
   });
 }
 async function openBook(page: Page) {
-  await page.goto('/');
+  await page.goto('/#reader');
   await page.getByTestId('pdf-input').setInputFiles(fixture);
   await page.getByTestId('source-map-input').setInputFiles(sourceMap);
   await page.getByLabel('Page number').fill('6');
@@ -100,6 +101,10 @@ test('M7 explicit preferences validate, preserve identity, restore and affect su
   await page.locator('.preference-card').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'artifacts/m7-preferences-desktop.png' });
 
+  page.once('dialog', (dialog) => {
+    expect(dialog.message()).toContain('Bulk material');
+    return dialog.accept();
+  });
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Save Learning State', exact: true }).click();
   const download = await pending;
@@ -118,6 +123,7 @@ test('M7 explicit preferences validate, preserve identity, restore and affect su
   expect(empty.state).toBeUndefined();
   expect(Object.values(empty.counts).every((count) => count === 0)).toBe(true);
   await page.getByTestId('bundle-input').setInputFiles(bundlePath);
+  await reconnect(page);
   await page.getByRole('button', { name: 'Notes', exact: true }).click();
   await expect(page.locator('.preference-text')).toHaveText(canonical);
   expect((await stored(page)).state!.preferences).toEqual(saved);

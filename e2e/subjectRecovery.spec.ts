@@ -3,7 +3,7 @@ const click = (p: Page, name: string) =>
   p.getByRole('button', { name, exact: true }).first().click();
 const sentence = 'De pequeños, hablábamos todos los días.';
 async function capture(p: Page) {
-  await p.goto('/');
+  await p.goto('/#reader');
   await click(p, 'Subjects');
   await p.getByLabel('New subject name').fill('Grammar');
   await click(p, 'Create subject');
@@ -12,7 +12,7 @@ async function capture(p: Page) {
   await click(p, 'Save article');
   await expect(p.getByRole('button', { name: sentence })).toBeVisible();
   const other = await p.context().newPage();
-  await other.goto('/');
+  await other.goto('/#reader');
   await click(other, 'Subjects');
   await expect(other.locator('.gg-top b')).toHaveText('Grammar');
   return other;

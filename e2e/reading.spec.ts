@@ -1,3 +1,4 @@
+import { reconnect } from './reconnect';
 import { test, expect, type Page, type Route } from '@playwright/test';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { readFile } from 'node:fs/promises';
@@ -87,13 +88,15 @@ async function book(page: Page, scanned = false) {
       sheet.drawText(line, { x: 40, y: 740 - 50 * i, size: 14, color: rgb(0, 0, 0) }),
     );
   }
-  await page.goto('/');
+  const raw = Buffer.from(await pdf.save());
+  await page.goto('/#reader');
   await page.getByTestId('pdf-input').setInputFiles({
     name: 'vectors.pdf',
     mimeType: 'application/pdf',
-    buffer: Buffer.from(await pdf.save()),
+    buffer: raw,
   });
   await expect(page.locator('.textLayer')).toContainText(question);
+  return raw;
 }
 
 async function save(page: Page, path: string) {
@@ -114,7 +117,7 @@ async function clear(page: Page) {
 test('CF3 a section guides the conversation while source visits, approvals, practice and progress stay independent', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/#reader');
   await page.getByTestId('pdf-input').setInputFiles(fixture + 'fixture.pdf');
   await page.getByTestId('source-map-input').setInputFiles(fixture + 'expected-source-map.json');
   await button(page, 'Linear Independence 6').click();
@@ -217,7 +220,7 @@ test('CF3 a section guides the conversation while source visits, approvals, prac
 test('CF3 an unfinished section and verified answer restore offline, resume only missing pages and reject bad references', async ({
   page,
 }, info) => {
-  await book(page);
+  const raw = await book(page);
   const legacy = info.outputPath('before-reading.autodidaction');
   await save(page, legacy);
   await ask(page, 'Read pages 1-6');
@@ -248,7 +251,9 @@ test('CF3 an unfinished section and verified answer restore offline, resume only
   await save(page, path);
   const entries = unzipSync(await readFile(path));
   const history = JSON.parse(strFromU8(entries['metadata/history.json']));
-  expect(history.reading).toEqual(before.state!.reading);
+  const detached = structuredClone(before);
+  detached.state!.reading!.active.pages = [];
+  expect(history.reading).toEqual(detached.state!.reading);
   await clear(page);
   const paidCalls: string[] = [];
   await page.route('**/api/provider/**', async (route) => {
@@ -256,10 +261,11 @@ test('CF3 an unfinished section and verified answer restore offline, resume only
     await route.abort();
   });
   await page.getByTestId('bundle-input').setInputFiles(path);
+  await reconnect(page, false, [{ name: 'vectors.pdf', mimeType: 'application/pdf', buffer: raw }]);
   await expect(page.getByLabel('Page number')).toHaveValue('6');
   await expect(status(page)).toBeVisible();
   await expect(proposal(page, 'preference')).toHaveAttribute('data-status', 'suggested');
-  expect(await snapshot(page)).toEqual(before);
+  expect(await snapshot(page)).toEqual(detached);
   expect(await request(page)).toBeUndefined();
   expect(paidCalls).toEqual([]);
   history.reading.active.boundary.bookId = crypto.randomUUID();
@@ -273,15 +279,17 @@ test('CF3 an unfinished section and verified answer restore offline, resume only
     buffer: Buffer.from(corrupt),
   });
   await expect(page.getByRole('alert')).toBeVisible();
-  expect(await snapshot(page)).toEqual(before);
+  expect(await snapshot(page)).toEqual(detached);
   await page.locator('.error-banner').getByRole('button', { name: 'Dismiss' }).click();
   await ask(page, 'Continue');
   await expect(page.getByLabel('Page number')).toHaveValue('1');
+  await coverage(page, [1, 2, 3]);
+  await ask(page, 'Continue');
   await coverage(page, [1, 2, 3, 4, 5, 6]);
   const after = await snapshot(page);
   const resumed = after.state!.reading!.active!;
   expect(resumed.pages.map((p) => p.page)).toEqual([1, 2, 3, 4, 5, 6]);
-  expect(resumed.pages.slice(0, 3)).toEqual(first.pages);
+  expect(resumed.pages.slice(0, 3).map((p) => p.text)).toEqual(first.pages.map((p) => p.text));
   expect(resumed.progress).toBe('reading');
   expect(after.state!.preferences).toEqual([]);
   expect(after.state!.notes).toEqual(before.state!.notes);
@@ -316,6 +324,7 @@ test('CF3 an unfinished section and verified answer restore offline, resume only
   expect(paidCalls).toEqual([]);
   await clear(page);
   await page.getByTestId('bundle-input').setInputFiles(legacy);
+  await reconnect(page, false, [{ name: 'vectors.pdf', mimeType: 'application/pdf', buffer: raw }]);
   await expect(page.getByLabel('Page number')).toHaveValue('1');
   expect((await state(page)).reading).toBeUndefined();
   await ask(page, 'Read forward');

@@ -1,3 +1,4 @@
+import { destination, measuredFetch } from '../workspace/meter';
 import {
   TutorResponseSchema,
   type TutorProvider,
@@ -22,8 +23,23 @@ export interface ProviderModel {
   label: string;
 }
 
-async function api<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(`/api/provider/${path}`, {
+async function api<T>(
+  path: string,
+  body?: unknown,
+  signal?: AbortSignal,
+  meter?: Parameters<typeof measuredFetch>[0],
+): Promise<T> {
+  if (path === 'test' && !meter) {
+    const c = body as Partial<ProviderConfig>;
+    meter = {
+      route: c.id ?? 'compatible',
+      surface: 'settings',
+      feature: 'Connection test',
+      model: c.model,
+      location: destination(c.baseUrl),
+    };
+  }
+  const response = await measuredFetch(meter, `/api/provider/${path}`, {
     method: body === undefined ? 'GET' : 'POST',
     headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -62,18 +78,64 @@ export async function openProviderSession(config: ProviderConfig): Promise<Provi
   const session = await api<ProviderSession>('use', config);
   return config.id === 'compatible' ? { ...session, baseUrl: config.baseUrl } : session;
 }
-export const testProvider = (config: ProviderConfig | { handle: string }) =>
-  api<{ ok: true }>('test', config);
+export const testProvider = (
+  config: ProviderConfig | { handle: string },
+  active?: ProviderSession,
+) =>
+  api<{ ok: true }>(
+    'test',
+    config,
+    undefined,
+    active
+      ? {
+          route: active.id,
+          surface: 'settings',
+          feature: 'Connection test',
+          model: active.model,
+          location: active.id === 'compatible' ? destination(active.baseUrl) : 'network',
+        }
+      : undefined,
+  );
 export const releaseProvider = (handle: string) => api('release', { handle });
 
 /** Credentials never enter this adapter. It talks only to the same-origin local runtime. */
 export class LocalTutorProvider implements TutorProvider {
-  constructor(private readonly selection: string | ProviderSession) {}
+  constructor(
+    private readonly selection: string | ProviderSession,
+    private readonly epoch?: number,
+  ) {}
   async respond(request: TutorRequest, signal?: AbortSignal): Promise<TutorResponse> {
     const target =
       typeof this.selection === 'string'
         ? { model: this.selection }
         : { handle: this.selection.handle };
-    return TutorResponseSchema.parse(await api<unknown>('respond', { request, ...target }, signal));
+    const session = typeof this.selection === 'string' ? undefined : this.selection;
+    const ids = request.guidance?.ids;
+    const surface = ids?.includes('P22')
+      ? 'refresh'
+      : ids?.includes('P04') || ids?.includes('P05') || ids?.includes('P15')
+        ? 'practice'
+        : ids?.includes('P13') || ids?.includes('P14') || ids?.includes('P11')
+          ? 'sources'
+          : 'chat';
+    return TutorResponseSchema.parse(
+      await api<unknown>('respond', { request, ...target }, signal, {
+        route: session?.id ?? 'openai',
+        model: session?.model,
+        selection: this.epoch,
+        location: session?.id === 'compatible' ? destination(session.baseUrl) : 'network',
+        surface,
+        ids,
+        version: request.guidance?.revision,
+        activity: request.requestId,
+        modality:
+          request.pageContext.image ||
+          request.selectedHighlights?.some((h) => h.image) ||
+          request.reviewContext?.pages.some((p) => p.image) ||
+          request.reviewContext?.highlights.some((h) => h.image)
+            ? 'image'
+            : 'text',
+      }),
+    );
   }
 }

@@ -1,0 +1,236 @@
+[
+  {
+    "key": "clarify",
+    "scope": "single subject",
+    "guidance": {
+      "ids": [
+        "P01",
+        "P02"
+      ],
+      "revision": "1.1.cf735843",
+      "teaching": {
+        "P01": "Answer the learner’s immediate question first. Start with the smallest useful explanation and offer an example or further depth when helpful. Use their own terms when clear. Admit what the available evidence cannot establish.",
+        "P02": "Match the requested depth for this turn. If asked for a derivation, show the intermediate mathematical steps. If asked for a quick check, give the verdict and the decisive reason. Treat a one-off request as local."
+      }
+    },
+    "policyDigest": "58d24ea6ccc9e045138be2f770b73dbd476675cf42b8c02176ba4a1767ba611b",
+    "task": "Answer the current question in the supplied data. Use plain text inside the message field. Do not include proposals.",
+    "context": {
+      "question": "In one line, what is a basis?",
+      "context": [],
+      "preferences": [],
+      "omitted": 0
+    },
+    "result": "A basis is a linearly independent set that spans a vector space.",
+    "dispatches": 1,
+    "tools": 0,
+    "usage": "tokens unavailable",
+    "effects": {
+      "libraryWrites": 0,
+      "presetWrites": 0,
+      "approvals": 0
+    }
+  },
+  {
+    "key": "derive",
+    "scope": "single subject",
+    "guidance": {
+      "ids": [
+        "P01",
+        "P02"
+      ],
+      "revision": "1.1.cf735843",
+      "teaching": {
+        "P01": "Answer the learner’s immediate question first. Start with the smallest useful explanation and offer an example or further depth when helpful. Use their own terms when clear. Admit what the available evidence cannot establish.",
+        "P02": "Match the requested depth for this turn. If asked for a derivation, show the intermediate mathematical steps. If asked for a quick check, give the verdict and the decisive reason. Treat a one-off request as local."
+      }
+    },
+    "policyDigest": "58d24ea6ccc9e045138be2f770b73dbd476675cf42b8c02176ba4a1767ba611b",
+    "task": "Answer the current question in the supplied data. Use plain text inside the message field. Do not include proposals.",
+    "context": {
+      "question": "Derive uniqueness of coordinates in a basis, showing intermediate steps.",
+      "context": [],
+      "preferences": [],
+      "omitted": 0
+    },
+    "result": "Suppose a vector has two coordinate lists. Subtract the two representations. Their difference represents zero, so independence forces all coefficient differences to vanish. Therefore the lists coincide.",
+    "dispatches": 1,
+    "tools": 0,
+    "usage": "tokens unavailable",
+    "effects": {
+      "libraryWrites": 0,
+      "presetWrites": 0,
+      "approvals": 0
+    }
+  },
+  {
+    "key": "hint",
+    "scope": "single subject",
+    "guidance": {
+      "ids": [
+        "P01",
+        "P02",
+        "P04"
+      ],
+      "revision": "1.1.5301c101",
+      "teaching": {
+        "P01": "Answer the learner’s immediate question first. Start with the smallest useful explanation and offer an example or further depth when helpful. Use their own terms when clear. Admit what the available evidence cannot establish.",
+        "P02": "Match the requested depth for this turn. If asked for a derivation, show the intermediate mathematical steps. If asked for a quick check, give the verdict and the decisive reason. Treat a one-off request as local.",
+        "P04": "Give one next move the learner can try. Build on their last step and leave the key inference to them. Escalate only when asked and permitted."
+      }
+    },
+    "policyDigest": "cd84c1d954c5dc5b23607d6cb43925f1c9d7317f29eb4991640a3f7f6e54a9bc",
+    "task": "Select one permitted coaching option. Return {\"choice\":0 or 1,\"attempt\":supplied attempt ID or null}. Do not write a solution, assessment, or completion.\nReturn the requested JSON encoded inside the message string, with no other commentary or proposals.",
+    "context": {
+      "question": "One hint, with a picture?",
+      "context": [
+        {
+          "id": "44ca1ea2-4692-419f-b6ae-000000000008",
+          "text": "Check whether two nonzero vectors are independent.",
+          "attempt": "44ca1ea2-4692-419f-b6ae-000000000002",
+          "kind": "problem"
+        }
+      ],
+      "preferences": [],
+      "omitted": 0,
+      "attempt": "44ca1ea2-4692-419f-b6ae-000000000002",
+      "options": [
+        "Write down one condition the problem asks you to show. Which definition describes it?",
+        "Sketch the directions and label the vectors. What does one nonzero coefficient change in the drawing?"
+      ]
+    },
+    "result": "Sketch the directions and label the vectors. What does one nonzero coefficient change in the drawing?",
+    "dispatches": 1,
+    "tools": 0,
+    "usage": "tokens unavailable",
+    "effects": {
+      "libraryWrites": 0,
+      "presetWrites": 0,
+      "approvals": 0
+    }
+  },
+  {
+    "key": "correction",
+    "scope": "single subject",
+    "guidance": {
+      "ids": [
+        "P22",
+        "P23",
+        "P20"
+      ],
+      "revision": "1.1.8fe42b58",
+      "teaching": {
+        "P22": "Suggest a few actions that fit the current goal. Explain in plain language why each would be useful now.",
+        "P23": "Write one concise observation that helps the learner understand their recent work. Ground it in the supplied evidence, distinguish uncertainty and offer a useful next question. Abstain when nothing meaningful follows.",
+        "P20": "Describe the narrowest change supported by the correction. Ask for clarification when competing accounts cannot be reconciled."
+      }
+    },
+    "policyDigest": "f382d5233ed80d438dd9654a3f2921e570d404a38085f60e4f43de0059e4f8cd",
+    "task": "Suggest up to three available tools suited to the supplied goals if present. Treat goals as learner data. Count only total distinct recorded attempts. For Standard consider assisted versus unassisted events, prioritize recent explicit corrections over inferred needs and select a tentative approach. Return {actions:string[], count:number, focus:\"recall\"|\"contrast\"|\"retry\"|\"none\", origins:up to three supplied event IDs, correction:corrected note ID or null}. Use contrast only with multiple distinct events. Abstain with none when uncertain. No grading or causal claims.\nReturn the requested JSON encoded inside the message string, with no other commentary or proposals.",
+    "context": {
+      "goals": [],
+      "events": [],
+      "notes": [
+        {
+          "id": "44ca1ea2-4692-419f-b6ae-000000000003",
+          "revision": 1,
+          "statement": "I understand spans and need practice with independence."
+        }
+      ],
+      "tools": [
+        "Cards",
+        "Review",
+        "Bank",
+        "Concepts",
+        "Evidence",
+        "Goals",
+        "Notes",
+        "Sources",
+        "Plan",
+        "Problem",
+        "Discuss"
+      ],
+      "total": 0,
+      "assisted": 0
+    },
+    "result": {
+      "actions": [],
+      "count": 0,
+      "focus": "none",
+      "origins": [],
+      "correction": "44ca1ea2-4692-419f-b6ae-000000000003"
+    },
+    "dispatches": 1,
+    "tools": 0,
+    "usage": "tokens unavailable",
+    "effects": {
+      "libraryWrites": 0,
+      "presetWrites": 0,
+      "approvals": 0
+    }
+  },
+  {
+    "key": "produce",
+    "scope": "single subject",
+    "guidance": {
+      "ids": [
+        "P15"
+      ],
+      "revision": "1.1.a1777d79",
+      "teaching": {
+        "P15": "Target one interpretable skill per item. Vary the challenge when useful. Make the question self-contained enough for later practice and give a defensible answer."
+      }
+    },
+    "policyDigest": "9aadeae7b5bde848b1775e533048407c0ef62e7dd4e543794f2d80bfa84075d6",
+    "task": "Draft one NEW exercise on the topic of this learner question. Never solve their problem. Return {\"question\":\"one analogous question\",\"answer\":\"separate model answer\"}.\nReturn the requested JSON encoded inside the message string, with no other commentary or proposals.",
+    "context": {
+      "topic": "Create an analogous first-person past tense exercise with tener."
+    },
+    "result": {
+      "question": "Complete the sentence with tener. Ayer yo ___ tiempo.",
+      "answer": "tuve"
+    },
+    "dispatches": 1,
+    "tools": 0,
+    "usage": "tokens unavailable",
+    "effects": {
+      "libraryWrites": 0,
+      "presetWrites": 0,
+      "approvals": 0
+    }
+  },
+  {
+    "key": "explore",
+    "scope": "two opted-in examples",
+    "guidance": {
+      "ids": [
+        "P24"
+      ],
+      "revision": "1.1.dd4c9cc",
+      "teaching": {
+        "P24": "Offer one concrete connection between the selected examples. Explain where the analogy may break and invite a question. Present the connection as a possibility the learner can test."
+      }
+    },
+    "policyDigest": "58d24ea6ccc9e045138be2f770b73dbd476675cf42b8c02176ba4a1767ba611b",
+    "task": "Select an exploratory comparison, never a factual link. Return {angle:\"compare\"|\"contrast\"|\"none\",examples:[firstId,secondId]}.\nReturn the requested JSON encoded inside the message string, with no other commentary or proposals.",
+    "context": [
+      {
+        "id": "44ca1ea2-4692-419f-b6ae-000000000004",
+        "example": "A rotation preserves lengths."
+      },
+      {
+        "id": "44ca1ea2-4692-419f-b6ae-000000000005",
+        "example": "A transposition preserves melodic intervals."
+      }
+    ],
+    "result": "What relationship could I test between these examples? A rotation preserves lengths. / A transposition preserves melodic intervals.",
+    "dispatches": 1,
+    "tools": 0,
+    "usage": "tokens unavailable",
+    "effects": {
+      "libraryWrites": 0,
+      "presetWrites": 0,
+      "approvals": 0
+    }
+  }
+]

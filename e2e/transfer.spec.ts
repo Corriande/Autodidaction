@@ -48,14 +48,13 @@ async function createSecondBook(p: Page) {
     });
     if (i === 6) page.drawText('Solution 2. ' + secret, { x: 32, y: 690, size: 14 });
   }
-  await p.goto('/');
-  await p
-    .getByTestId('pdf-input')
-    .setInputFiles({
-      name: 'proof.pdf',
-      mimeType: 'application/pdf',
-      buffer: Buffer.from(await doc.save()),
-    });
+  const proof = Buffer.from(await doc.save());
+  await p.goto('/#reader');
+  await p.getByTestId('pdf-input').setInputFiles({
+    name: 'proof.pdf',
+    mimeType: 'application/pdf',
+    buffer: proof,
+  });
   await p.getByLabel('Page number').fill('6');
   await expect(p.locator('.textLayer')).toContainText(question);
   for (const [prompt, expected] of [
@@ -66,7 +65,7 @@ async function createSecondBook(p: Page) {
     await click(p, 'Send question');
     await expect(p.locator('.chat-message').last()).toContainText(expected);
   }
-  return download(p, 'Save Learning State');
+  return { proof, b: await download(p, 'Save Learning State') };
 }
 
 test('AC-04 restores both books and approved evidence offline, isolates requests and rejects damaged files atomically', async ({
@@ -78,13 +77,13 @@ test('AC-04 restores both books and approved evidence offline, isolates requests
   const originalBook = await readFile(legacy);
   const a = unzipSync(originalBook);
   const donor = await browser.newPage({ baseURL });
-  const b = await createSecondBook(donor).finally(() => donor.close());
+  const { b, proof } = await createSecondBook(donor).finally(() => donor.close());
   const calls: string[] = [];
   await p.route('**/api/provider/respond', (route) => {
     calls.push(route.request().postData() ?? '');
     return route.fulfill({ json: { message: 'Start with a relation.', proposals: [] } });
   });
-  await p.goto('/');
+  await p.goto('/#reader');
   await p.getByTestId('bundle-input').setInputFiles(legacy);
   await expect(p.getByLabel('Page number')).toHaveValue('6');
   await expect(p.getByLabel('Zoom', { exact: true })).toHaveText('125%');
@@ -108,13 +107,14 @@ test('AC-04 restores both books and approved evidence offline, isolates requests
   await click(p, 'Save correction');
   await expect(p.locator('.gg-library strong')).toHaveText(correction);
   await click(p, 'Sources');
+  await p.getByLabel('Add PDF or learning file').setInputFiles({
+    name: 'proof.autodidaction',
+    mimeType: 'application/octet-stream',
+    buffer: b,
+  });
   await p
-    .getByLabel('Add PDF or learning file')
-    .setInputFiles({
-      name: 'proof.autodidaction',
-      mimeType: 'application/octet-stream',
-      buffer: b,
-    });
+    .getByLabel('Reconnect original')
+    .setInputFiles({ name: 'moved.pdf', mimeType: 'application/pdf', buffer: proof });
   await expect(p.locator('.gg-reader .textLayer')).toContainText(question);
   await click(p, 'Concepts');
   await click(p, 'Link current passage');
@@ -132,9 +132,13 @@ test('AC-04 restores both books and approved evidence offline, isolates requests
   await click(p, 'Sources');
   const standalone = await download(p, 'Export textbook');
   const single = unzipSync(standalone);
-  expect(Object.keys(single).sort()).toEqual(Object.keys(a).sort());
+  expect(Object.keys(single).sort()).toEqual(
+    Object.keys(a)
+      .filter((k) => !k.startsWith('source/'))
+      .sort(),
+  );
   for (const key of Object.keys(a).filter(
-    (k) => k !== 'manifest.json' && k !== 'metadata/history.json',
+    (k) => !k.startsWith('source/') && k !== 'manifest.json' && k !== 'metadata/history.json',
   ))
     expect(digest(single[key]), key).toBe(digest(a[key]));
   expect(readJSON(single['metadata/history.json']).reader.pageNumber).toBe(6);
@@ -143,7 +147,7 @@ test('AC-04 restores both books and approved evidence offline, isolates requests
   const pack = await download(p, 'Export subject');
   const entries = unzipSync(pack);
   const parsed = readJSON(entries['subject.json']);
-  expect(parsed).toMatchObject({ format: 'autodidaction-subject', version: 1 });
+  expect(parsed).toMatchObject({ format: 'autodidaction-subject', version: 2 });
   const s = parsed.subject as Subject;
   expect(s.sources).toHaveLength(2);
   expect(s.concepts[0].anchors.map((t) => [t.source, t.page])).toEqual(
@@ -166,8 +170,9 @@ test('AC-04 restores both books and approved evidence offline, isolates requests
   for (const [i, path] of paths.entries())
     expect(digest(entries[path])).toBe(parsed.digests[s.sources[i].id]);
   const first = unzipSync(entries[paths[0]]);
+  expect(first['source/textbook.pdf']).toBeUndefined();
   for (const key of Object.keys(a).filter(
-    (k) => k !== 'manifest.json' && k !== 'metadata/history.json',
+    (k) => !k.startsWith('source/') && k !== 'manifest.json' && k !== 'metadata/history.json',
   ))
     expect(digest(first[key]), key).toBe(digest(a[key]));
   const second = unzipSync(entries[paths[1]]);
@@ -186,13 +191,20 @@ test('AC-04 restores both books and approved evidence offline, isolates requests
       calls.push('unexpected restore request');
       return r.abort();
     });
-    await clean.goto('/');
+    await clean.goto('/#reader');
     await click(clean, 'Subjects');
     await clean.getByLabel('Import subject').setInputFiles(file);
     await expect(clean.locator('.gg-top b')).toHaveText('Proofs');
     await click(clean, 'Concepts');
     for (const [index, t] of s.sources.entries()) {
       await click(clean, t.title + ' · p. 6');
+      await clean
+        .getByLabel('Reconnect original')
+        .setInputFiles({
+          name: 'moved.pdf',
+          mimeType: 'application/pdf',
+          buffer: index ? proof : Buffer.from(a['source/textbook.pdf']),
+        });
       await expect(clean.locator('.gg-reader .textLayer')).toContainText(
         index ? question : 'linearly independent',
       );
@@ -222,13 +234,18 @@ test('AC-04 restores both books and approved evidence offline, isolates requests
   }
   const bookOnly = await browser.newPage({ baseURL });
   try {
-    await bookOnly.goto('/');
+    await bookOnly.goto('/#reader');
+    await bookOnly.getByTestId('bundle-input').setInputFiles({
+      name: 'book.autodidaction',
+      mimeType: 'application/octet-stream',
+      buffer: standalone,
+    });
     await bookOnly
-      .getByTestId('bundle-input')
+      .getByLabel('Reconnect PDF', { exact: true })
       .setInputFiles({
-        name: 'book.autodidaction',
-        mimeType: 'application/octet-stream',
-        buffer: standalone,
+        name: 'moved.pdf',
+        mimeType: 'application/pdf',
+        buffer: Buffer.from(a['source/textbook.pdf']),
       });
     await expect(bookOnly.getByLabel('Page number')).toHaveValue('6');
     await expect(bookOnly.locator('.textLayer')).toContainText('linearly independent');
@@ -259,6 +276,9 @@ test('AC-04 restores both books and approved evidence offline, isolates requests
     .setInputFiles({ ...file, buffer: Buffer.from(zipSync(entries, { level: 0 })) });
   await expect(p.getByRole('alert')).toContainText('Invalid or missing PDF capture');
   await p.reload();
+  await p
+    .getByLabel('Reconnect original')
+    .setInputFiles({ name: 'moved.pdf', mimeType: 'application/pdf', buffer: proof });
   await expect(p.locator('.gg-reader .textLayer')).toContainText(question);
   await expect(p.locator('.gg-reader input[type=number]')).toHaveValue('6');
   expect(digest(await download(p, 'Export subject'))).toBe(digest(pack));

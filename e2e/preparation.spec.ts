@@ -42,7 +42,7 @@ test('prepare the same article as knowledge grows, correct a use and transfer wi
 }, info) => {
   test.setTimeout(95000);
   p.setDefaultTimeout(5000);
-  await p.goto('/');
+  await p.goto('/#reader');
   await p.evaluate(() =>
     sessionStorage.setItem('autodidaction:test-clock', '2025-01-01T00:00:00.000Z'),
   );
@@ -97,7 +97,10 @@ test('prepare the same article as knowledge grows, correct a use and transfer wi
   await p.getByLabel('Review concept').selectOption({ label: 'imperfect indicative' });
   await p.getByLabel('Review reason').fill('Contrast earlier uses');
   await click(p, 'Add review');
-  await expect(p.locator('.gg-library')).toContainText('Contrast earlier uses');
+  // The editable textarea already contains the reason. Wait for the committed schedule.
+  await expect(
+    p.locator('.gg-library article').filter({ hasText: 'Contrast earlier uses' }),
+  ).toBeVisible();
   await p.evaluate(() =>
     sessionStorage.setItem('autodidaction:test-clock', '2025-01-12T00:00:00.000Z'),
   );
@@ -132,9 +135,9 @@ test('prepare the same article as knowledge grows, correct a use and transfer wi
   await click(p, 'Download bank');
   const file = info.outputPath('spanish.subject');
   await (await save).saveAs(file);
-  const other = await browser.newPage({ baseURL: 'http://127.0.0.1:5173' });
+  const other = await browser.newPage({ baseURL: new URL(p.url()).origin });
   try {
-    await other.goto('/');
+    await other.goto('/#reader');
     await click(other, 'Subjects');
     await other.getByLabel('Import subject').setInputFiles(file);
     await expect(other.locator('.gg-top b')).toContainText('Vocabulary');
@@ -151,7 +154,7 @@ test('narrow workspace keeps keyboard focus and reading position through a filte
   page: p,
 }) => {
   await p.setViewportSize({ width: 830, height: 700 });
-  await p.goto('/');
+  await p.goto('/#reader');
   await click(p, 'Subjects');
   await p.getByLabel('New subject name').fill('Reading');
   await p.getByLabel('New subject name').press('Enter');

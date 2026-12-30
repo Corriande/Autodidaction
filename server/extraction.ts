@@ -1,3 +1,4 @@
+import { beginDispatch, observeUsage } from './usage';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
@@ -55,7 +56,7 @@ async function readOutput(response: Response) {
         );
       raw += decoder.decode(value, { stream: true });
     }
-    const parsed = outputSchema.safeParse(JSON.parse(raw + decoder.decode()));
+    const parsed = outputSchema.safeParse(observeUsage(JSON.parse(raw + decoder.decode())));
     if (!parsed.success)
       throw new ProviderError(
         'The extraction was empty, incomplete or malformed. Check the model or try a smaller region.',
@@ -120,6 +121,7 @@ export function createExtractionService(http: typeof fetch = fetch, timeoutMs = 
     const timeout = AbortSignal.timeout(timeoutMs);
     running++;
     try {
+      beginDispatch();
       const response = await http(target, {
         method: 'POST',
         redirect: 'manual',

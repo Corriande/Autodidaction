@@ -1,8 +1,8 @@
 # AutoDidaction
 
-Study an original PDF alongside a conversation, or open **Subjects** to connect books and articles, build a vocabulary bank and practice flashcards. Your working library lives on this device. Use a `.autodidaction` file for one textbook and a `.subject` file for a subject or vocabulary bank.
+Start with a question, a PDF or a saved activity. You can study offline, keep several conversations, connect books and articles in a subject, or practice from a prepared deck. Welcome is optional. The working library lives in this browser profile.
 
-Start with the [Desktop guide](autodidaction-glossary-harness/reports/desktop-guide.md) for an offline Spanish example, cross-book tutoring, practice and backups. See the [release assessment](autodidaction-glossary-harness/reports/release-readiness.md) for tested environments and known limits.
+See the [Desktop guide](intelligent_experience/reports/desktop-guide.md), [restore procedure](intelligent_experience/reports/migration.md) and [release assessment](intelligent_experience/reports/release.md) for this checkout. Keep your original files separately from your learning history.
 
 ## Architecture explorer
 
@@ -10,7 +10,7 @@ See the [interactive architecture guide](interactive_repo_graph/README.md) for t
 
 ## Local development
 
-Use Node.js 22 LTS or 24 LTS and npm. Application code lives at this repository root. The [GlossaryGarden harness](autodidaction-glossary-harness/GOALS.md) covers the current extension. `phase2_harness/` records the earlier chat-first redesign.
+Use Node.js 22 LTS or 24 LTS and npm. Application code lives at this repository root. The [intelligent experience harness](intelligent_experience/GOALS.md) covers the current extension. `phase2_harness/` records the earlier chat-first redesign.
 
 ```sh
 npm ci
@@ -27,7 +27,7 @@ Open the localhost URL printed by Vite. Automated tests use a synthetic ten-page
 4. Select a passage, then send **Save selected highlight**. Try **Save a note [Independence]: Check the coefficients of the zero vector** or **Save a preference: Start with a drawing**. Exact, explicit saves take effect immediately. Check suggestions before accepting, revising, deferring or dismissing them. **Stop suggesting memory** and **Resume suggestions** control the current session.
 5. With the offline mock, try **Quiz me**, **Plot a parabola**, **Show vector addition**, **Show a bar chart**, or **Show math examples**. The mock uses fixed examples. Adjusting a slider stays local. Only submission or a request to discuss a result sends the interaction to the tutor.
 6. Try **Save exercise 1 on page 9** and **My answer to exercise 1: …**. Inspect attempts in **Review**. Ask **Show solution for exercise 1** to see a linked answer if available. Automated matching is conservative and may miss scanned or ambiguous exercises. Use the original textbook to check sources.
-7. **Save Learning State** and later **Open Learning State** to restore the PDF, unfinished reading, conversations, submitted activities, citations, practice, reviews and approved records. Unsaved control changes and connection settings stay out of the file. Keep exports private because they contain the book and your learning history.
+7. **Save Learning State** downloads your textbook history. **Learning state → Save library** includes other subjects and workspace conversations. After import, use **Sources → Connect files** to read the original. Keep the PDF, articles and any authored Source Map separately.
 
 ## Verification
 
@@ -51,21 +51,15 @@ npm run test:e2e:production
 
 Browser tests use installed Google Chrome. Configure Playwright's `channel` if your environment uses another Chromium installation. The fixture PDF is canonical: generation is intentional, not a step before ordinary tests. Run `fixture:generate`, inspect every page, run `fixture:measure`, update measured expectations, and rerun validation when changing it.
 
-See the [current verification record](autodidaction-glossary-harness/reports/validation-results.md) and [earlier build log](phase2_harness/harness/build-log.md). Local screenshots live under `artifacts/`.
+See the [current verification record](intelligent_experience/reports/release.md) and [earlier build log](phase2_harness/harness/build-log.md). Local screenshots live under `artifacts/`.
 
 The production smoke test uses the current `dist/` output, so run `npm run build` first when invoking it separately. `npm run check` handles this order automatically. To use the built application locally, run `npm run build` followed by `npm run preview`.
 
-## Storage
+## Storage and portable learning files
 
-Subjects use a separate IndexedDB database, `autodidaction-subjects`, version 1. Adding a textbook captures an independent copy. Clearing the textbook library leaves subject captures in place. [Export and recovery instructions](autodidaction-glossary-harness/reports/desktop-guide.md#models-privacy-and-recovery) describe deletion, missing sources and which records travel in each file.
+Home, subjects and books share one library view. Existing IndexedDB stores retain their identities. A working copy can hold originals locally. Browser storage is subject to quota and eviction. Keep backups before clearing a profile. Use the same host, port and browser profile when returning to a local library.
 
-Standalone textbooks use the IndexedDB database `autodidaction`, schema version 1. The source PDF is stored as a Blob, so a refresh restores it without local-file permissions. Reader position and learning records are plain validated data, separate from PDF.js objects. Books are identified by their SHA-256-derived UUID rather than a file path; reopening the same PDF resumes that book. A failed file open preserves the current book. Browser storage is subject to the browser's quota and clearing policies, so save portable bundles for durable backups.
-
-## Portable learning files
-
-**Save Learning State** downloads a ZIP document with the `.autodidaction` extension. **Open Learning State** validates a candidate before replacing the active book's working state. The file contains the original PDF, Source Map, full chat JSONL, preferences, learning notes, reviews, original highlight image assets, and reader/history metadata. An import is a replacement, not a merge. Credentials are never part of a learning file.
-
-The original 0.1.0 structure is defined in `phase2_harness/harness/build/03-bundle.md`. Optional versioned practice and reading records live in `metadata/history.json`. Proposals, activity parts, submissions and search evidence travel with their messages in `learning/chat.jsonl`. This app reads legacy files without those fields. Older builds may reject extended files. Opening the file after clearing browser working state requires no account and no original local PDF.
+**Learning state → Save library** downloads a `.library` with learning records and references. Use `.autodidaction` for one textbook and `.subject` for a subject or bank. New transfers exclude original documents, prepared page caches and credentials. They may contain personal writing, selected sentences, highlight crops and cards. Review warnings about bulk content carefully. To recover an older archive, open **Sources → Import learning file** and save any embedded originals separately. The preview offers a separate library and a way back. See the [recovery guide](intelligent_experience/reports/migration.md) before replacing a single book from within the textbook reader.
 
 ## Source Maps
 
@@ -73,7 +67,7 @@ AutoDidaction uses a PDF's embedded outline when available. **Load Source Map** 
 
 ## Tutor providers
 
-Open a textbook and expand **Models** → **Choose tutor connection**. The offline mock is selected on launch. Choose an AI provider, enter its model and connection details, then choose **Test Connection** or **Use Provider**. Testing makes one small text request with synthetic context and may consume provider usage. It does not send your book, change the active tutor, or add a chat message. It does not verify vision. Use Provider applies the settings without making an extra inference request.
+Select **Settings → Models and usage** or expand **Models → Choose tutor connection** in a textbook. The offline mock is selected on launch. Choose an AI provider, enter its model and connection details, then choose **Test Connection** or **Use Provider**. Testing makes one small text request with synthetic context and may consume provider usage. It does not send your book, change the active tutor, or add a chat message. It does not verify vision. Use Provider applies the settings without making an extra inference request.
 
 | Provider | Setup and behavior |
 | --- | --- |

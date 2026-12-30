@@ -1,0 +1,170 @@
+.wi-chat {
+  color: #25352e;
+  width: min(100%, 960px);
+  margin: 0 auto;
+  overflow-wrap: anywhere;
+  padding: clamp(12px, 2.5vw, 30px);
+}
+.wi-chat h1 {
+  font:
+    500 clamp(20px, 2.25vw, 32px)/1.2 Georgia,
+    serif;
+  margin: 0;
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.wi-chat header,
+.wi-chat-row {
+  display: flex;
+  gap: 8px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.wi-chat header {
+  align-items: center;
+  padding-bottom: 12px;
+}
+.wi-chat small,
+.wi-chat label {
+  display: block;
+  color: #496055;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.wi-chat label {
+  min-width: 0;
+  flex: 1 1 145px;
+}
+.wi-chat button {
+  white-space: normal;
+  text-align: start;
+  padding: 8px 11px;
+  font-size: 14px;
+}
+.wi-chat textarea,
+.wi-chat input:not([type='checkbox']),
+.wi-chat select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #c1cec4;
+  border-radius: 8px;
+  padding: 8px;
+  background: white;
+  color: inherit;
+  font-size: 15px;
+}
+.wi-chat textarea {
+  flex: 1 1 180px;
+  resize: vertical;
+  max-height: 200px;
+}
+.wi-mail {
+  display: grid;
+  gap: 12px;
+}
+.wi-mail > button {
+  display: grid;
+  gap: 5px;
+  justify-content: start;
+  padding: 16px;
+  font-weight: 500;
+}
+.wi-conversation {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  min-height: 470px;
+  overflow: auto;
+}
+.wi-talk {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  flex: 1 1 auto;
+  overflow: auto;
+  min-height: 145px;
+  padding: 8px;
+}
+.wi-talk article {
+  padding: 14px 18px;
+  justify-self: start;
+  max-width: min(100%, 66ch);
+  border: 1px solid #e0e4db;
+  background: #fffefa;
+  border-radius: 14px;
+  min-width: 0;
+}
+.wi-talk article:has(.wi-chat-row button:nth-child(2)) {
+  justify-self: end;
+  background: #eef4eb;
+}
+.wi-talk article > * {
+  margin: 3px 0;
+}
+.wi-talk button,
+.wi-conversation small button {
+  font-size: 13px;
+  padding: 5px 8px;
+}
+.wi-compose,
+.wi-chat-manage,
+.wi-chat-policy {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #fffefa;
+  border: 1px solid #e0e4db;
+}
+.wi-chat-policy {
+  max-height: min(36dvh, 240px);
+  overflow: auto;
+  gap: 6px;
+  background: #f4f7f1;
+}
+.wi-chat-policy p {
+  margin: 0;
+}
+.wi-chat .wi-back,
+.wi-chat-policy button {
+  justify-self: start;
+  align-self: start;
+}
+.wi-compose form button:not(:disabled) {
+  color: white;
+  background: #245540;
+}
+.wi-compose [role='status']:empty {
+  display: none;
+}
+.wi-chat dialog {
+  max-width: min(480px, 95%);
+  border: 1px solid #d2d9cf;
+  border-radius: 12px;
+  color: #25352e;
+}
+.wi-chat :focus-visible {
+  outline: 3px solid #236f57;
+  outline-offset: 2px;
+}
+@media (max-width: 680px) {
+  .wi-conversation {
+    height: auto;
+    min-height: 100%;
+    gap: 8px;
+  }
+  .wi-talk {
+    max-height: 54dvh;
+  }
+  .wi-chat header {
+    gap: 6px;
+  }
+  .wi-chat h1 {
+    flex-basis: 100%;
+    order: -1;
+  }
+  .wi-chat label {
+    flex-basis: 130px;
+  }
+}

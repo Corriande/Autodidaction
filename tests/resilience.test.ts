@@ -216,7 +216,14 @@ it('RM17 aborts an import after both records were staged and safely retries afte
   await loseAck(restore);
   const incoming = await restore();
   expect(await listSubjects()).toHaveLength(2);
-  expect(await readBook(incoming, source.id)).toEqual(book);
+  const data = await readBook(incoming, source.id);
+  expect(data.detached).toBe(true);
+  expect(data.pdf).toHaveLength(0);
+  expect(data.assets).toEqual(book.assets);
+  expect(data.state).toEqual({
+    ...book.state,
+    sourceMap: { ...data.state.sourceMap, toc: [], index: [] },
+  });
 });
 
 it('RM18 atomic vocabulary approval preserves the exact selected rows and no declined row', async () => {

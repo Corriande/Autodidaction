@@ -12,7 +12,7 @@ const pairs = [
 ];
 
 async function deck(p: Page, rows = pairs) {
-  await p.goto('/');
+  await p.goto('/#reader');
   await click(p, 'Subjects');
   await p.getByLabel('New subject name').fill('Practice');
   await click(p, 'Create subject');

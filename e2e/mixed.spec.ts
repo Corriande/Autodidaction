@@ -16,7 +16,7 @@ test('mixed practice hides the solution and resumes a proof without grading a di
     requests.push(r.request().postData() ?? '');
     await r.fulfill({ json: { message: 'Start from the definition.', proposals: [] } });
   });
-  await p.goto('/');
+  await p.goto('/#reader');
   await button('Subjects').click();
   await p.getByLabel('New subject name').fill('Algebra');
   await button('Create subject').click();

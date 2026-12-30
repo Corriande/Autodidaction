@@ -1,0 +1,24 @@
+[
+  {
+    "width": 1024,
+    "height": 768,
+    "questionMs": 48,
+    "resumeMs": 13,
+    "pdfMs": 307,
+    "playMs": 100,
+    "posts": 0,
+    "errors": [],
+    "attempts": 6
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "questionMs": 40,
+    "resumeMs": 17,
+    "pdfMs": 304,
+    "playMs": 63,
+    "posts": 0,
+    "errors": [],
+    "attempts": 6
+  }
+]

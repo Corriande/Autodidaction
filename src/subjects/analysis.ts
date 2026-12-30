@@ -1,3 +1,4 @@
+import { measuredFetch, destination } from '../workspace/meter';
 import { z } from 'zod';
 import { sha256 } from '../reader/hash';
 import { providerLabels } from '../tutor/providers';
@@ -76,17 +77,21 @@ async function post(
   language: string,
   signal: AbortSignal,
 ): Promise<unknown> {
-  const response = await fetch(url, {
-    method: 'POST',
-    redirect: 'error',
-    credentials: 'omit',
-    mode: 'cors',
-    cache: 'no-store',
-    referrerPolicy: 'no-referrer',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ language, text }),
-    signal: AbortSignal.any([signal, AbortSignal.timeout(45_000)]),
-  });
+  const response = await measuredFetch(
+    { route: 'nlp', location: destination(url), surface: 'sources', feature: 'Language analysis' },
+    url,
+    {
+      method: 'POST',
+      redirect: 'error',
+      credentials: 'omit',
+      mode: 'cors',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ language, text }),
+      signal: AbortSignal.any([signal, AbortSignal.timeout(45_000)]),
+    },
+  );
   if (!response.ok || !response.body) throw Error();
   if (
     !/^application\/json(?:;|$)/i.test(response.headers.get('content-type') ?? '') ||
@@ -120,6 +125,18 @@ function spanish(key: string, before: string, after: string): Partial<Analysis> 
   const verb = (lemma: string, grammar: string) => ({ pos: 'verb', lemma, grammar: [grammar] });
   const plural = { person: 'first', number: 'plural' };
   switch (key) {
+    case 'tener':
+      return verb('tener', 'infinitive');
+    case 'tengo':
+      return {
+        ...verb('tener', 'present indicative'),
+        attributes: { person: 'first', number: 'singular' },
+      };
+    case 'tuve':
+      return {
+        ...verb('tener', 'preterite indicative'),
+        attributes: { person: 'first', number: 'singular' },
+      };
     case 'quiero':
       return verb('querer', 'present indicative');
     case 'hablar':
@@ -247,6 +264,8 @@ function validate(raw: unknown, excerpt: string, offset: number, start: number, 
   const spans = new Map<string, Analysis>();
   for (const item of result.data.items) {
     if (
+      new Set(item.grammar.map((tag) => tag.trim().normalize('NFC').toLowerCase())).size !==
+        item.grammar.length ||
       excerpt.slice(item.start, item.end) !== item.surface ||
       splitsPair(excerpt, item.start) ||
       splitsPair(excerpt, item.end)

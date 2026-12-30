@@ -44,6 +44,7 @@ export async function requestStructured(
   passage: string,
   signal?: AbortSignal,
   mock?: () => unknown,
+  subject?: string,
 ): Promise<unknown> {
   signal?.throwIfAborted();
   if (!instruction.trim() || instruction.length > 16000 || passage.length > 20000)
@@ -61,7 +62,7 @@ export async function requestStructured(
     passage,
     { target: 'analysis', observations: [], goals: [] },
   );
-  const result = await tutorRuntime.respond(request, signal);
+  const result = await tutorRuntime.respond(request, signal, subject);
   signal?.throwIfAborted();
   if (!result.proposals?.length && !result.mapping && !result.parts?.length) {
     try {

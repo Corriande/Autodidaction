@@ -179,8 +179,8 @@ function menu() {
   const section = (title, list) =>
     `<div class="nav-block"><h4>${title}</h4>${list.map(navBtn).join('')}</div>`;
   $('#rail').innerHTML =
-    `<button data-do="home" class="brand"><img src="./brand.svg" alt=""><span>AutoDidaction<small>Architecture Explorer</small></span></button>
- <nav>${section('Explore', ['map', 'near', 'flow', 'journeys', 'ai', 'life'])}
+    `<button data-do="home" class="brand"><img src="./brand.svg" alt=""><span>Earlier Desktop<small>Historical · ${revision.slice(0,7)}</small></span></button>
+ <nav><a class="nav-item" href="./">← Current walkthroughs</a>${section('Explore', ['map', 'near', 'flow', 'journeys', 'ai', 'life'])}
  ${section('Investigate', ['labs', 'principles', 'questions', 'release'])}
  <div class="nav-block"><h4>Subject workspace</h4><div class="proposed ${s.view === 'garden' ? 'active' : ''}">${navBtn('garden')}<button role="switch" aria-checked="${s.gg}" aria-label="Show GlossaryGarden layer" data-do="layer"><i></i></button></div></div>
  ${section('Workspace', ['notebook', 'inventory', 'changes'])}</nav>

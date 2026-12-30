@@ -24,7 +24,7 @@ async function openForm(p: Page) {
 }
 
 test.beforeEach(async ({ page: p }) => {
-  await p.goto('/');
+  await p.goto('/#reader');
   await button(p, 'Subjects').click();
   await p.getByLabel('New subject name').fill('Español');
   await button(p, 'Create subject').click();
@@ -66,13 +66,20 @@ test('previews inert HTML, preserves attribution, and treats changed URLs as new
   await button(p, 'Export subject').click();
   const file = info.outputPath('article.subject');
   await (await download).saveAs(file);
-  const other = await browser.newPage({ baseURL: 'http://127.0.0.1:5173' });
+  const other = await browser.newPage({ baseURL: new URL(p.url()).origin });
   try {
     await other.route('https://reader.example.test/**', (r) => r.abort());
-    await other.goto('/');
+    await other.goto('/#reader');
     await button(other, 'Subjects').click();
     await other.getByLabel('Import subject').setInputFiles(file);
     await button(other, 'Read').first().click();
+    await other
+      .getByLabel('Reconnect original')
+      .setInputFiles({
+        name: 'moved.txt',
+        mimeType: 'text/plain',
+        buffer: Buffer.from(a.join('\n\n')),
+      });
     await expect(other.locator('.gg-attribution')).toContainText('Ana Peña');
     await expect(other.locator('.gg-attribution')).toContainText(url);
     await expect(other.locator('.gg-prose button')).toHaveText(a);

@@ -1,0 +1,78 @@
+.wi-sources,
+.wi-offline {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px;
+  overflow: auto;
+  max-height: 100%;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.wi-sources .wi-import {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.wi-sources input {
+  display: block;
+  padding: 5px 0;
+  width: 100%;
+  max-width: 16rem;
+}
+.wi-sources summary {
+  cursor: pointer;
+  padding: 0.6em 0;
+  color: #285641;
+}
+.wi-sources button {
+  margin: 4px 8px 4px 0;
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+}
+.wi-sources article,
+.wi-candidate {
+  border-top: 1px solid #ccd5cb;
+  padding: 12px 0;
+}
+.wi-sources p {
+  margin: 0.6em 0;
+}
+.wi-sources [role='status'] {
+  white-space: pre-wrap;
+  color: #234c38;
+}
+.wi-sources [role='alert'] {
+  color: #92371a;
+}
+.wi-candidate {
+  background: #eff5e9;
+  padding: 18px;
+  margin-top: 12px;
+}
+.wi-sources :is(h1, h2, h3) {
+  font-family: Georgia, serif;
+  font-weight: 500;
+  margin: 10px 0;
+}
+.wi-offline {
+  max-height: 65vh;
+}
+
+/* Keep article and contents links clear of the sticky mobile tutor bar. */
+@media (max-width: 720px) {
+  .wi-shell .wi-held .studying {
+    height: auto;
+    min-height: calc(100dvh - 54px);
+  }
+  .study .library-body {
+    flex: none;
+  }
+  .study .library :is(button, input, summary) {
+    scroll-margin-block: 4.5rem;
+  }
+  .study .library {
+    padding-bottom: 4.5rem;
+  }
+}

@@ -1,6 +1,14 @@
 # AutoDidaction Desktop architecture explorer
 
-The explorer is a static companion to [AutoDidaction Desktop](../README.md). It describes [Desktop bccbc51](https://github.com/Corriande/Autodidaction/tree/bccbc5145423646a4029b33b1e5c85ad5ebc7cb4) on `global_topics_glossary_flashcard_features`. The revision comparison starts at the previous guide’s Desktop snapshot, `0e6c798`. Follow the source excerpts offline through a local server. GitHub source links require the pinned commit to be available remotely.
+The [current walkthroughs](./index.html#path=ES&lens=experience&item=home) follow four learner questions in [AutoDidaction Desktop](../README.md). Experience, Knowledge and Intelligence share the same selected step. The [reference index](paths.json) records a fingerprint of the local implementation and supporting tests. See [verification and limits](../intelligent_experience/reports/explorer.md) for the exact revision and launch checks.
+
+Start with **Spanish reading** and select **Recognize a new form**. Change to Knowledge to compare a form with its lemma. Follow **Use a hint in reverse** to an assisted trial, then inspect a correction. Try **Linear algebra** and **Branch before the hint** to see how inherited history and the independent context differ. **Library** covers original-free recovery. **Tutor & recovery** follows requests through corrections, retry and the next turn.
+
+Press `/` to search actions, names and symbols. Use up and down in the path list, or select **Outline**. **Fit path** centers the current step. **Back** restores the previous view, selection, expansion and scroll. Expand **Implementation evidence** for source locations. Working revisions show local paths and symbol names. Committed snapshots include GitHub links.
+
+For local diagnostics open Desktop Settings and choose **Record events**. Stop when ready and **Save redacted trace**. Open the explorer link in Settings and select the saved file. Only an explicit import reaches this viewer. It keeps a bounded, read-only list in memory. **Clear local view** forgets the loaded list. Clear Desktop events separately and manage your downloaded file locally. The synthetic walkthroughs carry no personal trace.
+
+**Earlier map** keeps the personal notebook, simulations and legacy deep links. It describes [Desktop bccbc51](https://github.com/Corriande/Autodidaction/tree/bccbc5145423646a4029b33b1e5c85ad5ebc7cb4) on `global_topics_glossary_flashcard_features`. The revision comparison starts at the previous guide’s Desktop snapshot, `0e6c798`. Follow the source excerpts offline through a local server. GitHub source links require the pinned commit to be available remotely.
 
 ## Open it
 
@@ -14,9 +22,9 @@ Open [the local guide](http://127.0.0.1:5174/). You can pass another port as the
 
 For GitHub Pages, the raw repository root [index.html](../index.html) forwards to `./interactive_repo_graph/` with the search string and fragment intact. Relative paths work at a project subpath, including `/Autodidaction_mobile/`. The sources and revision links here describe `Corriande/Autodidaction`. The implementation doesn't configure or publish a GitHub site. A curated static artifact needs only the root index, `.nojekyll` and this folder's top-level HTML, JS, CSS, SVG, JSON and license. Review everything exposed by the publishing source before enabling public access.
 
-The Desktop build has a separate entry in [desktop.html](../desktop.html) selected by [vite.config.ts](../vite.config.ts). `npm run build` continues to create Desktop in `dist/`. The explorer has no backend, authentication, package bundle or external script requirements. Static hosting cannot provide Desktop's loopback tutor API.
+The Desktop build includes the public explorer assets under `dist/interactive_repo_graph/`. Desktop has a separate entry in [desktop.html](../desktop.html) selected by [vite.config.ts](../vite.config.ts). `npm run build` continues to create Desktop in `dist/`. The explorer has no backend, authentication, package bundle or external script requirements. Static hosting cannot provide Desktop's loopback tutor API.
 
-## A short tour
+## Earlier map tour
 
 1. Select **Tutor engine → Context assembly**. The header of each system shows the size of its full subtree. Open the chevrons for more detail. **Links** explains each direction and distinguishes observed from inferred connections. **Source** opens short numbered excerpts, symbols and tests pinned to the examined commit.
 2. Choose **Neighborhood** to fit the selected node with its connections. Purple indicates incoming and mint outgoing. Choose direction and depth, then try filtering by `reads` or observed evidence. The list icon beside the zoom controls searches the full neighborhood. Select any neighbor and choose **Neighborhood** again to follow it.

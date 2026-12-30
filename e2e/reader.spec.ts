@@ -10,7 +10,7 @@ test('M1 reader navigation, zoom, selectable text, switching, images and lazy pa
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/');
+  await page.goto('/#reader');
   await page.getByTestId('pdf-input').setInputFiles(fixture);
   await expect(page.getByLabel('Page number')).toHaveValue('1');
   await expect(page.getByTestId('pdf-page')).toHaveAttribute('data-ready', 'true');
@@ -81,7 +81,7 @@ test('M1 reader navigation, zoom, selectable text, switching, images and lazy pa
 
 test('M1 mobile reader fits and navigates', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/#reader');
   await page.getByTestId('pdf-input').setInputFiles(fixture);
   await page.getByLabel('Page number').fill('6');
   await expect(page.getByTestId('pdf-page')).toHaveAttribute('data-ready', 'true');

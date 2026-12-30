@@ -1,3 +1,4 @@
+import { resolveBook } from '../workspace/sourcesSession';
 import { z } from 'zod';
 import { createEmptyState, type BundleData, type BundleState } from '../domain';
 import { fromEmbeddedOutline } from '../source/sourceMap';
@@ -42,8 +43,10 @@ export class Environment {
   hydrate() {
     return (this.hydration ??= this.exclusive(async () => {
       try {
-        const data = await this.repository.load();
-        if (data) {
+        const stored = await this.repository.load();
+        const data = stored && resolveBook(stored);
+        if (data && !data.pdf.length) this.publish({ data });
+        else if (data) {
           const reader = await PdfReader.open(data.pdf, data.state.book.fileName);
           this.publish({ data, reader });
         }
@@ -67,6 +70,15 @@ export class Environment {
           pdf: reader.bytes,
           assets: {},
         };
+        if (existing?.detached) {
+          if (
+            existing.state.book.sha256 !== reader.book.sha256 ||
+            existing.state.book.pageCount !== reader.book.pageCount ||
+            existing.state.book.byteSize !== reader.book.byteSize
+          )
+            throw Error('The saved locator cannot be used with this original.');
+          data.pdf = reader.bytes;
+        }
         if (!existing) {
           const map = await fromEmbeddedOutline(reader);
           if (map) data.state.sourceMap = map;
@@ -122,11 +134,13 @@ export class Environment {
         const previous = await this.repository.load(data.state.book.id);
         if (previous && !(await acceptReplacement(previous))) return;
       }
-      const reader = await PdfReader.open(data.pdf, data.state.book.fileName);
+      const reader = data.pdf.length
+        ? await PdfReader.open(data.pdf, data.state.book.fileName)
+        : undefined;
       try {
         await this.repository.save(data);
       } catch (e) {
-        await reader.destroy();
+        await reader?.destroy();
         throw e;
       }
       const previous = this.snapshot.reader;

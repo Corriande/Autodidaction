@@ -1,3 +1,5 @@
+import {localLibrary} from './library'
+import {dispatches} from './usage';
 import { createSearchSessions } from './searchSessions';
 import { createExtractionService } from './extraction';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -16,6 +18,8 @@ import {
 const BASE = '/api/provider/';
 const MAX_BODY = 20_000_000;
 function json(response: ServerResponse, status: number, value: unknown) {
+  const meter=dispatches.getStore();
+  if(meter)response.setHeader('X-Autodidaction-Meter',JSON.stringify(meter))
   response.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
@@ -45,6 +49,7 @@ async function readBody(request: IncomingMessage): Promise<unknown> {
 export function createProviderMiddleware(service: ProviderService, environmentKey?: string) {
   // Browser tabs receive a random handle, never a saved API key. Handles cannot
   // be retargeted to a different endpoint by a later request.
+  const library=process.env.AUTODIDACTION_LIBRARY_ROOT?localLibrary(process.env.AUTODIDACTION_LIBRARY_ROOT):undefined
   const extract = createExtractionService();
   const sessions = new Map<string, { tutor: ConfiguredTutor; timer: NodeJS.Timeout }>();
   function resolveSession(handle: string) {
@@ -71,7 +76,7 @@ export function createProviderMiddleware(service: ProviderService, environmentKe
       next();
       return;
     }
-    void (async () => {
+    void dispatches.run([],()=> (async () => {
       const host = request.headers.host ?? '';
       if (!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host))
         throw new ProviderError('The provider service is available only on localhost.', 403);
@@ -88,6 +93,23 @@ export function createProviderMiddleware(service: ProviderService, environmentKe
       response.once('close', () => {
         if (!response.writableEnded) controller.abort();
       });
+      if(route.startsWith('library/')&&request.method==='POST'){
+       if(!library)throw new ProviderError('Set AUTODIDACTION_LIBRARY_ROOT before starting Desktop.',404)
+       const body=await readBody(request)
+       try{
+        if(route==='library/list'){
+         json(response,200,await library.list(controller.signal))
+         return
+        }
+        if(route==='library/read'){
+         const {generation,path}=z.strictObject({generation:z.string().uuid(),path:z.string().max(2048)}).parse(body)
+         const bytes=await library.read(generation,path,controller.signal)
+         response.writeHead(200,{'Content-Type':'application/octet-stream','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
+         response.end(bytes)
+         return
+        }
+       } catch{throw new ProviderError('Cannot access this library. Check its folder, file and permissions and rescan.',403)}
+      }
       if (route.startsWith('search/') && request.method === 'POST') {
         json(
           response,
@@ -208,7 +230,7 @@ export function createProviderMiddleware(service: ProviderService, environmentKe
         error instanceof ProviderError ? error.status : error instanceof z.ZodError ? 400 : 502,
         { error: message },
       );
-    });
+    }));
   };
 }
 export function providerPlugin(options: Partial<ProviderServiceOptions> = {}): Plugin {

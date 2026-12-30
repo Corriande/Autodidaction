@@ -7,7 +7,7 @@ test('CF1 mock page tool returns current evidence and capabilities stay model-sp
       json: { state: 'not-connected', mode: null, accounts: [], apiKeyAvailable: false },
     }),
   );
-  await page.goto('/');
+  await page.goto('/#reader');
   await page
     .getByTestId('pdf-input')
     .setInputFiles('phase2_harness/harness/fixtures/basic-book/fixture.pdf');

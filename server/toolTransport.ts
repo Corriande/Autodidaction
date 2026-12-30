@@ -1,3 +1,4 @@
+import { beginDispatch, observeUsage } from './usage';
 import { z } from 'zod';
 import type { GoogleGenAI, Interactions } from '@google/genai';
 import type { ToolCall, ToolStep as Step } from '../src/tutor/tools';
@@ -82,6 +83,7 @@ export function responsesStep(
       // Do not release calls on argument deltas, argument completion, or even
       // item completion. The enclosing response must finish successfully.
       if (event.type === 'response.completed') {
+        observeUsage(event.response);
         const completed = z
           .object({
             status: z.literal('completed').optional(),
@@ -184,7 +186,8 @@ export function compatibleStep(messages: unknown[], send: Send): Step {
       },
       signal,
     );
-    const choice = choiceSchema.parse(JSON.parse(await readBoundedText(response))).choices[0];
+    const choice = choiceSchema.parse(observeUsage(JSON.parse(await readBoundedText(response))))
+      .choices[0];
     const { message, finish_reason: reason } = choice;
     const calls = (message.tool_calls ?? []).map((c) => ({ id: c.id, ...c.function }));
     check(
@@ -227,7 +230,7 @@ export function claudeStep(messages: unknown[], send: Send): Step {
       signal,
     );
     const { content, stop_reason: reason } = claudeSchema.parse(
-      JSON.parse(await readBoundedText(response)),
+      observeUsage(JSON.parse(await readBoundedText(response))),
     );
     let text = '';
     const calls: ToolCall[] = [];
@@ -264,6 +267,7 @@ export function geminiStep(
         is_error: !r.ok,
         result: [{ type: 'text', text: JSON.stringify(r.output) }],
       });
+    beginDispatch();
     const result = await client.interactions.create(
       {
         model,
@@ -278,6 +282,7 @@ export function geminiStep(
       },
       { signal, redirect: 'error', timeout_ms: timeout },
     );
+    observeUsage(result);
     const steps = result.steps ?? [];
     check(steps.length <= 64 && JSON.stringify(steps).length < 2_000_000);
     const calls = steps

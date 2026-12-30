@@ -1,3 +1,4 @@
+import { measuredFetch, destination } from '../workspace/meter';
 import { RegionSchema, type Region, type SelectedHighlight } from '../domain';
 import type { PdfReader } from '../reader/PdfReader';
 
@@ -39,15 +40,33 @@ export interface ExtractionResult {
   image?: string;
 }
 
-async function request<T>(action: string, data: unknown, signal?: AbortSignal): Promise<T> {
+async function request<T>(
+  action: string,
+  data: unknown,
+  signal?: AbortSignal,
+  settings?: Settings | ExtractionConfig,
+): Promise<T> {
   const timeout = AbortSignal.timeout(125_000);
-  const response = await fetch('/api/provider/extraction/' + action, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
-    redirect: 'error',
-    body: JSON.stringify(data),
-  }).catch(() => {
+  const response = await measuredFetch(
+    settings && settings.role !== 'primary'
+      ? {
+          route: settings.role,
+          location: destination(settings.baseUrl),
+          surface: 'sources',
+          feature: action === 'test' ? 'Extraction test' : settings.role,
+          modality: 'image',
+          model: settings.model,
+        }
+      : undefined,
+    '/api/provider/extraction/' + action,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+      redirect: 'error',
+      body: JSON.stringify(data),
+    },
+  ).catch(() => {
     signal?.throwIfAborted();
     throw new Error(
       timeout.aborted
@@ -94,7 +113,7 @@ export class ExtractionService {
     };
   };
   async test(config: ExtractionConfig, signal?: AbortSignal) {
-    return request<{ verified: boolean }>('test', config, signal);
+    return request<{ verified: boolean }>('test', config, signal, config);
   }
   async configure(config?: ExtractionConfig, verified = false) {
     const next = config ? await request<{ handle: string }>('use', config) : undefined;
@@ -212,7 +231,12 @@ export class ExtractionService {
         if (image.length > 12_000_000)
           throw new Error('The source image is too large. Select a smaller crop.');
         if (role === 'primary') return { ...base, method: 'primary', image, fidelity };
-        const { text } = await request<{ text: string }>('extract', { handle, image }, work);
+        const { text } = await request<{ text: string }>(
+          'extract',
+          { handle, image },
+          work,
+          this.settings,
+        );
         work.throwIfAborted();
         if (typeof text !== 'string' || !text.trim() || text.length > 18000)
           throw new Error('Unusable extraction. Retry or select a smaller crop.');

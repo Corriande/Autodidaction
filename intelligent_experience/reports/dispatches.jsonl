@@ -1,0 +1,15 @@
+{"id":"math-small","local":1.92,"elapsed":10.06,"characters":[5792],"bytes":[5793],"returned":[319]}
+{"id":"math-large","local":1.13,"elapsed":1.72,"characters":[5792],"bytes":[5793],"returned":[319]}
+{"id":"math-withheld","local":0.63,"elapsed":0.97,"characters":[5672],"bytes":[5672],"returned":[242]}
+{"id":"math-corrected","local":0.43,"elapsed":0.71,"characters":[5797],"bytes":[5798],"returned":[333]}
+{"id":"article-empty-cold","local":1.24,"elapsed":2.54,"characters":[6887,8547],"bytes":[6896,8572],"returned":[6293,138]}
+{"id":"article-empty-warm","local":0.22,"elapsed":0.63,"characters":[8547],"bytes":[8572],"returned":[138]}
+{"id":"article-known-warm","local":0.32,"elapsed":0.82,"characters":[8556],"bytes":[8578],"returned":[138]}
+{"id":"article-large-cold","local":2.54,"elapsed":5.65,"characters":[6887,8556],"bytes":[6896,8578],"returned":[6293,138]}
+{"id":"article-new-text","local":1.67,"elapsed":4.4,"characters":[6904,8556],"bytes":[6913,8578],"returned":[6565,138]}
+{"id":"protected-tool-limit","local":0.2,"elapsed":2.99,"characters":[19185,19576,19967,20358],"bytes":[19187,19578,19969,20360],"returned":[262,262,262,262]}
+{"id":"incomplete","local":0,"elapsed":1.68,"characters":[7090,7186,7090],"bytes":[7090,7186,7090],"returned":[7242,126,7242]}
+{"id":"retry","local":0,"elapsed":0.86,"characters":[7186],"bytes":[7186],"returned":[8746]}
+{"id":"pdf-straight","local":0,"elapsed":1.44,"characters":[6114,6114,6114,6114],"bytes":[6114,6114,6114,6114],"returned":[243,243,243,243]}
+{"id":"pdf-interrupted","local":0,"elapsed":1.52,"characters":[6114,6114],"bytes":[6114,6114],"returned":[243,243]}
+{"id":"pdf-resumed","local":0,"elapsed":0.78,"characters":[6114,6114,6114],"bytes":[6114,6114,6114],"returned":[243,243,243]}

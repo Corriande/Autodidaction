@@ -1,3 +1,4 @@
+import { reconnect } from './reconnect';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -27,7 +28,7 @@ test('M3 bundle alone restores after all working state is destroyed and rejects 
 }, testInfo) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/');
+  await page.goto('/#reader');
   await page.getByTestId('pdf-input').setInputFiles(fixture);
   await page.getByLabel('Page number').fill('6');
   await page.getByRole('button', { name: 'Zoom in' }).click();
@@ -44,8 +45,7 @@ test('M3 bundle alone restores after all working state is destroyed and rejects 
   expect(Object.keys(entries).sort()).toEqual(
     [
       'manifest.json',
-      'source/textbook.pdf',
-      'source/source-map.json',
+
       'learning/chat.jsonl',
       'learning/reviews.json',
       'learning/preferences.json',
@@ -55,7 +55,7 @@ test('M3 bundle alone restores after all working state is destroyed and rejects 
     ].sort(),
   );
   const manifest = JSON.parse(strFromU8(entries['manifest.json'])) as Manifest;
-  expect(manifest.format).toBe('autodidaction');
+  expect(manifest.format).toBe('autodidaction-history');
   expect(manifest.schemaVersion).toBe('0.1.0');
   expect(manifest.book.pageCount).toBe(10);
   expect(manifest.book.sha256).toBe(
@@ -63,9 +63,9 @@ test('M3 bundle alone restores after all working state is destroyed and rejects 
       .update(await readFile(fixture))
       .digest('hex'),
   );
-  expect(Buffer.from(entries[manifest.files.pdf])).toEqual(await readFile(fixture));
+  expect(entries['source/textbook.pdf']).toBeUndefined();
   for (const file of Object.values(manifest.files)) expect(entries[file]).toBeDefined();
-  expect(JSON.parse(strFromU8(entries[manifest.files.sourceMap])).bookId).toBe(manifest.book.id);
+  expect(entries['source/source-map.json']).toBeUndefined();
   expect(strFromU8(entries[manifest.files.chat])).toBe('');
   for (const key of ['reviews', 'preferences', 'notes', 'highlights'] as const)
     expect(JSON.parse(strFromU8(entries[manifest.files[key]]))).toEqual([]);
@@ -81,8 +81,9 @@ test('M3 bundle alone restores after all working state is destroyed and rejects 
   expect(destroyed.pdfBytes).toBeUndefined();
   expect(Object.keys(destroyed.counts)).toHaveLength(10);
   expect(Object.values(destroyed.counts).every((count) => count === 0)).toBe(true);
-  // Only the downloaded file is supplied; no local PDF or pre-existing working data remains.
+  // Historical study data restores first, then the original must be supplied separately.
   await page.getByTestId('bundle-input').setInputFiles(bundlePath);
+  await reconnect(page, false);
   await expect(page.getByLabel('Page number')).toHaveValue('6');
   await expect(page.getByLabel('Zoom', { exact: true })).toHaveText('125%');
   await expect(page.locator('.textLayer')).toContainText('linearly independent');

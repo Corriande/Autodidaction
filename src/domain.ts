@@ -284,6 +284,7 @@ export const SubjectContextSchema = z
   })
   .refine((value) => JSON.stringify(value).length <= 4000, 'Reduce subject evidence.');
 export interface TutorRequest {
+  guidance?: import('./workspace/promptRegistry').Guidance;
   subjectContext?: z.infer<typeof SubjectContextSchema>;
   bookId?: string;
   pageCount?: number;
@@ -471,6 +472,7 @@ export const BundleStateSchema = z
   });
 export type BundleState = z.infer<typeof BundleStateSchema>;
 export interface BundleData {
+  detached?:boolean;
   state: BundleState;
   pdf: Uint8Array;
   assets: Record<string, Uint8Array>;

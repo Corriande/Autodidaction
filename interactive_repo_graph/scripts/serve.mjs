@@ -18,7 +18,7 @@ export async function serve(prefix = '/', port = 0) {
       if (!path.startsWith(prefix)) throw Error();
       const relative = path.slice(prefix.length) + (path.endsWith('/') ? 'index.html' : '');
       if (
-        !/^(?:index\.html|interactive_repo_graph\/(?:index\.html|graph\.json|[\w-]+\.(?:js|css|svg)))$/.test(
+        !/^(?:index\.html|interactive_repo_graph\/(?:index\.html|(?:graph|paths)\.json|[\w-]+\.(?:js|css|svg)))$/.test(
           relative,
         )
       )

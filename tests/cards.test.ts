@@ -3,7 +3,13 @@ import { deleteDB } from 'idb';
 import { newId } from '../src/domain';
 import { saveSubject, exportSubject, importSubject } from '../src/subjects/store';
 import { nameConcept, planReview } from '../src/subjects/concepts';
-import { eligible, cardSkill, saveCard, selectCards } from '../src/subjects/cards';
+import {
+  eligible,
+  cardSkill,
+  saveCard,
+  selectCards,
+  pictureReferences,
+} from '../src/subjects/cards';
 import { type Card, SubjectSchema, newSubject } from '../src/subjects/model';
 import { captureText } from '../src/subjects/article';
 const png =
@@ -70,4 +76,41 @@ it('keeps one card reachable through overlapping topics, due skill, source, and 
   t.removed = true;
   delete t.text;
   expect(selectCards(SubjectSchema.parse(s), {})).toHaveLength(2);
+});
+
+it('previews shared picture impact, unlinks one card, erases remaining copies without losing an attempt', async () => {
+  const s = newSubject('Shared diagram');
+  const add = () =>
+    saveCard(s, { ...draft(), front: { text: 'Diagram', alternatives: [], image: png } });
+  const first = add(),
+    second = add();
+  const id = newId();
+  s.attempts.push({
+    id,
+    at: new Date().toISOString(),
+    skill: cardSkill(first, 'standard', 'front'),
+    answer: 'Rank',
+    outcome: 'rated',
+    assisted: false,
+    cardResult: {
+      session: newId(),
+      card: structuredClone(first),
+      mode: 'standard',
+      side: 'front',
+      rating: 'Good',
+      errors: 0,
+    },
+  });
+  expect(pictureReferences(s, png)).toEqual({ cards: 2, attempts: 1 });
+  saveCard(s, { ...first, front: { ...first.front, image: undefined } });
+  expect(second.front.image).toBe(png);
+  const impact = pictureReferences(s, png);
+  expect(impact).toEqual({ cards: 1, attempts: 1 });
+  expect(pictureReferences(s, png, true)).toEqual(impact);
+  const file = await exportSubject(await saveSubject(s, 0));
+  await clean();
+  const restored = await importSubject(file);
+  expect(restored.attempts.map((x) => x.id)).toEqual([id]);
+  expect(restored.cards.map((x) => x.revision)).toEqual([2, 2]);
+  expect(JSON.stringify(restored)).not.toContain(png);
 });

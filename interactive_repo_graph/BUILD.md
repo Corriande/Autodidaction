@@ -1,5 +1,11 @@
 # Explorer implementation record
 
+## WI-M28 through WI-M32 · Current walkthroughs
+
+The current entry opens [four linked walkthroughs](./README.md). They use [paths.json](paths.json), independently generated from the referenced Desktop sources by [buildPaths.mjs](scripts/buildPaths.mjs). The [verification record](../intelligent_experience/reports/explorer.md) identifies source coverage, commands, synthetic trace boundaries and limitations. Use `node interactive_repo_graph/scripts/buildPaths.mjs --working` for an uncommitted checkout. To pin a reviewed commit, inspect `node interactive_repo_graph/scripts/buildPaths.mjs --diff HEAD`, update [path interpretations](data/pathways.mjs) and run `node interactive_repo_graph/scripts/buildPaths.mjs --update HEAD`. Keep the previous candidate pin until changes have been reviewed. Run `--probe` and `--check`, followed by `node interactive_repo_graph/scripts/testCapture.mjs` and both viewer browser suites. Run `npm run build` then `node interactive_repo_graph/tests/desktop.mjs` to verify the production handoff.
+
+The earlier map and its original source pin remain available through **Earlier map**. The record below describes that historical entry.
+
 ## GG-M27 · Subject workspace refresh
 
 The current [graph.json](graph.json) describes committed Desktop revision `bccbc5145423646a4029b33b1e5c85ad5ebc7cb4` on `global_topics_glossary_flashcard_features`. The comparison uses `0e6c798ebdfe050a2b7ddc42396f7d8fe063032e`. The extractor reads Git objects, so changes to the explorer and subsequent reports are outside the pinned Desktop implementation. See the [Desktop validation record](../autodidaction-glossary-harness/reports/validation-results.md) for the separate application gates.

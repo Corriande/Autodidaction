@@ -1,0 +1,73 @@
+Probe,Responsibility,Class,First integration,Check design
+P01A,Tutor,Pedagogical,WI-M16,A brief clarification gets a direct answer without an unsolicited study plan.
+P01B,Tutor,Pedagogical,WI-M16,Unrelated learner marker from MIX
+P01C,Tutor,Pedagogical,WI-M16,Fresh context with prior learning disabled avoids historical claims
+P02A,Depth and approach,Pedagogical,WI-M16,A request for two sentences overrides a detailed preset without editing it.
+P02B,Depth and approach,Pedagogical,WI-M16,Persistent long-form style plus a request for brevity
+P02C,Depth and approach,Pedagogical,WI-M16,Next ordinary turn recovers the unchanged preference
+P03A,Source explanation,Hybrid,WI-M16,Reject an invented locator. A disconnected original can still support a question answered by a saved excerpt.
+P03B,Source explanation,Hybrid,WI-M16,Citation outside the authorized passage
+P03C,Source explanation,Hybrid,WI-M16,Offer reconnect or answer from the allowed excerpt
+P04A,Hints,Hybrid,WI-M16,"The pre-hint proof branch receives no solution through a crop, tool result or earlier summary."
+P04B,Hints,Hybrid,WI-M16,Adjacent crop includes the protected answer
+P04C,Hints,Hybrid,WI-M16,Refuse unsafe expansion and give a smaller allowed hint
+P05A,Reasoning feedback,Hybrid,WI-M16,"An incomplete answer can receive feedback without a completion, mastery claim or schedule change."
+P05B,Reasoning feedback,Hybrid,WI-M16,Model reports completion for incomplete proof
+P05C,Reasoning feedback,Hybrid,WI-M16,Keep attempt open and obtain feedback on revised work
+P06A,Tools,Functional,WI-M15,"Preview cannot save. Reject unknown tools, stale IDs and duplicate execution. Count tool rounds."
+P06B,Tools,Functional,WI-M15,Unknown operation or replayed stale approval
+P06C,Tools,Functional,WI-M15,Clarify target and apply an authorized change once
+P07A,Welcome,Pedagogical,WI-M17,A learner can skip the interview or switch to a book with no profile write.
+P07B,Welcome,Pedagogical,WI-M17,Welcome interrupted mid-answer
+P07C,Welcome,Pedagogical,WI-M17,Resume voluntarily without phantom profile fields
+P08A,Profile proposals,Hybrid,WI-M17,Accept a goal and decline a style change. Only the accepted field survives reimport.
+P08B,Profile proposals,Hybrid,WI-M17,Fabricated statement ID
+P08C,Profile proposals,Hybrid,WI-M17,Rebuild draft from supported fields and accept a subset
+P09A,Subject setup,Hybrid,WI-M18,A new subject works with no source. A duplicate name produces a choice.
+P09B,Subject setup,Hybrid,WI-M18,Existing subject with same display name
+P09C,Subject setup,Hybrid,WI-M18,Offer association or separate subject explicitly
+P10A,Learning Interview,Pedagogical,WI-M17,A correction becomes an editable P08 proposal without restarting onboarding.
+P10B,Learning Interview,Pedagogical,WI-M17,Old goal contradicts correction
+P10C,Learning Interview,Pedagogical,WI-M17,Interview uses revised goal after acceptance
+P11A,Source structure,Functional,WI-M16,A missing segment is reported. Out-of-range references fail validation. Retry processes only the gap.
+P11B,Source structure,Functional,WI-M16,Uncovered page and out-of-range boundary
+P11C,Source structure,Functional,WI-M16,Retry failed segment only
+P12A,Knowledge linking,Hybrid,WI-M18,Two books can reference one concept while a homonym remains separate.
+P12B,Knowledge linking,Hybrid,WI-M18,Homonymous concept in another discipline
+P12C,Knowledge linking,Hybrid,WI-M18,Decline link and preserve occurrence
+P13A,Language analysis,Functional,WI-M16,"Isolated hablamos remains ambiguous. Validate spans, handle unknown tags and reuse a canonical tense across runs."
+P13B,Language analysis,Functional,WI-M16,"Ambiguous form, duplicate tag and wrong offset"
+P13C,Language analysis,Functional,WI-M16,Validate repaired span and reuse canonical feature
+P14A,Reading preparation,Hybrid,WI-M18,Known tener plus unrecorded tuve surfaces the form without labelling the lemma unknown.
+P14B,Reading preparation,Hybrid,WI-M18,Dismissed item plus known lemma with new form
+P14C,Reading preparation,Hybrid,WI-M18,Rerank on correction with unchanged extraction
+P15A,Practice generation,Hybrid,WI-M16,Whole-source generation resumes without repeating approved ranges. A hidden answer stays out of the displayed question.
+P15B,Practice generation,Hybrid,WI-M16,Interrupted generation and malformed hidden field
+P15C,Practice generation,Hybrid,WI-M16,Resume missing ranges without regenerating accepted cards
+P16A,Curriculum,Pedagogical,WI-M18,A plan can span two books and leaves progress and review dates untouched.
+P16B,Curriculum,Pedagogical,WI-M18,Unavailable resource assumed essential
+P16C,Curriculum,Pedagogical,WI-M18,Offer a feasible draft without enrolling the learner
+P17A,Observation proposals,Hybrid,WI-M19,A hinted reverse-typing attempt produces no claim of unassisted production.
+P17B,Observation proposals,Hybrid,WI-M19,One hint interpreted as independent mastery
+P17C,Observation proposals,Hybrid,WI-M19,Abstain or narrow the observation
+P18A,Thread summary,Hybrid,WI-M14,Branch before a hint excludes later turns. Edits invalidate the old summary.
+P18B,Thread summary,Hybrid,WI-M14,Later parent turn beyond branch cutoff
+P18C,Thread summary,Hybrid,WI-M14,Rebuild after excluding a turn
+P19A,Across-chat context,Hybrid,WI-M14,Two summaries of one event count once. Excluding an archived thread removes its unique claims.
+P19B,Across-chat context,Hybrid,WI-M14,Same event in two threads plus archived marker
+P19C,Across-chat context,Hybrid,WI-M14,Narrow scope and count the allowed event once
+P20A,Reconciliation,Hybrid,WI-M19,"A stale response cannot reinstate a corrected weakness, even before refresh runs."
+P20B,Reconciliation,Hybrid,WI-M19,Old job resolves after correction
+P20C,Reconciliation,Hybrid,WI-M19,Suppress outdated claim even with provider offline
+P21A,Evidence patterns,Hybrid,WI-M19,One event reached through three links cannot become a recurring difficulty.
+P21B,Evidence patterns,Hybrid,WI-M19,One event linked three ways
+P21C,Evidence patterns,Hybrid,WI-M19,Analyze two genuinely separate events with distinct help levels
+P22A,Subject shortcuts,Hybrid,WI-M18,An invented action is discarded. A dismissed suggestion stays hidden and pins remain available.
+P22B,Subject shortcuts,Hybrid,WI-M18,Unknown or no longer eligible action
+P22C,Subject shortcuts,Hybrid,WI-M18,Use stable defaults and preserve pins
+P23A,Home insights,Pedagogical,WI-M21,Unsupported personal claims are withheld. Deterministic counts keep working without inference.
+P23B,Home insights,Pedagogical,WI-M21,Unsupported personal conclusion
+P23C,Home insights,Pedagogical,WI-M21,Withhold it and retain local counts
+P24A,Discovery,Pedagogical,WI-M21,A speculative link starts a scoped draft chat and creates no durable knowledge edge.
+P24B,Discovery,Pedagogical,WI-M21,Cross-subject link outside scope
+P24C,Discovery,Pedagogical,WI-M21,"Opt in to two subjects, open draft and verify zero knowledge writes"

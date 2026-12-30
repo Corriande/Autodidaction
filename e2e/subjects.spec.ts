@@ -47,12 +47,15 @@ async function records(p: Page) {
     }));
   });
 }
-async function restore(p: Page, file: string) {
-  await p.goto('/');
+async function restore(p: Page, file: string, buffer: Buffer) {
+  await p.goto('/#reader');
   await click(p, 'Subjects');
   await p.getByLabel('Import subject').setInputFiles(file);
   await expect(p.locator('.gg-top b')).toHaveText('Algebra');
   await p.getByRole('button', { name: 'Read', exact: true }).last().click();
+  await p
+    .getByLabel('Reconnect original')
+    .setInputFiles({ name: 'moved.pdf', mimeType: 'application/pdf', buffer });
   await p.locator('.gg-reader input[type=number]').fill('6');
   await expect(p.locator('.textLayer')).toContainText('polynomials');
 }
@@ -60,7 +63,7 @@ test('AC-01 subject selection, evidence, return, correction, clean restoration a
   page: p,
   browser,
 }, info) => {
-  await p.goto('/');
+  await p.goto('/#reader');
   await p
     .getByTestId('bundle-input')
     .setInputFiles('phase2_harness/harness/fixtures/legacy.autodidaction');
@@ -98,10 +101,11 @@ test('AC-01 subject selection, evidence, return, correction, clean restoration a
         size: 17,
       });
   doc.getPage(5).drawText('Solution: HIDDEN_AC01', { x: 45, y: 730, size: 13 });
+  const raw = Buffer.from(await doc.save());
   await p.getByLabel('Add PDF or learning file').setInputFiles({
     name: 'polynomials.pdf',
     mimeType: 'application/pdf',
-    buffer: Buffer.from(await doc.save()),
+    buffer: raw,
   });
   await expect(p.locator('.gg-reader strong')).toHaveText('Polynomial spaces');
   await p.locator('.gg-reader input[type=number]').fill('6');
@@ -166,7 +170,7 @@ test('AC-01 subject selection, evidence, return, correction, clean restoration a
   await (await second).saveAs(correctedFile);
   const after = await browser.newPage({ baseURL });
   try {
-    await restore(after, correctedFile);
+    await restore(after, correctedFile, raw);
     await ask(after);
     await verifyRequest(after, correction);
     const restored = (await records(after))[0];
@@ -178,13 +182,16 @@ test('AC-01 subject selection, evidence, return, correction, clean restoration a
   }
   const other = await browser.newPage({ baseURL });
   try {
-    await restore(other, file);
+    await restore(other, file, raw);
     await ask(other);
     await verifyRequest(other, original);
     await expect(other.locator('.gg-chat')).toContainText('setting up the proof');
     await click(other, 'Withhold');
     await expect(other.getByRole('button', { name: 'Allow', exact: true })).toBeVisible();
     await other.reload();
+    await other
+      .getByLabel('Reconnect original')
+      .setInputFiles({ name: 'moved.pdf', mimeType: 'application/pdf', buffer: raw });
     await expect(other.locator('.textLayer')).toContainText('polynomials');
     await ask(other);
     await verifyRequest(other);

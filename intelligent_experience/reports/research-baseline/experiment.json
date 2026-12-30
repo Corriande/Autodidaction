@@ -1,0 +1,9 @@
+{
+  "format": "autodidaction-tutor",
+  "version": 1,
+  "scope": "subject",
+  "defaults": 1,
+  "edits": {
+    "P02": "Give one worked example where the request permits it."
+  }
+}

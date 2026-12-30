@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { promptRevision } from '../workspace/promptPreferences';
 import { newId, type BundleData, type TOCNode } from '../domain';
 import { sha256 } from '../reader/hash';
 import { providerLabels } from '../tutor/providers';
@@ -80,6 +81,9 @@ function offline(text: string, term?: string, definition?: string) {
   if ((!token || token === 'darse cuenta de') && /\bme\s+di\s+cuenta\s+de\b/i.test(quote))
     return { front: 'darse cuenta de', back: 'to realize', quote };
   for (const [front, back] of [
+    ['tuve', 'I had'],
+    ['tengo', 'I have'],
+    ['tener', 'to have'],
     ['hablábamos', 'we used to speak'],
     ['banco del parque', 'park bench'],
     ['darse cuenta de', 'to realize'],
@@ -106,6 +110,7 @@ async function suggestions(
   book?: BundleData,
   term?: string,
   definition?: string,
+  subject?: string,
 ) {
   if (!text.trim() || text.length > 8000)
     throw Error('Select an excerpt of up to 8,000 characters.');
@@ -114,6 +119,7 @@ async function suggestions(
     text,
     signal,
     () => ({ cards: [offline(text, term, definition)] }),
+    subject,
   );
   signal.throwIfAborted();
   const parsed = output.safeParse(raw);
@@ -259,7 +265,7 @@ export async function createPreview(
   )
     throw Error('This page is reserved for practice.');
   if (anchor?.quote) safe(anchor.quote, book);
-  const pairs = await suggestions(safe(material, book), signal, book, term, definition);
+  const pairs = await suggestions(safe(material, book), signal, book, term, definition, s.id);
   preview.rows = pairs.map((r) => ({
     ...card(
       newId(),
@@ -328,11 +334,17 @@ export function routeName() {
     ? providerLabels[session.id] + ' · ' + session.model.slice(0, 120)
     : 'Offline mock';
 }
-async function routeKey() {
+async function routeKey(subject: string) {
   const session = tutorRuntime.getSession();
   const digest = await sha256(
     new TextEncoder().encode(
-      JSON.stringify(['generation-v1', session?.id, session?.model, session?.baseUrl]),
+      JSON.stringify([
+        'generation-v1',
+        session?.id,
+        session?.model,
+        session?.baseUrl,
+        ...(session ? [promptRevision(['P15'], subject)] : []),
+      ]),
     ),
   );
   return routeName() + ' · ' + digest;
@@ -361,7 +373,7 @@ export async function startJob(p: PdfInput, first: number, last: number) {
     last,
     source: source.id,
     version: source.version,
-    route: await routeKey(),
+    route: await routeKey(p.subject.id),
     sections: [],
   };
   bind(p, job);
@@ -426,8 +438,8 @@ export async function processJob(
 ): Promise<Checkpoint> {
   const { reader, source, book } = bind(p, prior);
   const epoch = tutorRuntime.selectionVersion;
-  if (prior.route !== (await routeKey()))
-    throw Error('Select the original model in Models or start a new PDF preview.');
+  if (prior.route !== (await routeKey(p.subject.id)))
+    throw Error('Select the original model and exercise settings or start a new PDF preview.');
   signal.throwIfAborted();
   const saved = p.subject.jobs.find((t) => t.id === prior.id);
   if ((saved || prior.sections.length) && JSON.stringify(saved) !== JSON.stringify(prior))
@@ -485,7 +497,14 @@ export async function processJob(
         try {
           const start = (part - 1) * sectionLength;
           const excerpt = text.slice(start, start + sectionLength + overlap);
-          const pairs = await suggestions(excerpt, signal, book);
+          const pairs = await suggestions(
+            excerpt,
+            signal,
+            book,
+            undefined,
+            undefined,
+            p.subject.id,
+          );
           if (signal.aborted) break pages;
           section.status = 'ready';
           // The section containing the first supporting character owns the quote.

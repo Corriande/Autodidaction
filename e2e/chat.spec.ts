@@ -1,3 +1,4 @@
+import { reconnect } from './reconnect';
 import { test, expect, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -25,7 +26,7 @@ async function requestChat(page: Page) {
   });
 }
 async function openBook(page: Page) {
-  await page.goto('/');
+  await page.goto('/#reader');
   await page.getByTestId('pdf-input').setInputFiles(fixture);
   await page.getByTestId('source-map-input').setInputFiles(sourceMap);
   await page.getByLabel('Page number').fill('6');
@@ -146,6 +147,7 @@ test('M6 full archive survives refresh and bundle restoration while requests sta
   expect(cleared.state).toBeUndefined();
   expect(Object.values(cleared.counts).every((count) => count === 0)).toBe(true);
   await page.getByTestId('bundle-input').setInputFiles(bundlePath);
+  await reconnect(page);
   await expect(page.locator('.chat-message')).toHaveCount(14);
   expect((await snapshot(page)).state).toEqual(retried);
   await send(page, 'Resume this definition.', 16);

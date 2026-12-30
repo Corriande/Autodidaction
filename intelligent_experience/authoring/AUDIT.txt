@@ -1,0 +1,34 @@
+Autodidaction Desktop · intelligent_experience
+Final authoring audit · 2026-12-29
+
+Disposition — Ready for Codex to begin WI-M00 in a Desktop checkout.
+This is an audit of the implementation instructions. No product code was changed and no application behavior, migration, model service or user experience is certified here.
+
+Inventory and method
+
+The 26 active documents comprise six governing documents, four evaluations, nine architecture specifications and seven development guides. They were authored individually in that order, with each review recorded in generation.json. HANDOFF.md and PROGRESS.md intentionally begin at 0 of 36 verified implementation milestones.
+
+The supplementary reference directory contains the pre-existing design brief, the 24-entry planning catalog and the earlier harness’s four evaluation texts preserved as historical data. The active documents govern superseded behaviors. CODEX-LAUNCH.txt is the execution prompt. The authoring directory is a snapshot of package preparation. Its CSVs are navigation aids, not a second live implementation ledger.
+
+Checks performed after all 26 files existed
+
+1. Matched the document list to the planning inventory. Checked individual Markdown titles, local links, table shape, repeated IDs, unresolved drafting markers and presence of review records.
+2. Matched all 36 plan rows to the seven development guides and the initial progress ledger. Checked prerequisite order and transitive reachability. WI-M35 depends on every earlier milestone through the resulting graph.
+3. Matched all 14 goal IDs to all 37 current scenario headings in four suites. coverage.csv records the 43 goal-to-scenario associations and the checkpoints that reference them. A baseline reference means measure that situation, not that the feature must already work.
+4. Matched all 24 module IDs, classification and integration stages across the original brief, catalog, architecture, implementation guides and tests. Verified three Functional, fourteen Hybrid and seven Pedagogical entries. Checked the protected versus editable field pattern. prompt-checks.csv indexes all 72 planned probes. Hostile override tests and route comparisons are additional.
+5. Compared all four embedded historical suite texts with their original ZIP members. Checked the presence of 5 AC, 24 RM, 18 AI and 24 LF identifiers. This verifies the source material, not execution of those scenarios.
+6. Reviewed user-facing constraints against journeys, architecture and phase gates. Reviewed autonomous continuation across design selection, migration rollback, authorization, prompt defaults, stale result exclusion, truthful metrics, release holds and research boundaries.
+
+Corrections completed during final review
+
+- Bound WI-M25 to the subject routes established in WI-M24 and WI-M26 to the published insights and Home prerequisites.
+- Made the WI-M34 research replay use a provisional candidate export, with the required final freeze and rerun at WI-M35.
+- Split the Spanish warm-cache correction experiment from a clean restore where analysis caches are deliberately absent.
+- Clarified shared fixture composition, the original attempt count before later review, and the distinction between branch prefix, new chat, explicitly fresh context and archive filtering.
+- Added baseline capture instructions for previously missing surfaces. Clarified how controlled operations can demonstrate a phase before final shell integration.
+- Separated preview effects from incidental transcript or usage records. Added a release-scope and required-evidence matrix to WI-M04.
+- Linked interruption and scale checks explicitly to the ownership goal. Repeated structural validation after edits.
+
+Remaining dependencies
+
+The agent must discover the checkout’s actual schemas, commands, older build availability and supported provider surfaces. It must set measured budgets, compare real prototypes, demonstrate working product journeys, report unverified live signals and perform an actual release assessment. No personal content, provider credentials, implementation reports or fabricated test results are included.

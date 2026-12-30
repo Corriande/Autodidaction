@@ -1,7 +1,8 @@
+import { reconnect } from './reconnect';
 import { test, expect, type Page } from '@playwright/test';
 import path from 'node:path';
 import { readFile } from 'node:fs/promises';
-import { unzipSync, strFromU8 } from 'fflate';
+import { unzipSync } from 'fflate';
 
 const fixture = path.resolve('phase2_harness/harness/fixtures/basic-book/fixture.pdf');
 const sourceMapPath = path.resolve(
@@ -23,7 +24,7 @@ test('M4 authored Source Map navigation, nested sections, lookup, validation and
 }, testInfo) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/');
+  await page.goto('/#reader');
   await page.getByTestId('pdf-input').setInputFiles(fixture);
   await page.getByTestId('source-map-input').setInputFiles(sourceMapPath);
   await expect(page.locator('.toc-link')).toHaveCount(8);
@@ -89,7 +90,7 @@ test('M4 authored Source Map navigation, nested sections, lookup, validation and
   const bundlePath = testInfo.outputPath('source-map.autodidaction');
   await download.saveAs(bundlePath);
   const archive = unzipSync(await readFile(bundlePath));
-  expect(JSON.parse(strFromU8(archive['source/source-map.json']))).toEqual(before.state?.sourceMap);
+  expect(archive['source/source-map.json']).toBeUndefined();
   page.on('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Clear working state' }).click();
   // Observe completed async deletion before navigation can unload its transaction.
@@ -101,6 +102,7 @@ test('M4 authored Source Map navigation, nested sections, lookup, validation and
   expect(empty.state).toBeUndefined();
   expect(Object.values(empty.counts).every((count) => count === 0)).toBe(true);
   await page.getByTestId('bundle-input').setInputFiles(bundlePath);
+  await reconnect(page);
   await expect(page.getByTestId('current-section')).toHaveText('Linear Independence · pp. 6–7');
   expect((await stored(page)).state?.sourceMap).toEqual(before.state?.sourceMap);
   await search.fill('span');

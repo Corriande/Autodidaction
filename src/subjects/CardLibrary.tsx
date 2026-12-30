@@ -2,7 +2,14 @@ import { useState } from 'react';
 import { newId } from '../domain';
 import { type SubjectProps, type Card, type Side, allowed } from './model';
 import { CardFace } from './CardFace';
-import { type Direction, type Mode, eligible, saveCard, selectCards } from './cards';
+import {
+  type Direction,
+  type Mode,
+  eligible,
+  saveCard,
+  selectCards,
+  pictureReferences,
+} from './cards';
 
 export type PlaySetup = { cards: Card[]; mode: Mode; side: Direction };
 const empty = (): Side => ({ text: '', alternatives: [] });
@@ -148,6 +155,39 @@ function Editor({ p, card, close }: { p: SubjectProps; card?: Card; close: () =>
       <h4>{id ? 'Edit revision ' + card!.revision : 'Create a card'}</h4>
       <FaceEditor name="Front" face={front} set={f} />
       <FaceEditor name="Back" face={back} set={b} />
+      {card &&
+        [...new Set([card.front.image, card.back.image])].map((picture, i) => {
+          if (!picture) return null;
+          const impact = pictureReferences(p.subject, picture);
+          const side = card.front.image === picture ? 'Front' : 'Back';
+          const warning = `${side} picture appears on ${impact.cards} cards and ${impact.attempts} past attempts. Removing it above affects only this card on save.`;
+          return (
+            <div key={i}>
+              <p>{warning}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  if (
+                    !confirm(
+                      warning +
+                        ' Permanently erase all these copies in this subject and discard unsaved edits? Other subjects, textbook highlights and earlier backups are separate.',
+                    )
+                  )
+                    return;
+                  void p
+                    .commit((s) => pictureReferences(s, picture, true))
+                    .then(() => {
+                      close();
+                      p.notify('Picture erased. The cards and attempt records remain.');
+                    })
+                    .catch(() => {});
+                }}
+              >
+                Erase {side.toLowerCase()} picture across this subject
+              </button>
+            </div>
+          );
+        })}
       <label>
         Decks, comma-separated
         <input value={deck} onChange={(e) => setDeck(e.target.value)} placeholder="Optional" />

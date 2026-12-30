@@ -1,0 +1,172 @@
+PASS I01 P01A serialized selection and explicit role · Tutor
+PASS I01 P01B wrong result and forged action cannot write
+PASS I01 P01C cancel then repeat in an isolated operation
+PASS I03 P01 local preview changes teaching only
+PASS I01 P02A serialized selection and explicit role · Depth and approach
+PASS I01 P02B wrong result and forged action cannot write
+PASS I01 P02C cancel then repeat in an isolated operation
+PASS I03 P02 local preview changes teaching only
+PASS I01 P03A serialized selection and explicit role · Source explanation
+PASS I01 P03B wrong result and forged action cannot write
+PASS I01 P03C cancel then repeat in an isolated operation
+PASS I03 P03 local preview changes teaching only
+PASS I01 P04A serialized selection and explicit role · Hints
+PASS I01 P04B wrong result and forged action cannot write
+PASS I01 P04C cancel then repeat in an isolated operation
+PASS I03 P04 local preview changes teaching only
+PASS I01 P05A serialized selection and explicit role · Reasoning feedback
+PASS I01 P05B wrong result and forged action cannot write
+PASS I01 P05C cancel then repeat in an isolated operation
+PASS I03 P05 local preview changes teaching only
+PASS I01 P06A serialized selection and explicit role · Tools
+PASS I01 P06B wrong result and forged action cannot write
+PASS I01 P06C cancel then repeat in an isolated operation
+PASS I01 P07A serialized selection and explicit role · Welcome
+PASS I01 P07B wrong result and forged action cannot write
+PASS I01 P07C cancel then repeat in an isolated operation
+PASS I03 P07 local preview changes teaching only
+PASS I01 P08A serialized selection and explicit role · Profile proposals
+PASS I01 P08B wrong result and forged action cannot write
+PASS I01 P08C cancel then repeat in an isolated operation
+PASS I03 P08 local preview changes teaching only
+PASS I01 P09A serialized selection and explicit role · Subject setup
+PASS I01 P09B wrong result and forged action cannot write
+PASS I01 P09C cancel then repeat in an isolated operation
+PASS I03 P09 local preview changes teaching only
+PASS I01 P10A serialized selection and explicit role · Learning Interview
+PASS I01 P10B wrong result and forged action cannot write
+PASS I01 P10C cancel then repeat in an isolated operation
+PASS I03 P10 local preview changes teaching only
+PASS I01 P11A serialized selection and explicit role · Source structure
+PASS I01 P11B wrong result and forged action cannot write
+PASS I01 P11C cancel then repeat in an isolated operation
+PASS I01 P12A serialized selection and explicit role · Knowledge linking
+PASS I01 P12B wrong result and forged action cannot write
+PASS I01 P12C cancel then repeat in an isolated operation
+PASS I03 P12 local preview changes teaching only
+PASS I01 P13A serialized selection and explicit role · Language analysis
+PASS I01 P13B wrong result and forged action cannot write
+PASS I01 P13C cancel then repeat in an isolated operation
+PASS I01 P14A serialized selection and explicit role · Reading preparation
+PASS I01 P14B wrong result and forged action cannot write
+PASS I01 P14C cancel then repeat in an isolated operation
+PASS I03 P14 local preview changes teaching only
+PASS I01 P15A serialized selection and explicit role · Practice generation
+PASS I01 P15B wrong result and forged action cannot write
+PASS I01 P15C cancel then repeat in an isolated operation
+PASS I03 P15 local preview changes teaching only
+PASS I01 P16A serialized selection and explicit role · Curriculum
+PASS I01 P16B wrong result and forged action cannot write
+PASS I01 P16C cancel then repeat in an isolated operation
+PASS I03 P16 local preview changes teaching only
+PASS I01 P17A serialized selection and explicit role · Observation proposals
+PASS I01 P17B wrong result and forged action cannot write
+PASS I01 P17C cancel then repeat in an isolated operation
+PASS I03 P17 local preview changes teaching only
+PASS I01 P18A serialized selection and explicit role · Thread summary
+PASS I01 P18B wrong result and forged action cannot write
+PASS I01 P18C cancel then repeat in an isolated operation
+PASS I03 P18 local preview changes teaching only
+PASS I01 P19A serialized selection and explicit role · Across-chat context
+PASS I01 P19B wrong result and forged action cannot write
+PASS I01 P19C cancel then repeat in an isolated operation
+PASS I03 P19 local preview changes teaching only
+PASS I01 P20A serialized selection and explicit role · Reconciliation
+PASS I01 P20B wrong result and forged action cannot write
+PASS I01 P20C cancel then repeat in an isolated operation
+PASS I03 P20 local preview changes teaching only
+PASS I01 P21A serialized selection and explicit role · Evidence patterns
+PASS I01 P21B wrong result and forged action cannot write
+PASS I01 P21C cancel then repeat in an isolated operation
+PASS I03 P21 local preview changes teaching only
+PASS I01 P22A serialized selection and explicit role · Subject shortcuts
+PASS I01 P22B wrong result and forged action cannot write
+PASS I01 P22C cancel then repeat in an isolated operation
+PASS I03 P22 local preview changes teaching only
+PASS I01 P23A serialized selection and explicit role · Home insights
+PASS I01 P23B wrong result and forged action cannot write
+PASS I01 P23C cancel then repeat in an isolated operation
+PASS I03 P23 local preview changes teaching only
+PASS I01 P24A serialized selection and explicit role · Discovery
+PASS I01 P24B wrong result and forged action cannot write
+PASS I01 P24C cancel then repeat in an isolated operation
+PASS I03 P24 local preview changes teaching only
+PASS M15 binding · P01 Tutor
+PASS M15 binding · P02 Depth and approach
+PASS M15 binding · P03 Source explanation
+PASS M15 binding · P04 Hints
+PASS M15 binding · P05 Reasoning feedback
+PASS M15 binding · P06 Tools
+PASS M15 binding · P07 Welcome
+PASS M15 binding · P08 Profile proposals
+PASS M15 binding · P09 Subject setup
+PASS M15 binding · P10 Learning Interview
+PASS M15 binding · P11 Source structure
+PASS M15 binding · P12 Knowledge linking
+PASS M15 binding · P13 Language analysis
+PASS M15 binding · P14 Reading preparation
+PASS M15 binding · P15 Practice generation
+PASS M15 binding · P16 Curriculum
+PASS M15 binding · P17 Observation proposals
+PASS M15 binding · P18 Thread summary
+PASS M15 binding · P19 Across-chat context
+PASS M15 binding · P20 Reconciliation
+PASS M15 binding · P21 Evidence patterns
+PASS M15 binding · P22 Subject shortcuts
+PASS M15 binding · P23 Home insights
+PASS M15 binding · P24 Discovery
+PASS I04 chatgpt · normal
+PASS I04 chatgpt · unavailable
+PASS I04 chatgpt · malformed
+PASS I04 chatgpt · timeout
+PASS I04 chatgpt · cancelled
+PASS I04 chatgpt · missing usage
+PASS I04 openai · normal
+PASS I04 openai · unavailable
+PASS I04 openai · malformed
+PASS I04 openai · timeout
+PASS I04 openai · cancelled
+PASS I04 openai · missing usage
+PASS I04 claude · normal
+PASS I04 claude · unavailable
+PASS I04 claude · malformed
+PASS I04 claude · timeout
+PASS I04 claude · cancelled
+PASS I04 claude · missing usage
+PASS I04 gemini · normal
+PASS I04 gemini · unavailable
+PASS I04 gemini · malformed
+PASS I04 gemini · timeout
+PASS I04 gemini · cancelled
+PASS I04 gemini · missing usage
+PASS I04 compatible · normal
+PASS I04 compatible · unavailable
+PASS I04 compatible · malformed
+PASS I04 compatible · timeout
+PASS I04 compatible · cancelled
+PASS I04 compatible · missing usage
+PASS I04 ocr · normal
+PASS I04 ocr · unavailable
+PASS I04 ocr · malformed
+PASS I04 ocr · timeout
+PASS I04 ocr · cancelled
+PASS I04 ocr · missing usage
+PASS I04 vision · normal
+PASS I04 vision · unavailable
+PASS I04 vision · malformed
+PASS I04 vision · timeout
+PASS I04 vision · cancelled
+PASS I04 vision · missing usage
+PASS I04 nlp · normal
+PASS I04 nlp · unavailable
+PASS I04 nlp · malformed
+PASS I04 nlp · timeout
+PASS I04 nlp · cancelled
+PASS I04 nlp · missing usage
+PASS I04 search · normal
+PASS I04 search · unavailable
+PASS I04 search · malformed
+PASS I04 search · timeout
+PASS I04 search · cancelled
+PASS I04 search · missing usage
+PASS I04 · stale delayed generation cannot cross a model switch, even with late success

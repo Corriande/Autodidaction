@@ -1,3 +1,6 @@
+import { traceEvent, operation } from '../workspace/meter';
+import { compose } from '../workspace/promptPreferences';
+import { selectModules } from '../workspace/promptRegistry';
 import type { TutorProvider, TutorRequest, TutorResponse } from '../domain';
 import { MockTutorProvider } from './MockTutorProvider';
 import { LocalTutorProvider, releaseProvider } from './ProviderClient';
@@ -25,8 +28,9 @@ class TutorRuntime implements TutorProvider {
     this.connection.abort();
     this.connection = new AbortController();
     const previous = this.session;
+    this.lastRequest = undefined;
     this.session = session;
-    this.provider = session ? new LocalTutorProvider(session) : this.mock;
+    this.provider = session ? new LocalTutorProvider(session, this.selectionVersion) : this.mock;
     if (previous && previous.handle !== session?.handle)
       void releaseProvider(previous.handle).catch(() => {
         /* Also expires in the local server. */
@@ -44,16 +48,33 @@ class TutorRuntime implements TutorProvider {
     );
   }
   private queue: Promise<unknown> = Promise.resolve();
-  async respond(request: TutorRequest, signal?: AbortSignal): Promise<TutorResponse> {
+  async respond(
+    request: TutorRequest,
+    signal?: AbortSignal,
+    subject?: string,
+  ): Promise<TutorResponse> {
     if (
       !this.getCapabilities().vision &&
       (request.purpose === 'highlight-description' || request.pageContext.image)
     )
       throw new Error(noVisionMessage);
-    this.lastRequest = structuredClone(request);
+    if (!request.guidance)
+      request = {
+        ...request,
+        guidance: compose(selectModules(request, !!this.getCapabilities().tools), subject),
+      };
+    // The inherited browser test observer is absent from production builds.
+    if (import.meta.env?.DEV) this.lastRequest = structuredClone(request);
     const active = AbortSignal.any([this.connection.signal, ...(signal ? [signal] : [])]);
     const perform = async () => {
       active.throwIfAborted();
+      if (!this.session && request.guidance)
+        traceEvent({
+          ...operation(request.guidance.ids, request.guidance.revision, request.requestId),
+          action: 'local',
+          surface: 'chat',
+          route: 'mock',
+        });
       return this.provider.respond(request, active);
     };
     const response = this.queue.then(perform, perform);

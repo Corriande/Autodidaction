@@ -125,7 +125,7 @@ export function ProviderSettings({
     }
   }
   async function test() {
-    await testProvider(current ? { handle: active.handle } : config());
+    await testProvider(current ? { handle: active.handle } : config(),current?active:undefined);
     setTested(true);
     setNotice('Connection successful. The model answered a text request. Images were not tested.');
   }
